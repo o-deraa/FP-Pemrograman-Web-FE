@@ -34,6 +34,6 @@ export type VerificationResult = (typeof VERIFICATION_RESULTS)[number];
 export const UI_DEFAULTS = {
   pageSize: 10,
   dashboardPollingIntervalMs: 30_000,
-  maxEvidenceFiles: 5,
-  maxEvidenceFileBytes: 5 * 1024 * 1024,
+  maxEvidenceFiles: 3,
+  maxEvidenceFileBytes: 2 * 1024 * 1024,
 } as const;
