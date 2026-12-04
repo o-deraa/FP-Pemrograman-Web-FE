@@ -1,0 +1,28 @@
+/** Endpoint paths relative to ENV.apiBaseUrl = .../api/v1. */
+const encoded = (v: string) => encodeURIComponent(v);
+export const API_ENDPOINTS = {
+  health: "/health",
+  login: "/auth/login",
+  register: "/auth/register",
+  me: "/auth/me",
+  categories: "/report-categories",
+  teams: "/teams",
+  locations: "/parking-locations",
+  location: (id: string) => `/parking-locations/${encoded(id)}`,
+  attendants: "/attendants",
+  attendant: (id: string) => `/attendants/${encoded(id)}`,
+  attendantVerify: (id: string) => `/attendants/${encoded(id)}/verification`,
+  attendantCards: (id: string) => `/attendants/${encoded(id)}/cards`,
+  attendantPlacements: (id: string) => `/attendants/${encoded(id)}/placements`,
+  reports: "/reports",
+  report: (id: string) => `/reports/${encoded(id)}`,
+  duplicateCandidates: "/reports/duplicate-candidates",
+  review: (id: string) => `/reports/${encoded(id)}/review`,
+  decision: (id: string) => `/reports/${encoded(id)}/decision`,
+  assign: (id: string) => `/reports/${encoded(id)}/assign`,
+  start: (id: string) => `/reports/${encoded(id)}/start`,
+  resolve: (id: string) => `/reports/${encoded(id)}/resolve`,
+  logs: (id: string) => `/reports/${encoded(id)}/logs`,
+  dashboardStats: "/dashboard/stats",
+  repeatLocations: "/dashboard/repeat-locations",
+} as const;
