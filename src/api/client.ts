@@ -1,5 +1,6 @@
 import { ENV } from "../config/env";
 import type { ApiErrorEnvelope } from "../types/api";
+import { joinApiPath } from "./url";
 
 export class ApiRequestError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
@@ -15,12 +16,18 @@ export type ApiOptions = Omit<RequestInit, "body"> & {
   query?: Record<string, string | number | boolean | undefined | null>;
 };
 
-export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const { token, query, body, ...rest } = options;
-  const url = new URL(`${ENV.apiBaseUrl}${path}`);
+function buildUrl(path: string, query: ApiOptions["query"]): string {
+  if (ENV.configError) throw new Error(ENV.configError);
+  const url = new URL(joinApiPath(ENV.apiBaseUrl, path), window.location.origin);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
   }
+  return url.toString();
+}
+
+export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const { token, query, body, ...rest } = options;
+  const url = buildUrl(path, query);
   const isForm = body instanceof FormData;
   const headers = new Headers(rest.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);

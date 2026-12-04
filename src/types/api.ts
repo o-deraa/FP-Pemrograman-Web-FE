@@ -13,13 +13,20 @@ export interface LoginResult { accessToken: string; tokenType: "Bearer"; user: U
 
 export type LocationStatus = "RESMI_AKTIF" | "NONAKTIF" | "MENUNGGU_VERIFIKASI";
 export type CardStatus = "AKTIF" | "DIBEKUKAN" | "DICABUT";
+export type SourceType = "SIMULASI";
 export interface ParkingLocation {
   id: Id; code: string; name: string; status: LocationStatus;
   latitude: number; longitude: number; addressNote?: string | null;
+  sourceType: SourceType;
+}
+export interface AttendantLocationSummary {
+  id: Id; name: string; status: LocationStatus;
 }
 export interface Attendant {
   id: Id; code: string; name: string; isActive: boolean;
-  currentLocations?: ParkingLocation[];
+  cardStatus: CardStatus | null;
+  currentLocations: AttendantLocationSummary[];
+  sourceType: SourceType;
 }
 export interface AttendantCard {
   id: Id; cardNumber: string; status: CardStatus;
@@ -30,7 +37,7 @@ export interface AttendantPlacement {
 }
 export interface Verification {
   attendantId: Id; locationId?: Id | null; result: VerificationResult;
-  checkedAt: string; sourceType: "SIMULASI"; note?: string;
+  checkedAt: string; sourceType: SourceType; note?: string;
   card?: AttendantCard | null; placement?: AttendantPlacement | null;
 }
 export interface Category { id: Id; name: string; isActive: boolean }

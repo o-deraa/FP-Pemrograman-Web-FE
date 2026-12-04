@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { apiFetch } from "./api/client";
+import { ApiRequestError, apiFetch } from "./api/client";
+import type { Attendant, ParkingLocation } from "./types/api";
 
 type Health = {data:{status:string;timestamp:string}};
 type NeonStatus = {data:{database:string;storageCredentialsConfigured:boolean;note:string}};
-type Location = {id:string;code:string;name:string;status:string};
-type Attendant = {id:string;code:string;name:string;cardStatus:string|null;currentLocations:{id:string;name:string}[]};
 type Envelope<T> = {data:T};
 
 function ConnectionPage() {
   const [health, setHealth] = useState<string>("Memuat...");
   const [database, setDatabase] = useState<string>("Memuat...");
   const [storage, setStorage] = useState<string>("Memuat...");
-  const [locations,setLocations] = useState<Location[]>([]);
+  const [locations,setLocations] = useState<ParkingLocation[]>([]);
   const [attendants,setAttendants] = useState<Attendant[]>([]);
   const [error,setError] = useState<string|null>(null);
   const [loading,setLoading] = useState(false);
@@ -20,14 +19,15 @@ function ConnectionPage() {
     setLoading(true);setError(null);
     const [h,n,l,a] = await Promise.allSettled([
       apiFetch<Health>("/health"),apiFetch<NeonStatus>("/dev/neon-status"),
-      apiFetch<Envelope<Location[]>>("/parking-locations"),apiFetch<Envelope<Attendant[]>>("/attendants"),
+      apiFetch<Envelope<ParkingLocation[]>>("/parking-locations"),apiFetch<Envelope<Attendant[]>>("/attendants"),
     ]);
+    const devDisabled = n.status === "rejected" && n.reason instanceof ApiRequestError && n.reason.status === 404;
     setHealth(h.status==="fulfilled"?h.value.data.status:"Tidak terhubung");
-    setDatabase(n.status==="fulfilled"?n.value.data.database:"Belum terhubung");
-    setStorage(n.status==="fulfilled"?(n.value.data.storageCredentialsConfigured?"Kredensial terisi (belum dites)":"Belum dikonfigurasi"):"Belum bisa diperiksa");
+    setDatabase(n.status==="fulfilled"?n.value.data.database:devDisabled?"Endpoint dev nonaktif":"Belum terhubung");
+    setStorage(n.status==="fulfilled"?(n.value.data.storageCredentialsConfigured?"Kredensial terisi (belum dites)":"Belum dikonfigurasi"):devDisabled?"Tidak diperiksa (endpoint dev nonaktif)":"Belum bisa diperiksa");
     setLocations(l.status==="fulfilled"?l.value.data:[]);
     setAttendants(a.status==="fulfilled"?a.value.data:[]);
-    if (h.status==="rejected"||n.status==="rejected") setError("Koneksi belum lengkap. Pastikan Express aktif, .env backend terisi, Prisma sudah dimigrasi, dan izin CORS benar.");
+    if (h.status==="rejected" || (n.status==="rejected" && !devDisabled)) setError("Koneksi belum lengkap. Pastikan Express aktif, .env backend terisi, Prisma sudah dimigrasi, dan izin CORS benar.");
     setLoading(false);
   }
   useEffect(()=>{ void refresh(); },[]);
