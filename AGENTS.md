@@ -2,6 +2,14 @@
 
 Instruksi ini berada langsung di repository untuk membantu coding agent selama pengembangan. File ini boleh di-commit dan di-push bersama project menurut keputusan tim. Jangan commit secret, token, data identitas asli, `.env`, atau kredensial Neon. Bila kampus mempunyai aturan pengungkapan AI, patuhi aturan tersebut.
 
+## Mandatory Jaga Parkir onboarding
+
+Before editing, read `/PROJECT.md` and your assigned `/docs/team/0X-....md`.
+Follow `PROJECT.md` §0 and §8 strictly. If member identity, personal branch name,
+or current task is not explicitly provided, ask the user first and remain read-only.
+Never work directly on `main`; never commit, push, create PR, or merge without
+appropriate explicit approval. Repo scan does not authorize changes.
+
 > **Penting:** Starter sudah memiliki kode awal. Baca struktur file dan dokumen `docs/IMPLEMENTATION_STATUS.md` (backend) / `README.md` (frontend) sebelum menjalankan instruksi bootstrap lama di bawah. Jangan timpa kode yang sudah ada.
 
 ---
@@ -72,7 +80,7 @@ When prompted to initialize project:
 ## API & typing discipline
 - Backend `docs/openapi.yaml` is canonical. `src/types/api.ts` is a **human-authored bootstrap snapshot**, not an auto-synced generated contract yet. Once OpenAPI generation is installed, replace snapshots with generated types/clients after peer review.
 - Use `src/api/client.ts` for common fetch/error handling. Do not `fetch('http://localhost:3000')` directly in components; read `VITE_API_BASE_URL`.
-- Keep `.env` secrets out of Git; browser `VITE_` values are public. Planned P2 auth uses JWT in HttpOnly `jp_session` cookie (`Path=/api/v1`, `SameSite=Lax`, `Secure` on production HTTPS). `GET /auth/csrf` returns `{data:{csrfToken}}` even before login; server binds a token hash to pre-session ID or JWT jti, rotates on GET and invalidates on login/logout. Send `X-CSRF-Token` on every mutation including register/login/logout; missing/invalid/expired token returns 403 CSRF_INVALID. Login returns `{data:{user,expiresAt}}`, no token; logout returns 204. Never put JWT in localStorage. Runtime implementation is separate from this contract update.
+- Keep `.env` secrets out of Git; browser `VITE_` values are public. Auth P2 uses JWT in HttpOnly `jp_session` cookie (`Path=/api/v1`, `SameSite=Lax`, `Secure` on production HTTPS) and is **implemented in backend P4**. `GET /auth/csrf` returns `{data:{csrfToken}}` even before login; server binds a token hash to pre-session ID or JWT jti, rotates on GET and invalidates on login/logout. Send `X-CSRF-Token` on every mutation including register/login/logout; missing/invalid/expired token returns 403 CSRF_INVALID. Login returns `{data:{user,expiresAt}}`, no token; logout returns 204. Never put JWT in localStorage. FE must fetch a fresh CSRF token after login and after logout, and must not run two CSRF fetches in parallel for the same session context.
 - Do NOT hard-code status labels, endpoint strings, or API data shapes across components.
 - All mutable admin actions require API authorization; hiding a button is insufficient for security.
 - For multipart report upload, use `FormData` and allow browser to set boundary; do not force `Content-Type: application/json`. Backend handles uploads to private Neon Object Storage; frontend sees only authorized temporary URLs.
