@@ -2,6 +2,9 @@
 export const USER_ROLES = ["MASYARAKAT", "ADMIN"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+export const LOCATION_SOURCES = ["CAMERA_GPS", "PHOTO_EXIF", "DEVICE_GPS", "MANUAL"] as const;
+export type LocationSource = (typeof LOCATION_SOURCES)[number];
+
 export const REPORT_STATUSES = [
   "DIAJUKAN", "DITINJAU", "TERVERIFIKASI", "DITUGASKAN",
   "DITINDAKLANJUTI", "SELESAI", "DITOLAK",
@@ -35,5 +38,5 @@ export const UI_DEFAULTS = {
   pageSize: 10,
   dashboardPollingIntervalMs: 30_000,
   maxEvidenceFiles: 3,
-  maxEvidenceFileBytes: 2 * 1024 * 1024,
+  maxEvidenceFileBytes: 10 * 1024 * 1024,
 } as const;
