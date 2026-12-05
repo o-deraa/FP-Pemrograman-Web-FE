@@ -125,7 +125,7 @@ Kunci: FK, indeks lokasi/status/waktu, unique ID/kode jukir, nomor KTA, kode lap
 
 **BR-02 Batas berdasarkan data tersimpan:** `Team.maxActiveAssignments` dibandingkan jumlah assignment aktif dalam database saat penugasan. Pada race condition gunakan transaction isolation dan concurrency control yang cocok; tindakan ulang tidak boleh melewati kapasitas.
 
-**BR-03 Cegah tindakan ganda/bertentangan:** assign hanya dari `TERVERIFIKASI`, gunakan conditional update/locking; unique `(reportId,teamId)`; `Idempotency-Key` untuk mutasi kritis jika diterapkan, dengan rekaman hasil pada backend. Permintaan status terminal ulang harus 409 atau respons idempoten konsisten (dipilih di kontrak).
+**BR-03 Cegah tindakan ganda/bertentangan:** assign hanya dari `TERVERIFIKASI`, gunakan conditional update/locking; unique `(reportId,teamId)`; `Idempotency-Key` belum dikontrak pada P2. Permintaan ulang setelah transisi menghasilkan 409 tanpa log atau tindakan ganda.
 
 **TX-01 Assign:** validasi status & kapasitas → status `DITUGASKAN` + `ReportTeamAssignment` + `ReportStatusLog` → commit semua atau rollback semua.
 
@@ -138,7 +138,7 @@ Kunci: FK, indeks lokasi/status/waktu, unique ID/kode jukir, nomor KTA, kode lap
 ## 11. API dan kontrak global
 - **Sumber kebenaran:** `jaga-parkir-backend/docs/openapi.yaml` (OpenAPI 3.1.1).
 - Prefix: `/api/v1`.
-- Auth: `Authorization: Bearer <token>` untuk endpoint terproteksi.
+- Auth target P2 (menggantikan draft Bearer): JWT HttpOnly cookie `jp_session` Path `/api/v1`, SameSite=Lax, Secure pada HTTPS production; `GET /auth/csrf` dan `X-CSRF-Token` untuk mutasi termasuk register/login/logout. Backend OpenAPI P2 sudah diselaraskan; runtime auth belum ada.
 - Respons sukses: `{ "data": ... }`, daftar `{ "data": [...], "meta": {"pagination": {...}}}`.
 - Respons error: `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
 - Daftar laporan: `search`, `status`, `categoryId`, `locationId`, `page`, `limit`, `sortBy`, `order`. Whitelist sorting di backend.
@@ -158,7 +158,7 @@ Kunci: FK, indeks lokasi/status/waktu, unique ID/kode jukir, nomor KTA, kode lap
 ## 13. Security, privacy, etika
 - Public UI **tidak** menampilkan NIK, alamat rumah, nomor pribadi, riwayat tuduhan personal, atau foto bukti yang menampakkan orang/plat tanpa moderasi.
 - Data autentikasi di-hash dengan algoritma yang sesuai. Authorization pada backend setiap endpoint dan objek (pemilik laporan hanya akses detail sensitif miliknya).
-- Batasi upload (JPEG/PNG/WebP, maksimum 2 MiB/file, maksimum 3 file per laporan), validasi MIME dan ekstensi, gunakan nama file acak, cegah executable upload; hindari geolokasi presisi pada tampilan publik jika berisiko.
+- Batasi upload (JPEG/PNG/WebP, maksimum 10 MiB (10.485.760 byte) per file input sebelum pemrosesan, maksimum 3 file per laporan dan 30 MiB (31.457.280 byte) total tanpa overhead multipart), validasi MIME dan ekstensi, gunakan nama file acak, cegah executable upload; hindari geolokasi presisi pada tampilan publik jika berisiko.
 - Lindungi endpoint login dan pencarian dari abuse (rate limit), sanitasi error, tidak log token/PII, secret hanya di env.
 - Data verifikasi MVP adalah fiktif/simulasi; **tidak** boleh menyatakan petugas tidak ditemukan = ilegal.
 - Proses hukum, regulasi daerah, sumber KTA resmi, dan dasar pemrosesan data pribadi harus dikaji sebelum penggunaan nyata.
@@ -200,7 +200,7 @@ Kunci: FK, indeks lokasi/status/waktu, unique ID/kode jukir, nomor KTA, kode lap
 1. **Data resmi jukir/KTA/lokasi:** tidak boleh diklaim real-time tanpa akses resmi; seed fiktif.
 2. **Wilayah:** kota Surabaya sebagai konteks, MVP hanya titik simulasi di beberapa kawasan agar manageable.
 3. **Bukti foto (ACCEPTED):** Neon Object Storage private bucket + object key/metadata di Neon PostgreSQL; Express mengunggah, FE mengirim `FormData`, signed read hanya untuk pengguna berizin, rollback membutuhkan compensating cleanup. Detail: `docs/STORAGE_NEON.md`.
-4. **Autentikasi:** Bearer token MVP; implementasi token lifecycle dan penyimpanan aman harus disepakati.
+4. **Autentikasi:** target P2 cookie HttpOnly dan CSRF; login hanya mengembalikan user/expiresAt, logout 204, tidak menyimpan JWT di localStorage. Backend OpenAPI P2 sudah selaras; runtime masih perlu diimplementasikan.
 5. **Kebijakan duplicate:** review manusia; kandidat berbasis jarak/waktu hanya hint, bukan keputusan otomatis.
 6. **Kapasitas tim:** nilai configurable per tim di database; seeded contoh 5, bukan kebijakan Dishub.
 7. **Status 'resmi':** hanya data yang memang menjadi bagian simulasi; UI publikasikan disclaimer.

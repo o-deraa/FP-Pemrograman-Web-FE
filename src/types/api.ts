@@ -1,6 +1,6 @@
-import type { ReportStatus, RejectionReason, VerificationResult, UserRole } from "../constants/domain";
+import type { LocationSource, ReportStatus, RejectionReason, VerificationResult, UserRole } from "../constants/domain";
 
-/** Bootstrap TypeScript DTO snapshot — canonical version: backend/docs/openapi.yaml v0.1.0. */
+/** Planned P2 DTO snapshot of backend/docs/openapi.yaml; runtime endpoints are not implemented yet. */
 export type Id = string; // UUID string
 export interface ApiData<T> { data: T }
 export interface Pagination { page: number; limit: number; total: number; totalPages: number }
@@ -9,7 +9,8 @@ export interface ApiErrorEnvelope {
   error: { code: string; message: string; details?: Record<string, unknown>[] };
 }
 export interface User { id: Id; name: string; email: string; role: UserRole }
-export interface LoginResult { accessToken: string; tokenType: "Bearer"; user: User }
+export interface CsrfResult { csrfToken: string }
+export interface LoginResult { user: User; expiresAt: string }
 
 export type LocationStatus = "RESMI_AKTIF" | "NONAKTIF" | "MENUNGGU_VERIFIKASI";
 export type CardStatus = "AKTIF" | "DIBEKUKAN" | "DICABUT";
@@ -45,30 +46,60 @@ export interface Team {
   id: Id; name: string; isActive: boolean; maxActiveAssignments: number;
   activeAssignmentCount?: number;
 }
-export interface ReportSummary {
+export interface PublicReportSummary {
+  view: "PUBLIC"; publicationLabel: "DUGAAN_PELANGGARAN";
   id: Id; publicCode: string; title: string; categoryId: Id;
-  parkingLocationId?: Id | null; status: ReportStatus;
-  occurredAt: string; createdAt: string;
+  status: ReportStatus; occurredAt: string; createdAt: string;
   rejectionReason?: RejectionReason | null;
   duplicateOfReportId?: Id | null;
+  /** Precise incident point, present only after backend publication approval. */
+  location?: { latitude: number; longitude: number };
+}
+export interface OwnerReportSummary extends Omit<PublicReportSummary, "view"> {
+  view: "OWNER";
+}
+export interface PublicStatusLog {
+  view: "PUBLIC";
+  id: Id; fromStatus?: ReportStatus | null;
+  toStatus: ReportStatus; createdAt: string;
+}
+export interface PublicReportDetail extends PublicReportSummary {
+  /** Absent until an admin approves redacted public text. */
+  publicDescription?: string;
 }
 export interface ReportEvidence {
   id: Id; kind: "LAPORAN" | "TINDAK_LANJUT";
   createdAt: string; url?: string;
 }
-export interface StatusLog {
-  id: Id; actorId: Id; fromStatus?: ReportStatus | null;
-  toStatus: ReportStatus; createdAt: string; note?: string | null;
+export interface PrivateStatusLog extends Omit<PublicStatusLog, "view"> {
+  view: "PRIVATE"; actorId: Id; note?: string | null;
 }
-/** Sensitive fields are role/ownership-dependent. Public DTO must be sanitized by backend. */
-export interface ReportDetail extends ReportSummary {
-  description: string;
-  reporterId?: Id; attendantId?: Id | null;
-  latitude?: number; longitude?: number;
-  recurrenceOfReportId?: Id | null;
-  rejectionNote?: string | null;
-  evidence?: ReportEvidence[]; statusLogs?: StatusLog[];
+export type StatusLog = PrivateStatusLog;
+/** Full detail is returned only to the report owner or an admin. */
+interface PrivateReportFields extends Omit<PublicReportSummary, "view"> {
+  description: string; reporterId: Id; parkingLocationId?: Id | null;
+  attendantId?: Id | null; latitude: number; longitude: number;
+  locationSource: LocationSource; locationNote?: string | null;
+  locationConfirmed: true; recurrenceOfReportId?: Id | null;
+  rejectionNote?: string | null; evidence?: ReportEvidence[];
+  statusLogs?: PrivateStatusLog[];
 }
+export interface OwnerReportDetail extends PrivateReportFields { view: "OWNER" }
+export interface AdminReportDetail extends PrivateReportFields {
+  view: "ADMIN"; publishLocation: boolean;
+  publicLocationApprovedAt?: string | null; publicDescription?: string | null;
+}
+export type ReportDetail = OwnerReportDetail | AdminReportDetail;
+export type ReportResponseDetail = PublicReportDetail | ReportDetail;
+export type ReportSummary = PublicReportSummary | OwnerReportSummary;
+export interface CreateReportFields {
+  title: string; description: string; categoryId: Id;
+  parkingLocationId?: Id; attendantId?: Id;
+  occurredAt: string; latitude: number; longitude: number;
+  locationSource: LocationSource; locationNote?: string;
+  locationConfirmed: true; evidenceFiles: File[];
+}
+export interface ResolveReportFields { summary: string; evidenceFile: File }
 export interface DashboardStats {
   total: number; byStatus: Partial<Record<ReportStatus, number>>;
   byCategory: Record<string, number>; duplicateRejected?: number;
@@ -80,16 +111,18 @@ export interface RepeatLocation {
 }
 export interface ListReportsQuery {
   search?: string; status?: ReportStatus; categoryId?: Id; locationId?: Id;
-  mine?: boolean; sortBy?: "createdAt" | "updatedAt" | "occurredAt";
+  mine?: boolean; occurredFrom?: string; occurredTo?: string;
+  sortBy?: "createdAt" | "updatedAt" | "occurredAt";
   order?: "asc" | "desc"; page?: number; limit?: number;
 }
 export interface ListAttendantsQuery {
   code?: string; name?: string; locationId?: Id; page?: number; limit?: number;
 }
-export interface DecisionRequest {
-  decision: "TERIMA" | "TOLAK";
-  rejectionReason?: RejectionReason;
-  rejectionNote?: string;
-  duplicateOfReportId?: Id;
-}
+export type DecisionRequest =
+  | { decision: "TERIMA"; publishLocation?: boolean; publicDescription?: string }
+  | { decision: "TOLAK"; rejectionReason: "DUPLIKAT"; rejectionNote?: string; duplicateOfReportId: Id }
+  | { decision: "TOLAK"; rejectionReason: Exclude<RejectionReason, "DUPLIKAT">; rejectionNote?: string };
+export type PublicationRequest =
+  | { reason: string; publishLocation: boolean; publicDescription?: string | null }
+  | { reason: string; publicDescription: string | null; publishLocation?: boolean };
 export interface AssignRequest { teamIds: Id[]; note: string }
