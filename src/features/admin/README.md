@@ -65,7 +65,8 @@ Aturan lokasi parkir:
 - Form tambah hanya mengirim `code`, `name`, `latitude`, `longitude`, `status`. Koordinat divalidasi dari teks input (maksimal 7 desimal).
 - Form ubah hanya mengirim field yang berubah di antara `name`, `status`, `addressNote`.
 - Catatan alamat belum bisa dikosongkan: kolom kosong tidak dikirim (tidak `""`, tidak `null`).
-- Menonaktifkan = `status: "NONAKTIF"`. Mengaktifkan kembali lewat form ubah dengan memilih status.
+- Menonaktifkan = `status: "NONAKTIF"`. Mengaktifkan kembali lewat form ubah dengan memilih status (disetujui Ode); perubahan status selalu lewat dialog konfirmasi.
+- Di bawah pilihan status ada penjelasan beda `RESMI_AKTIF` (bisa dipakai penempatan) dan `MENUNGGU_VERIFIKASI` (belum bisa).
 
 Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak ada parameter `sort`, dan tidak ada pengurutan di browser.
 

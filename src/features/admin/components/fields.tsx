@@ -100,11 +100,13 @@ interface SelectFieldProps<V extends string> {
   value: V;
   options: readonly ChoiceOption<V>[];
   onChange: (value: V) => void;
+  hint?: ReactNode;
   className?: string;
 }
 
-export function SelectField<V extends string>({ label, value, options, onChange, className }: SelectFieldProps<V>) {
+export function SelectField<V extends string>({ label, value, options, onChange, hint, className }: SelectFieldProps<V>) {
   const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <div className={className}>
       <label htmlFor={id} className="block text-sm font-medium text-slate-800">{label}</label>
@@ -112,10 +114,12 @@ export function SelectField<V extends string>({ label, value, options, onChange,
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value as V)}
+        aria-describedby={describedBy(hint !== undefined && hintId)}
         className={`${inputClass} border-slate-300`}
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
+      {hint && <p id={hintId} className="mt-1 text-xs text-slate-600">{hint}</p>}
     </div>
   );
 }

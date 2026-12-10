@@ -5,7 +5,7 @@ import { AdminDialog } from "../../components/AdminDialog";
 import { SelectField, TextAreaField, TextField } from "../../components/fields";
 import { buttonClass } from "../../components/ui";
 import { LIMITS, charLength, parseCoordinate, validateRequiredText } from "../../utils/validation";
-import { LOCATION_STATUS_OPTIONS } from "./locationText";
+import { LOCATION_STATUS_OPTIONS, LocationStatusHelp } from "./locationText";
 
 export type LocationFormTarget = { mode: "create" } | { mode: "edit"; location: ParkingLocation };
 
@@ -109,7 +109,7 @@ function CreateForm({ onClose, onSubmit }: { onClose: () => void; onSubmit: (bod
           hint="-180 sampai 180, maksimal 7 desimal."
         />
       </div>
-      <SelectField label="Status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={setStatus} />
+      <SelectField label="Status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={setStatus} hint={<LocationStatusHelp />} />
       <p className="text-xs text-slate-600">
         Koordinat tidak dapat diubah setelah disimpan. Sumber data ditetapkan server sebagai SIMULASI.
         Catatan alamat dapat ditambahkan lewat "Ubah" setelah lokasi tersimpan.
@@ -165,7 +165,7 @@ function EditForm({ location, onClose, onSubmit }: EditFormProps) {
         }}
         hint={`Maksimal ${LIMITS.locationName} karakter.`}
       />
-      <SelectField label="Status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={setStatus} />
+      <SelectField label="Status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={setStatus} hint={<LocationStatusHelp />} />
       <TextAreaField
         label="Catatan alamat" value={note} error={errors.note}
         onChange={(value) => {
