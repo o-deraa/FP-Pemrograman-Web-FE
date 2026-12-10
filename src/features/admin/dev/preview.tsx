@@ -9,7 +9,9 @@ import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom
 import { ApiRequestError } from "../../../api/client";
 import type { User } from "../../../types/api";
 import { AdminRoutes, type AdminSession } from "../index";
+import { createHttpAdminGateway } from "../api/httpGateway";
 import { createMockAdminGateway, type MockControl, type MockScenario, type MockScope } from "../api/mockGateway";
+import { createFakeRequest, type LoggedRequest } from "./fakeRequester";
 import { ADMIN_PATHS } from "../paths";
 import {
   ApiErrorState, EmptyState, ErrorState, ForbiddenState, LoadingState, UnauthenticatedState,
@@ -89,9 +91,10 @@ const API_SCENARIOS: Record<MockScenario, string> = {
 };
 
 /** `none` renders AdminRoutes without a `gateway` prop, as an unconfigured app would. */
-type GatewayChoice = "mock" | "none";
+type GatewayChoice = "mock" | "http" | "none";
 const GATEWAY_CHOICES: Record<GatewayChoice, string> = {
   mock: "Mock",
+  http: "HTTP (requester palsu)",
   none: "Tanpa gateway",
 };
 
@@ -141,6 +144,18 @@ function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onAp
   );
 }
 
+/** Last requests the HTTP gateway handed to the fake requester. */
+function RequestLog({ requests }: { requests: LoggedRequest[] }) {
+  return (
+    <details className="bg-fuchsia-100 px-4 py-1 text-xs">
+      <summary>Request HTTP palsu: {requests.length} (tidak ada yang dikirim ke backend)</summary>
+      <ol data-testid="request-log" className="list-decimal break-all pl-5 font-mono">
+        {requests.slice(-8).map((entry, i) => <li key={requests.length - i}>{JSON.stringify(entry)}</li>)}
+      </ol>
+    </details>
+  );
+}
+
 function Preview() {
   const [scenario, setScenario] = useState<Scenario>("admin");
   const [retries, setRetries] = useState(0);
@@ -149,7 +164,11 @@ function Preview() {
   const apiRef = useRef(api);
   const [mockGateway] = useState(() => createMockAdminGateway({ control: () => apiRef.current }));
   const [gatewayChoice, setGatewayChoice] = useState<GatewayChoice>("mock");
-  const gateway = gatewayChoice === "none" ? undefined : mockGateway;
+  const [requests, setRequests] = useState<LoggedRequest[]>([]);
+  const [httpGateway] = useState(() => createHttpAdminGateway(
+    createFakeRequest(mockGateway, (entry) => setRequests((list) => [...list, entry])),
+  ));
+  const gateway = { mock: mockGateway, http: httpGateway, none: undefined }[gatewayChoice];
   const changeApi = (next: MockControl) => {
     apiRef.current = next;
     setApi(next);
@@ -160,6 +179,7 @@ function Preview() {
         gatewayChoice={gatewayChoice} onGatewayChange={setGatewayChoice}
         scenario={scenario} onChange={setScenario} api={api} onApiChange={changeApi}
       />
+      {gatewayChoice === "http" && <RequestLog requests={requests} />}
       {retries > 0 && <p className="bg-fuchsia-100 px-4 py-1 text-xs">Retry sesi dipanggil {retries}×</p>}
       {scenario === "gallery" ? <StateGallery /> : (
         <Routes>

@@ -44,7 +44,43 @@ Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memangg
 
 - Tanpa prop `gateway`, halaman D2 menampilkan "Adapter API belum tersedia". Halaman tidak pernah diam-diam memakai data contoh.
 - `api/mockGateway.ts` hanya untuk preview dev dan dipakai bersama `dataMode="mock"`.
-- Adapter asli (dengan `apiFetch`) dibuat setelah client bersama mengirim `X-CSRF-Token`.
+- `api/httpGateway.ts` adalah adapter asli. Sudah dibuat tetapi **belum dipasang**; lihat serah-terima di bawah.
+
+## Serah-terima HTTP gateway (untuk Mas Mamet)
+
+`createHttpAdminGateway(request)` tidak membuat API client sendiri. Fungsi `request` disuntikkan dan bentuknya sama dengan `apiFetch`. Gateway ini baru diuji dengan requester palsu, **belum pernah memanggil backend nyata**.
+
+### Yang perlu disediakan
+
+1. **CSRF di `src/api/client.ts`**: kirim `X-CSRF-Token` pada POST dan PATCH. Ambil token lewat `GET /auth/csrf` secara single-flight, dan ambil ulang setelah login dan logout. Tanpa ini semua aksi tambah dan ubah ditolak 403 `CSRF_INVALID`.
+2. **Cookie sesi**: pastikan cookie `jp_session` ikut terkirim. Jika API berbeda origin dengan FE, `apiFetch` perlu `credentials: "include"`. Gateway tidak mengaturnya.
+3. **AuthContext** yang menghasilkan nilai `AdminSession` (lihat "Interface sesi" di atas).
+4. Opsional: `category(id)` dan `team(id)` di `src/api/endpoints.ts` (sekarang konstanta lokal di `httpGateway.ts`), dan `error.details` pada `ApiRequestError`.
+
+Jika client yang sudah ber-CSRF diekspor dengan nama lain, serahkan fungsi itu ke gateway selama tanda tangannya `<T>(path, options?) => Promise<T>` dan tetap melempar `ApiRequestError`.
+
+### Tempat memasang
+
+Di `src/App.tsx` (atau file komposisi route milik Mas Mamet). Buat gateway **di luar komponen** supaya referensinya tetap; jika dibuat saat render, halaman akan memuat ulang data terus-menerus.
+
+```tsx
+import { apiFetch } from "./api/client";
+import { AdminRoutes, createHttpAdminGateway } from "./features/admin";
+
+const adminGateway = createHttpAdminGateway(apiFetch);
+
+// di dalam <Routes>:
+<Route path="/admin/*" element={<AdminRoutes session={session} gateway={adminGateway} />} />
+```
+
+`AdminRoutes` tidak memasang gateway apa pun secara default.
+
+### Cek setelah dipasang (pakai database pengembangan sendiri)
+
+- Daftar kategori, tim, dan lokasi tampil; pencarian dan halaman lokasi bekerja.
+- Tambah dan ubah berhasil (bukti CSRF jalan).
+- Nama atau kode duplikat menampilkan pesan konflik (409).
+- Setelah logout, halaman admin meminta masuk.
 
 ## Status D2 awal
 
