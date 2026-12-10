@@ -34,6 +34,32 @@ type AdminSession =
 
 Guard ini hanya untuk UX. Otorisasi tetap ditegakkan backend.
 
+## Sumber data (gateway)
+
+Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
+
+```tsx
+<AdminRoutes session={session} gateway={gateway} />
+```
+
+- Tanpa prop `gateway`, halaman D2 menampilkan "Adapter API belum tersedia". Halaman tidak pernah diam-diam memakai data contoh.
+- `api/mockGateway.ts` hanya untuk preview dev dan dipakai bersama `dataMode="mock"`.
+- Adapter asli (dengan `apiFetch`) dibuat setelah client bersama mengirim `X-CSRF-Token`.
+
+## Status D2 awal
+
+| Modul | Halaman | Sumber data |
+|---|---|---|
+| Kategori | `/admin/kategori` | mock |
+| Tim | belum | – |
+| Lokasi parkir | belum | – |
+
+Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak ada parameter `sort`, dan tidak ada pengurutan di browser.
+
+### Menunggu konfirmasi Ode
+
+- **Kategori dan tim: penyaringan di browser.** `GET /report-categories` dan `GET /teams` mengembalikan daftar lengkap tanpa parameter pencarian atau halaman. Halaman admin memfilter dan membagi halaman atas daftar lengkap itu di browser, dengan urutan dari server. Keterangan ini juga tertulis di UI.
+
 ## Kebutuhan dari file bersama
 
 Daftar route, endpoint, tipe, dan kebutuhan CSRF ada di komentar TODO pada [`paths.ts`](./paths.ts).

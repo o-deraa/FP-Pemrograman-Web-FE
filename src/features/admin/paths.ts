@@ -19,6 +19,12 @@ import { ROUTES } from "../../constants/routes";
  *
  * TODO(Mamet) src/types/api.ts:
  *   - request bodies for create/update of category, parking location, team  (D2 awal)
+ *     Local copies for now: api/types.ts (category done; team and location next).
+ *
+ * TODO(Mamet) src/api/client.ts:
+ *   - keep `error.details` from ErrorEnvelope on ApiRequestError, so 422 field
+ *     errors can be shown next to the right input (D2 awal). Until then the
+ *     admin forms show the server message only.
  *
  * TODO(Mamet) src/api/client.ts:
  *   - attach X-CSRF-Token (single-flight GET /auth/csrf) to mutations; needed

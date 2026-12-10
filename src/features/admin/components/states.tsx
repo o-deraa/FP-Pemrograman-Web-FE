@@ -130,6 +130,16 @@ export function NotFoundState({ backPath, headingLevel }: { backPath: string; he
   );
 }
 
+/** Shown when <AdminRoutes/> received no data gateway. Never falls back to mock data. */
+export function GatewayMissingState() {
+  return (
+    <StatePanel role="status" tone="warning" title="Adapter API belum tersedia" icon="🔌">
+      Halaman ini belum disambungkan ke sumber data. Adapter API asli menunggu dukungan
+      token CSRF di client bersama; data tidak ditampilkan agar tidak tertukar dengan data contoh.
+    </StatePanel>
+  );
+}
+
 interface ApiErrorStateProps {
   error: unknown;
   onRetry?: () => void;
