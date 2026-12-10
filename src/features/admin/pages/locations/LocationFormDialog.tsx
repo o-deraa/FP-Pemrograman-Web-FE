@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { LocationStatus, ParkingLocation } from "../../../../types/api";
+import { ADDRESS_NOTE_CLEAR_ENABLED, toAddressNotePatch } from "../../api/addressNote";
 import type { CreateParkingLocationBody, UpdateParkingLocationBody } from "../../api/types";
 import { AdminDialog } from "../../components/AdminDialog";
 import { SelectField, TextAreaField, TextField } from "../../components/fields";
@@ -18,17 +19,21 @@ interface LocationFormDialogProps {
 
 /**
  * Only the fields that differ from the stored location; `{}` means nothing changed.
- * An emptied address note is left out: the UI never sends `""` or `null`.
+ * An emptied address note is left out, or sent as `null` once clearing is enabled
+ * (see api/addressNote.ts). It is never sent as `""`.
  */
 export function diffLocation(
   location: ParkingLocation, name: string, status: LocationStatus, addressNote: string,
+  clearEnabled = ADDRESS_NOTE_CLEAR_ENABLED,
 ): UpdateParkingLocationBody {
   const body: UpdateParkingLocationBody = {};
   const trimmedName = name.trim();
-  const note = addressNote.trim();
   if (trimmedName !== location.name) body.name = trimmedName;
   if (status !== location.status) body.status = status;
-  if (note !== "" && note !== (location.addressNote ?? "").trim()) body.addressNote = note;
+  if (addressNote.trim() !== (location.addressNote ?? "").trim()) {
+    const note = toAddressNotePatch(addressNote, clearEnabled);
+    if (note !== undefined) body.addressNote = note;
+  }
   return body;
 }
 
@@ -172,11 +177,15 @@ function EditForm({ location, onClose, onSubmit }: EditFormProps) {
           setNote(value);
           setErrors((e) => ({ ...e, note: undefined }));
         }}
-        hint={`Maksimal ${LIMITS.addressNote} karakter. Catatan alamat belum bisa dikosongkan: jika kolom ini dikosongkan, catatan lama tetap tersimpan.`}
+        hint={`Maksimal ${LIMITS.addressNote} karakter. ${ADDRESS_NOTE_CLEAR_ENABLED
+          ? "Kosongkan kolom ini untuk menghapus catatan."
+          : "Catatan alamat belum bisa dikosongkan: jika kolom ini dikosongkan, catatan lama tetap tersimpan."}`}
       />
       {noteEmptied && (
         <p role="status" className="text-sm font-medium text-amber-800">
-          Kolom dikosongkan, tetapi catatan lama tidak akan dihapus.
+          {ADDRESS_NOTE_CLEAR_ENABLED
+            ? "Catatan alamat akan dihapus setelah disimpan."
+            : "Kolom dikosongkan, tetapi catatan lama tidak akan dihapus."}
         </p>
       )}
       {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}

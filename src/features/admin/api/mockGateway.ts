@@ -1,5 +1,6 @@
 import { ApiRequestError } from "../../../api/client";
 import type { ApiData, ApiList, Category, Id, LocationStatus, ParkingLocation, Team } from "../../../types/api";
+import { ADDRESS_NOTE_CLEAR_ENABLED } from "./addressNote";
 import type { AdminGateway, RequestOptions } from "./gateway";
 import type {
   CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListLocationsQuery,
@@ -258,11 +259,11 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
         if (!target) throw notFound();
         const name = body.name === undefined ? undefined : requireName(body.name, 120);
         const status = body.status === undefined ? undefined : requireStatus(body.status);
-        // Stricter than the backend (which also accepts "" and null) so the preview
-        // fails loudly if the admin UI ever sends either of them.
-        const addressNote = body.addressNote === undefined
-          ? undefined
-          : requireText(body.addressNote, "Catatan alamat", 500);
+        // Stricter than the backend so the preview fails loudly if the admin UI ever
+        // sends "", or sends null while clearing is still disabled.
+        const addressNote = body.addressNote === undefined ? undefined
+          : body.addressNote === null && ADDRESS_NOTE_CLEAR_ENABLED ? null
+            : requireText(body.addressNote, "Catatan alamat", 500);
         if (name !== undefined) target.name = name;
         if (status !== undefined) target.status = status;
         if (addressNote !== undefined) target.addressNote = addressNote;

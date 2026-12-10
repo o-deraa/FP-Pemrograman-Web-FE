@@ -64,7 +64,7 @@ Aturan lokasi parkir:
 - Pencarian, filter status, dan pagination diproses server (`search`, `status`, `page`, `limit`).
 - Form tambah hanya mengirim `code`, `name`, `latitude`, `longitude`, `status`. Koordinat divalidasi dari teks input (maksimal 7 desimal).
 - Form ubah hanya mengirim field yang berubah di antara `name`, `status`, `addressNote`.
-- Catatan alamat belum bisa dikosongkan: kolom kosong tidak dikirim (tidak `""`, tidak `null`).
+- Catatan alamat belum bisa dikosongkan: kolom kosong tidak dikirim (tidak `""`, tidak `null`). Jalur pengosongan dengan `null` sudah disiapkan tetapi dimatikan lewat `ADDRESS_NOTE_CLEAR_ENABLED` di `api/addressNote.ts`. Ubah menjadi `true` setelah Ode memperbarui OpenAPI. `""` tidak pernah dikirim.
 - Menonaktifkan = `status: "NONAKTIF"`. Mengaktifkan kembali lewat form ubah dengan memilih status (disetujui Ode); perubahan status selalu lewat dialog konfirmasi.
 - Di bawah pilihan status ada penjelasan beda `RESMI_AKTIF` (bisa dipakai penempatan) dan `MENUNGGU_VERIFIKASI` (belum bisa).
 

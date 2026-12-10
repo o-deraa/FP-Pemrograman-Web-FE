@@ -112,7 +112,9 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
             {body.status !== undefined && (
               <li>Status: {LOCATION_STATUS_LABELS[location.status]} → <strong>{LOCATION_STATUS_LABELS[body.status]}</strong></li>
             )}
-            {body.addressNote !== undefined && <li className="break-words">Catatan alamat: <strong>{body.addressNote}</strong></li>}
+            {body.addressNote !== undefined && (
+              <li className="break-words">Catatan alamat: <strong>{body.addressNote ?? "dikosongkan"}</strong></li>
+            )}
           </ul>
           {deactivating && <LocationDeactivationNote />}
         </>
