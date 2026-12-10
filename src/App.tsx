@@ -5,6 +5,9 @@ import { AttendantDetailPage } from "./features/citizen/AttendantDetailPage";
 import { AttendantsPage } from "./features/citizen/AttendantsPage";
 import { CreateReportPage } from "./features/citizen/CreateReportPage";
 import { LocationsPage } from "./features/citizen/LocationsPage";
+import { MyReportsPage } from "./features/citizen/MyReportsPage";
+import { PublicMapPage } from "./features/citizen/PublicMapPage";
+import { ReportDetailPage } from "./features/citizen/ReportDetailPage";
 import { ConnectionPage } from "./features/shared/ConnectionPage";
 import { Layout } from "./features/shared/Layout";
 import { RequireRole } from "./features/shared/RequireRole";
@@ -23,11 +26,12 @@ export default function App() {
         <Route path={ROUTES.attendants} element={<AttendantsPage />} />
         <Route path={`${ROUTES.attendants}/:id`} element={<AttendantDetailPage />} />
         <Route path={ROUTES.locations} element={<LocationsPage />} />
-        <Route path={ROUTES.publicReports} element={<Soon title="Peta Laporan" />} />
+        <Route path={ROUTES.publicReports} element={<PublicMapPage />} />
+        <Route path="/laporan/:id" element={<ReportDetailPage />} />
 
         <Route element={<RequireRole role="MASYARAKAT" />}>
           <Route path={ROUTES.createReport} element={<CreateReportPage />} />
-          <Route path={ROUTES.myReports} element={<Soon title="Laporan Saya" />} />
+          <Route path={ROUTES.myReports} element={<MyReportsPage />} />
         </Route>
 
         {/* Ganti Soon dengan <AdminRoutes /> dari src/features/admin (milik Dian). */}
