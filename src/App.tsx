@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { ApiRequestError, apiFetch } from "./api/client";
 import type { Attendant, ParkingLocation } from "./types/api";
+import { AuthPage } from "./features/auth/AuthPage";
+import { ROUTES } from "./constants/routes";
 
 type Health = {data:{status:string;timestamp:string}};
 type NeonStatus = {data:{database:string;storageCredentialsConfigured:boolean;note:string}};
@@ -41,4 +43,4 @@ function ConnectionPage() {
     <footer className="text-sm text-slate-500">Object Storage diuji dari terminal backend: <code className="rounded bg-slate-100 p-1">npm run neon:smoke</code>. Jangan letakkan kredensial Neon dalam frontend. <Link className="underline" to="/">Beranda</Link>.</footer>
   </main>;
 }
-export default function App(){return <Routes><Route path="/" element={<ConnectionPage/>}/><Route path="*" element={<main className="p-6">Halaman belum tersedia. <Link className="underline" to="/">Kembali</Link></main>}/></Routes>}
+export default function App(){return <Routes><Route path="/" element={<ConnectionPage/>}/><Route path={ROUTES.login} element={<AuthPage key="login" mode="login"/>}/><Route path={ROUTES.register} element={<AuthPage key="register" mode="register"/>}/><Route path="*" element={<main className="p-6">Halaman belum tersedia. <Link className="underline" to="/">Kembali</Link></main>}/></Routes>}
