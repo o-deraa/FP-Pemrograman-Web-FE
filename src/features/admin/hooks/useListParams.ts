@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 
 /** Keeps page numbers far below the backend limit `(page - 1) * limit <= 2147483647`. */
@@ -23,6 +23,14 @@ export interface ListParams<F extends string> {
  */
 export function useListParams<F extends string>(filters: readonly F[], defaultFilter: F): ListParams<F> {
   const [params, setParams] = useSearchParams();
+  // React Router runs navigations in a transition, and the `prev` it passes to a
+  // functional `setSearchParams` is the last *rendered* value. Two quick changes
+  // (e.g. filter, then search before the first commits) would lose the first one.
+  // Build every change on the latest requested params instead.
+  const latest = useRef(params);
+  useLayoutEffect(() => {
+    latest.current = params;
+  }, [params]);
 
   const q = params.get("q")?.trim() ?? "";
   const rawFilter = params.get("status");
@@ -31,18 +39,17 @@ export function useListParams<F extends string>(filters: readonly F[], defaultFi
   const page = Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= MAX_PAGE ? rawPage : 1;
 
   const update = useCallback((changes: { q?: string; filter?: F; page?: number }) => {
-    setParams((prev) => {
-      const next = new URLSearchParams(prev);
-      const set = (key: string, value: string | undefined, fallback: string) => {
-        if (value === undefined) return;
-        if (value === fallback || value === "") next.delete(key);
-        else next.set(key, value);
-      };
-      set("q", changes.q?.trim(), "");
-      set("status", changes.filter, defaultFilter);
-      set("page", changes.page === undefined ? undefined : String(changes.page), "1");
-      return next;
-    });
+    const next = new URLSearchParams(latest.current);
+    const set = (key: string, value: string | undefined, fallback: string) => {
+      if (value === undefined) return;
+      if (value === fallback || value === "") next.delete(key);
+      else next.set(key, value);
+    };
+    set("q", changes.q?.trim(), "");
+    set("status", changes.filter, defaultFilter);
+    set("page", changes.page === undefined ? undefined : String(changes.page), "1");
+    latest.current = next;
+    setParams(next);
   }, [setParams, defaultFilter]);
 
   return {

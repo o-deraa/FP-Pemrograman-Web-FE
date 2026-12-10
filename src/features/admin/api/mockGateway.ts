@@ -1,7 +1,7 @@
 import { ApiRequestError } from "../../../api/client";
-import type { ApiData, Category, Id } from "../../../types/api";
+import type { ApiData, Category, Id, Team } from "../../../types/api";
 import type { AdminGateway, RequestOptions } from "./gateway";
-import type { CreateCategoryBody, UpdateCategoryBody } from "./types";
+import type { CreateCategoryBody, CreateTeamBody, UpdateCategoryBody, UpdateTeamBody } from "./types";
 
 /**
  * In-memory admin gateway for the dev preview. All data is fictional (SIMULASI).
@@ -51,6 +51,30 @@ const SEED_CATEGORIES: readonly Category[] = [
   isActive: isActive as boolean,
 }));
 
+/** `activeAssignmentCount` is optional in the OpenAPI; one seed omits it on purpose. */
+const SEED_TEAMS: readonly Team[] = ([
+  ["Tim Patroli Utara", true, 5, 2],
+  ["Tim Patroli Selatan", true, 5, 5],
+  ["Tim Patroli Timur", true, 4, 0],
+  ["Tim Patroli Barat", true, 4, 1],
+  ["Tim Pusat Kota", true, 8, 3],
+  ["Tim Terminal dan Stasiun", true, 3, 0],
+  ["Tim Pasar Tradisional", true, 6, 4],
+  ["Tim Kawasan Wisata", true, 3, 1],
+  ["Tim Pendukung Malam", true, 2, 0],
+  ["Tim Cadangan", false, 2, 1],
+  ["Tim Lama (contoh nonaktif)", false, 1, 0],
+  ["Tim Contoh Tanpa Jumlah Penugasan", true, 3, undefined],
+] as const).map(([name, isActive, max, active], i) => ({
+  id: `00000000-0000-4000-8000-2000000000${String(i + 1).padStart(2, "0")}`,
+  name,
+  isActive,
+  maxActiveAssignments: max,
+  ...(active === undefined ? {} : { activeAssignmentCount: active }),
+}));
+
+const INT32_MAX = 2_147_483_647;
+
 function abortError() {
   return new DOMException("Permintaan dibatalkan", "AbortError");
 }
@@ -95,6 +119,14 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
   const latency = options.latencyMs ?? 450;
   const control = options.control ?? (() => ({ scenario: "normal", scope: "read" }) as MockControl);
   const categories: Category[] = SEED_CATEGORIES.map((c) => ({ ...c }));
+  const teams: Team[] = SEED_TEAMS.map((t) => ({ ...t }));
+
+  function requireCapacity(value: unknown): number {
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > INT32_MAX) {
+      throw validation(`maxActiveAssignments wajib bilangan bulat 1–${INT32_MAX}.`);
+    }
+    return value;
+  }
 
   async function respond<T>(kind: MockScope, requestOptions: RequestOptions | undefined, produce: (empty: boolean) => T): Promise<T> {
     await wait(latency, requestOptions?.signal);
@@ -135,6 +167,45 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
           target.name = name;
         }
         if (body.isActive !== undefined) target.isActive = body.isActive;
+        return { data: { ...target } };
+      }),
+    },
+
+    teams: {
+      list: (opts) => respond("read", opts, (empty): ApiData<Team[]> => ({
+        data: empty ? [] : teams.map((t) => ({ ...t })),
+      })),
+
+      create: (body: CreateTeamBody, opts) => respond("write", opts, () => {
+        assertKnownKeys(body, ["name", "maxActiveAssignments"], true);
+        const name = requireName(body.name, 120);
+        const max = requireCapacity(body.maxActiveAssignments);
+        if (teams.some((t) => t.name === name)) throw conflict(`Tim "${name}" sudah ada.`);
+        const created: Team = { id: newId(), name, isActive: true, maxActiveAssignments: max, activeAssignmentCount: 0 };
+        teams.push(created);
+        return { data: { ...created } };
+      }),
+
+      update: (id: Id, body: UpdateTeamBody, opts) => respond("write", opts, () => {
+        assertKnownKeys(body, ["name", "isActive", "maxActiveAssignments"], true);
+        const target = teams.find((t) => t.id === id);
+        if (!target) throw notFound();
+        if (body.isActive !== undefined && typeof body.isActive !== "boolean") {
+          throw validation("isActive wajib boolean.");
+        }
+        const name = body.name === undefined ? undefined : requireName(body.name, 120);
+        if (name !== undefined && teams.some((t) => t.id !== id && t.name === name)) {
+          throw conflict(`Tim "${name}" sudah ada.`);
+        }
+        const max = body.maxActiveAssignments === undefined ? undefined : requireCapacity(body.maxActiveAssignments);
+        const active = target.activeAssignmentCount ?? 0;
+        if (max !== undefined && max < active) {
+          throw new ApiRequestError(409, "TEAM_AT_CAPACITY",
+            `Kapasitas tim tidak boleh lebih kecil dari jumlah penugasan aktif saat ini (${active}).`);
+        }
+        if (name !== undefined) target.name = name;
+        if (body.isActive !== undefined) target.isActive = body.isActive;
+        if (max !== undefined) target.maxActiveAssignments = max;
         return { data: { ...target } };
       }),
     },

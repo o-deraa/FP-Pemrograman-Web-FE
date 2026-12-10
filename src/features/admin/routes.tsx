@@ -8,6 +8,7 @@ import { AdminGuard, type AdminSession } from "./guard/AdminGuard";
 import { AdminLayout, type AdminDataMode } from "./layout/AdminLayout";
 import { CategoriesPage } from "./pages/categories/CategoriesPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
+import { TeamsPage } from "./pages/teams/TeamsPage";
 import { ADMIN_PATHS, ADMIN_PATTERNS, toAdminRelative } from "./paths";
 
 export interface AdminRoutesProps {
@@ -54,7 +55,7 @@ export function AdminRoutes({
               <Route path={rel(ADMIN_PATHS.locations)} element={<ModulePlaceholderPage title="Lokasi parkir" description="Kelola titik parkir simulasi." />} />
               <Route path={rel(ADMIN_PATHS.attendants)} element={<ModulePlaceholderPage title="Juru parkir" description="Kelola data juru parkir simulasi." />} />
               <Route path={rel(ADMIN_PATTERNS.attendantDetail)} element={<ModulePlaceholderPage title="Detail juru parkir" description="Riwayat KTA dan penempatan juru parkir." />} />
-              <Route path={rel(ADMIN_PATHS.teams)} element={<ModulePlaceholderPage title="Tim lapangan" description="Kelola tim dan kapasitas penugasan." />} />
+              <Route path={rel(ADMIN_PATHS.teams)} element={<TeamsPage />} />
               <Route path="*" element={<NotFoundState backPath={ADMIN_PATHS.dashboard} headingLevel={1} />} />
             </Route>
           </Routes>

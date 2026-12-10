@@ -13,20 +13,13 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { useConfirmAction } from "../../hooks/useConfirmAction";
 import { useListParams } from "../../hooks/useListParams";
 import { matchesSearch, paginateClient } from "../../utils/clientList";
+import {
+  ACTIVE_FILTER_OPTIONS, ACTIVE_FILTERS, CLIENT_FILTER_NOTE, activeLabel, matchesActiveFilter, type ActiveFilter,
+} from "../shared/activeFilter";
 import { CategoryFormDialog, type CategoryFormTarget } from "./CategoryFormDialog";
-
-type CategoryFilter = "semua" | "aktif" | "nonaktif";
-const FILTERS = ["semua", "aktif", "nonaktif"] as const satisfies readonly CategoryFilter[];
-const FILTER_OPTIONS = [
-  { value: "semua", label: "Semua status" },
-  { value: "aktif", label: "Aktif" },
-  { value: "nonaktif", label: "Nonaktif" },
-] as const satisfies readonly { value: CategoryFilter; label: string }[];
 
 const PAGE_TITLE = "Kategori laporan";
 const PAGE_DESCRIPTION = "Kelola kategori yang dipilih masyarakat saat melapor. Kategori tidak dapat dihapus, hanya dinonaktifkan.";
-
-const statusLabel = (isActive: boolean) => (isActive ? "Aktif" : "Nonaktif");
 
 export function CategoriesPage() {
   const gateway = useAdminGateway();
@@ -42,7 +35,7 @@ export function CategoriesPage() {
 }
 
 function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof useAdminGateway>> }) {
-  const { q, filter, page, setSearch, setFilter, setPage, reset } = useListParams<CategoryFilter>(FILTERS, "semua");
+  const { q, filter, page, setSearch, setFilter, setPage, reset } = useListParams<ActiveFilter>(ACTIVE_FILTERS, "semua");
   const loader = useCallback(
     (signal: AbortSignal) => gateway.categories.list({ signal }).then((res) => res.data),
     [gateway],
@@ -61,7 +54,7 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
 
   const all = useMemo(() => list.data ?? [], [list.data]);
   const filtered = useMemo(() => all.filter((c) =>
-    (filter === "semua" || c.isActive === (filter === "aktif")) && matchesSearch([c.name], q),
+    matchesActiveFilter(c.isActive, filter) && matchesSearch([c.name], q),
   ), [all, filter, q]);
   const { items, pagination } = paginateClient(filtered, page);
 
@@ -89,7 +82,7 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {body.name !== undefined && <li>Nama: {category.name} → <strong>{body.name}</strong></li>}
             {body.isActive !== undefined && (
-              <li>Status: {statusLabel(category.isActive)} → <strong>{statusLabel(body.isActive)}</strong></li>
+              <li>Status: {activeLabel(category.isActive)} → <strong>{activeLabel(body.isActive)}</strong></li>
             )}
           </ul>
           {deactivating && <p className="mt-2">Kategori tidak dihapus dan laporan lama tetap merujuk ke kategori ini.</p>}
@@ -139,9 +132,9 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
         onSearch={setSearch}
         filterLabel="Status"
         filter={filter}
-        filterOptions={FILTER_OPTIONS}
+        filterOptions={ACTIVE_FILTER_OPTIONS}
         onFilterChange={setFilter}
-        note="Server mengirim daftar kategori lengkap tanpa pencarian dan halaman. Pencarian, filter, dan pembagian halaman dilakukan di browser. Urutan mengikuti server."
+        note={CLIENT_FILTER_NOTE}
       />
 
       {list.status === "loading" && <LoadingState label="Memuat kategori…" />}

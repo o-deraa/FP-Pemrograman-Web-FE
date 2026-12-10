@@ -5,14 +5,10 @@ import { AdminDialog } from "../../components/AdminDialog";
 import { RadioGroupField, TextField } from "../../components/fields";
 import { buttonClass } from "../../components/ui";
 import { LIMITS, validateRequiredText } from "../../utils/validation";
+import { ACTIVE_RADIO_OPTIONS, type ActiveValue } from "../shared/activeFilter";
 
 export type CategoryFormTarget = { mode: "create" } | { mode: "edit"; category: Category };
 
-type ActiveValue = "aktif" | "nonaktif";
-const ACTIVE_OPTIONS = [
-  { value: "aktif", label: "Aktif" },
-  { value: "nonaktif", label: "Nonaktif" },
-] as const satisfies readonly { value: ActiveValue; label: string }[];
 
 interface CategoryFormDialogProps {
   target: CategoryFormTarget | null;
@@ -95,7 +91,7 @@ function CategoryForm({
         <RadioGroupField
           legend="Status"
           value={active}
-          options={ACTIVE_OPTIONS}
+          options={ACTIVE_RADIO_OPTIONS}
           onChange={setActive}
           hint="Menonaktifkan tidak menghapus kategori dan tidak memutus laporan lama. Kategori nonaktif tidak ditawarkan di form laporan masyarakat."
         />

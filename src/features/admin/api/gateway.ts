@@ -1,5 +1,5 @@
-import type { ApiData, Category, Id } from "../../../types/api";
-import type { CreateCategoryBody, UpdateCategoryBody } from "./types";
+import type { ApiData, Category, Id, Team } from "../../../types/api";
+import type { CreateCategoryBody, CreateTeamBody, UpdateCategoryBody, UpdateTeamBody } from "./types";
 
 /**
  * Data access for admin pages. Method signatures and return envelopes follow the
@@ -25,6 +25,19 @@ export interface CategoriesGateway {
   update(id: Id, body: UpdateCategoryBody, options?: RequestOptions): Promise<ApiData<Category>>;
 }
 
+export interface TeamsGateway {
+  /**
+   * GET /teams (ADMIN). Returns every team, inactive ones included.
+   * The endpoint has no search, filter, or pagination parameters.
+   */
+  list(options?: RequestOptions): Promise<ApiData<Team[]>>;
+  /** POST /teams (ADMIN, X-CSRF-Token). 409 when the name already exists. */
+  create(body: CreateTeamBody, options?: RequestOptions): Promise<ApiData<Team>>;
+  /** PATCH /teams/{id} (ADMIN, X-CSRF-Token). 409 TEAM_AT_CAPACITY when capacity < active assignments. */
+  update(id: Id, body: UpdateTeamBody, options?: RequestOptions): Promise<ApiData<Team>>;
+}
+
 export interface AdminGateway {
   categories: CategoriesGateway;
+  teams: TeamsGateway;
 }
