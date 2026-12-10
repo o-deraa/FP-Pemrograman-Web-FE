@@ -88,14 +88,23 @@ const API_SCENARIOS: Record<MockScenario, string> = {
   network: "Jaringan putus",
 };
 
+/** `none` renders AdminRoutes without a `gateway` prop, as an unconfigured app would. */
+type GatewayChoice = "mock" | "none";
+const GATEWAY_CHOICES: Record<GatewayChoice, string> = {
+  mock: "Mock",
+  none: "Tanpa gateway",
+};
+
 interface ToolbarProps {
+  gatewayChoice: GatewayChoice;
+  onGatewayChange: (g: GatewayChoice) => void;
   scenario: Scenario;
   onChange: (s: Scenario) => void;
   api: MockControl;
   onApiChange: (c: MockControl) => void;
 }
 
-function Toolbar({ scenario, onChange, api, onApiChange }: ToolbarProps) {
+function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onApiChange }: ToolbarProps) {
   const { pathname } = useLocation();
   return (
     <div className="flex flex-wrap items-center gap-2 border-b-4 border-fuchsia-500 bg-fuchsia-950 px-4 py-2 text-xs text-fuchsia-50">
@@ -119,6 +128,12 @@ function Toolbar({ scenario, onChange, api, onApiChange }: ToolbarProps) {
           <option value="write">ubah (POST/PATCH)</option>
         </select>
       </label>
+      <label className="flex items-center gap-1">
+        Gateway
+        <select data-testid="gateway-choice" className="rounded bg-white px-1 py-0.5 text-slate-900" value={gatewayChoice} onChange={(e) => onGatewayChange(e.target.value as GatewayChoice)}>
+          {Object.entries(GATEWAY_CHOICES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
       <span aria-hidden="true">|</span>
       {JUMP_LINKS.map(([label, to]) => <Link key={to} className="underline" to={to}>{label}</Link>)}
       <span className="ml-auto font-mono">{pathname}</span>
@@ -132,14 +147,19 @@ function Preview() {
   const session = useMemo(() => sessionFor(scenario, () => setRetries((n) => n + 1)), [scenario]);
   const [api, setApi] = useState<MockControl>({ scenario: "normal", scope: "read" });
   const apiRef = useRef(api);
-  const [gateway] = useState(() => createMockAdminGateway({ control: () => apiRef.current }));
+  const [mockGateway] = useState(() => createMockAdminGateway({ control: () => apiRef.current }));
+  const [gatewayChoice, setGatewayChoice] = useState<GatewayChoice>("mock");
+  const gateway = gatewayChoice === "none" ? undefined : mockGateway;
   const changeApi = (next: MockControl) => {
     apiRef.current = next;
     setApi(next);
   };
   return (
     <MemoryRouter initialEntries={[ADMIN_PATHS.dashboard]}>
-      <Toolbar scenario={scenario} onChange={setScenario} api={api} onApiChange={changeApi} />
+      <Toolbar
+        gatewayChoice={gatewayChoice} onGatewayChange={setGatewayChoice}
+        scenario={scenario} onChange={setScenario} api={api} onApiChange={changeApi}
+      />
       {retries > 0 && <p className="bg-fuchsia-100 px-4 py-1 text-xs">Retry sesi dipanggil {retries}×</p>}
       {scenario === "gallery" ? <StateGallery /> : (
         <Routes>
