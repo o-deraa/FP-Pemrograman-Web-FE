@@ -75,14 +75,14 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
           <form onSubmit={submit} className="space-y-3">
             {isRegister && (
               <label className="block">Nama
-                <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
+                <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" minLength={2} maxLength={100} required />
               </label>
             )}
             <label className="block">Email
               <input className={inputClass} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
             </label>
             <label className="block">Kata sandi
-              <input className={inputClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} required />
+              <input className={inputClass} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={isRegister ? "new-password" : "current-password"} minLength={isRegister ? 8 : undefined} maxLength={isRegister ? 128 : undefined} required />
             </label>
             <button type="submit" className={buttonClass} disabled={busy}>{busy ? "Memproses..." : isRegister ? "Daftar" : "Masuk"}</button>
           </form>
