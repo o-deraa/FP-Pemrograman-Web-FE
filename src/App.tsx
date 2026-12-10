@@ -3,6 +3,7 @@ import { ROUTES } from "./constants/routes";
 import { AuthPage } from "./features/auth/AuthPage";
 import { AttendantDetailPage } from "./features/citizen/AttendantDetailPage";
 import { AttendantsPage } from "./features/citizen/AttendantsPage";
+import { CreateReportPage } from "./features/citizen/CreateReportPage";
 import { LocationsPage } from "./features/citizen/LocationsPage";
 import { ConnectionPage } from "./features/shared/ConnectionPage";
 import { Layout } from "./features/shared/Layout";
@@ -25,7 +26,7 @@ export default function App() {
         <Route path={ROUTES.publicReports} element={<Soon title="Peta Laporan" />} />
 
         <Route element={<RequireRole role="MASYARAKAT" />}>
-          <Route path={ROUTES.createReport} element={<Soon title="Buat Laporan" />} />
+          <Route path={ROUTES.createReport} element={<CreateReportPage />} />
           <Route path={ROUTES.myReports} element={<Soon title="Laporan Saya" />} />
         </Route>
 
