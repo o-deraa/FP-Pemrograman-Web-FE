@@ -1,6 +1,9 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { ROUTES } from "./constants/routes";
 import { AuthPage } from "./features/auth/AuthPage";
+import { AttendantDetailPage } from "./features/citizen/AttendantDetailPage";
+import { AttendantsPage } from "./features/citizen/AttendantsPage";
+import { LocationsPage } from "./features/citizen/LocationsPage";
 import { ConnectionPage } from "./features/shared/ConnectionPage";
 import { Layout } from "./features/shared/Layout";
 import { RequireRole } from "./features/shared/RequireRole";
@@ -16,8 +19,9 @@ export default function App() {
         <Route path={ROUTES.home} element={<ConnectionPage />} />
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
         <Route path={ROUTES.register} element={<AuthPage key="register" mode="register" />} />
-        <Route path={ROUTES.attendants} element={<Soon title="Juru Parkir" />} />
-        <Route path={ROUTES.locations} element={<Soon title="Lokasi Parkir" />} />
+        <Route path={ROUTES.attendants} element={<AttendantsPage />} />
+        <Route path={`${ROUTES.attendants}/:id`} element={<AttendantDetailPage />} />
+        <Route path={ROUTES.locations} element={<LocationsPage />} />
         <Route path={ROUTES.publicReports} element={<Soon title="Peta Laporan" />} />
 
         <Route element={<RequireRole role="MASYARAKAT" />}>
