@@ -8,6 +8,7 @@ export const API_ENDPOINTS = {
   logout: "/auth/logout",
   me: "/auth/me",
   categories: "/report-categories",
+  publicMap: "/map/reports",
   teams: "/teams",
   locations: "/parking-locations",
   location: (id: string) => `/parking-locations/${encoded(id)}`,
