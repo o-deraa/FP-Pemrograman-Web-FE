@@ -70,9 +70,11 @@ Aturan lokasi parkir:
 
 Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak ada parameter `sort`, dan tidak ada pengurutan di browser.
 
-### Menunggu konfirmasi Ode
+### Keputusan Ode
 
-- **Kategori dan tim: penyaringan di browser.** `GET /report-categories` dan `GET /teams` mengembalikan daftar lengkap tanpa parameter pencarian atau halaman. Halaman admin memfilter dan membagi halaman atas daftar lengkap itu di browser, dengan urutan dari server. Keterangan ini juga tertulis di UI.
+- **Kategori dan tim: penyaringan di browser (disetujui).** `GET /report-categories` dan `GET /teams` mengembalikan daftar lengkap tanpa parameter pencarian atau halaman. Halaman admin memfilter dan membagi halaman atas daftar lengkap itu di browser, dengan urutan dari server. Keterangan ini tetap tertulis di UI.
+- **`activeAssignmentCount`** akan dijadikan wajib di OpenAPI. Sampai kontraknya berubah, UI tetap menangani kasus field ini tidak ada.
+- **`addressNote`**: tidak dikirim saat POST. Pada PATCH, tidak dikirim = tidak berubah, `null` = dikosongkan, dan `""` tidak boleh dikirim. OpenAPI akan diperbaiki Ode.
 
 ## Kebutuhan dari file bersama
 
