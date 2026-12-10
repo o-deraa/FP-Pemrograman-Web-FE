@@ -1,0 +1,229 @@
+import { useCallback, useMemo, useState } from "react";
+import type { Team } from "../../../../types/api";
+import type { AdminGateway } from "../../api/gateway";
+import { useAdminGateway } from "../../api/GatewayContext";
+import type { CreateTeamBody, UpdateTeamBody } from "../../api/types";
+import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { ActiveBadge } from "../../components/badges";
+import { FlashMessage } from "../../components/FlashMessage";
+import { ListToolbar } from "../../components/ListToolbar";
+import { Pagination } from "../../components/Pagination";
+import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
+import { buttonClass } from "../../components/ui";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { useConfirmAction } from "../../hooks/useConfirmAction";
+import { useListParams } from "../../hooks/useListParams";
+import { matchesSearch, paginateClient } from "../../utils/clientList";
+import {
+  ACTIVE_FILTER_OPTIONS, ACTIVE_FILTERS, CLIENT_FILTER_NOTE, activeLabel, matchesActiveFilter, type ActiveFilter,
+} from "../shared/activeFilter";
+import { TeamFormDialog, type TeamFormTarget } from "./TeamFormDialog";
+import { TeamDeactivationNote, TeamLoad } from "./teamText";
+
+const PAGE_TITLE = "Tim lapangan";
+const PAGE_DESCRIPTION = "Kelola tim yang menerima penugasan laporan beserta kapasitasnya. Tim tidak dapat dihapus, hanya dinonaktifkan.";
+
+export function TeamsPage() {
+  const gateway = useAdminGateway();
+  if (!gateway) {
+    return (
+      <>
+        <AdminPageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
+        <GatewayMissingState />
+      </>
+    );
+  }
+  return <TeamsContent gateway={gateway} />;
+}
+
+function TeamsContent({ gateway }: { gateway: AdminGateway }) {
+  const { q, filter, page, setSearch, setFilter, setPage, reset } = useListParams<ActiveFilter>(ACTIVE_FILTERS, "semua");
+  const loader = useCallback(
+    (signal: AbortSignal) => gateway.teams.list({ signal }).then((res) => res.data),
+    [gateway],
+  );
+  const list = useAsyncData(loader);
+  const [formTarget, setFormTarget] = useState<TeamFormTarget | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  const { reload } = list;
+  const onSuccess = useCallback((message: string) => {
+    setFormTarget(null);
+    setFlash(message);
+    reload();
+  }, [reload]);
+  const confirmAction = useConfirmAction(onSuccess);
+
+  const all = useMemo(() => list.data ?? [], [list.data]);
+  const filtered = useMemo(() => all.filter((t) =>
+    matchesActiveFilter(t.isActive, filter) && matchesSearch([t.name], q),
+  ), [all, filter, q]);
+  const { items, pagination } = paginateClient(filtered, page);
+
+  function askCreate(body: CreateTeamBody) {
+    confirmAction.ask({
+      title: "Simpan tim baru?",
+      confirmLabel: "Simpan tim",
+      description: (
+        <p>
+          Tim <strong>{body.name}</strong> akan ditambahkan dengan kapasitas{" "}
+          <strong>{body.maxActiveAssignments}</strong> penugasan aktif.
+        </p>
+      ),
+      run: async () => {
+        const res = await gateway.teams.create(body);
+        return `Tim "${res.data.name}" ditambahkan.`;
+      },
+    });
+  }
+
+  function askUpdate(team: Team, body: UpdateTeamBody) {
+    const deactivating = body.isActive === false;
+    confirmAction.ask({
+      title: "Simpan perubahan tim?",
+      confirmLabel: deactivating ? "Simpan dan nonaktifkan" : "Simpan perubahan",
+      tone: deactivating ? "danger" : "default",
+      description: (
+        <>
+          <p>Perubahan pada tim <strong>{team.name}</strong>:</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            {body.name !== undefined && <li>Nama: {team.name} → <strong>{body.name}</strong></li>}
+            {body.maxActiveAssignments !== undefined && (
+              <li>Kapasitas: {team.maxActiveAssignments} → <strong>{body.maxActiveAssignments}</strong></li>
+            )}
+            {body.isActive !== undefined && (
+              <li>Status: {activeLabel(team.isActive)} → <strong>{activeLabel(body.isActive)}</strong></li>
+            )}
+          </ul>
+          {deactivating && <TeamDeactivationNote team={team} />}
+        </>
+      ),
+      run: async () => {
+        const res = await gateway.teams.update(team.id, body);
+        return `Tim "${res.data.name}" diperbarui.`;
+      },
+    });
+  }
+
+  function askToggle(team: Team) {
+    const next = !team.isActive;
+    confirmAction.ask({
+      title: next ? "Aktifkan tim?" : "Nonaktifkan tim?",
+      confirmLabel: next ? "Aktifkan" : "Nonaktifkan",
+      tone: next ? "default" : "danger",
+      description: next
+        ? <p>Tim <strong>{team.name}</strong> akan kembali dapat menerima penugasan baru, sesuai kapasitasnya.</p>
+        : (
+          <>
+            <p>Tim <strong>{team.name}</strong> akan dinonaktifkan.</p>
+            <TeamDeactivationNote team={team} />
+          </>
+        ),
+      run: async () => {
+        const res = await gateway.teams.update(team.id, { isActive: next });
+        return `Tim "${res.data.name}" ${res.data.isActive ? "diaktifkan" : "dinonaktifkan"}.`;
+      },
+    });
+  }
+
+  const hasData = list.status === "success";
+
+  return (
+    <>
+      <AdminPageHeader
+        title={PAGE_TITLE}
+        description={PAGE_DESCRIPTION}
+        actions={(
+          <button type="button" className={buttonClass.primary} disabled={!hasData} onClick={() => setFormTarget({ mode: "create" })}>
+            Tambah tim
+          </button>
+        )}
+      />
+      <FlashMessage message={flash} onDismiss={() => setFlash(null)} />
+      <ListToolbar
+        searchLabel="Cari tim"
+        searchPlaceholder="Nama tim"
+        query={q}
+        onSearch={setSearch}
+        filterLabel="Status"
+        filter={filter}
+        filterOptions={ACTIVE_FILTER_OPTIONS}
+        onFilterChange={setFilter}
+        note={CLIENT_FILTER_NOTE}
+      />
+
+      {list.status === "loading" && <LoadingState label="Memuat tim…" />}
+      {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}
+      {hasData && all.length === 0 && (
+        <EmptyState title="Belum ada tim">Tambahkan tim pertama dengan tombol "Tambah tim".</EmptyState>
+      )}
+      {hasData && all.length > 0 && filtered.length === 0 && (
+        <EmptyState
+          title="Tidak ada tim yang cocok"
+          actions={<button type="button" className={buttonClass.secondary} onClick={reset}>Tampilkan semua tim</button>}
+        >
+          Tidak ada tim yang sesuai dengan pencarian atau filter saat ini.
+        </EmptyState>
+      )}
+      {hasData && filtered.length > 0 && (
+        <>
+          {list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <caption className="sr-only">
+                Daftar tim lapangan, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
+              </caption>
+              <thead className="bg-slate-50 text-left text-slate-700">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Penugasan aktif / kapasitas</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {items.map((team) => (
+                  <tr key={team.id}>
+                    <th scope="row" className="px-4 py-3 font-medium text-slate-900">{team.name}</th>
+                    <td className="px-4 py-3"><ActiveBadge isActive={team.isActive} /></td>
+                    <td className="px-4 py-3"><TeamLoad team={team} /></td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          className={buttonClass.row}
+                          aria-label={`Ubah tim ${team.name}`}
+                          onClick={() => setFormTarget({ mode: "edit", team })}
+                        >
+                          Ubah
+                        </button>
+                        <button
+                          type="button"
+                          className={buttonClass.row}
+                          aria-label={`${team.isActive ? "Nonaktifkan" : "Aktifkan"} tim ${team.name}`}
+                          onClick={() => askToggle(team)}
+                        >
+                          {team.isActive ? "Nonaktifkan" : "Aktifkan"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination label="Halaman daftar tim" pagination={pagination} onPageChange={setPage} />
+        </>
+      )}
+
+      <TeamFormDialog
+        target={formTarget}
+        existing={all}
+        onClose={() => setFormTarget(null)}
+        onSubmitCreate={askCreate}
+        onSubmitUpdate={askUpdate}
+      />
+      {confirmAction.dialog}
+    </>
+  );
+}

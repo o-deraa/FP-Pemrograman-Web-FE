@@ -1,0 +1,37 @@
+import type { LocationStatus } from "../../../../types/api";
+
+/** TODO(Mamet): shared status labels for parking locations do not exist in src/constants yet. */
+export const LOCATION_STATUS_LABELS: Record<LocationStatus, string> = {
+  RESMI_AKTIF: "Resmi aktif",
+  MENUNGGU_VERIFIKASI: "Menunggu verifikasi",
+  NONAKTIF: "Nonaktif",
+};
+
+export const LOCATION_STATUS_OPTIONS = (Object.keys(LOCATION_STATUS_LABELS) as LocationStatus[])
+  .map((value) => ({ value, label: LOCATION_STATUS_LABELS[value] }));
+
+const BADGE_CLASS: Record<LocationStatus, string> = {
+  RESMI_AKTIF: "bg-emerald-100 text-emerald-900",
+  MENUNGGU_VERIFIKASI: "bg-amber-100 text-amber-900",
+  NONAKTIF: "bg-slate-200 text-slate-700",
+};
+
+export function LocationStatusBadge({ status }: { status: LocationStatus }) {
+  return (
+    <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_CLASS[status]}`}>
+      {LOCATION_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+/** Shown in every confirmation that sets a location to NONAKTIF. */
+export function LocationDeactivationNote() {
+  return (
+    <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+      <p>
+        Lokasi <strong>tidak dihapus</strong>, hanya berstatus Nonaktif. Riwayat laporan dan
+        riwayat penempatan juru parkir di lokasi ini tidak terhapus.
+      </p>
+    </div>
+  );
+}

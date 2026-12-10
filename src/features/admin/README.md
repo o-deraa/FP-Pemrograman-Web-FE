@@ -34,6 +34,45 @@ type AdminSession =
 
 Guard ini hanya untuk UX. Otorisasi tetap ditegakkan backend.
 
+## Sumber data (gateway)
+
+Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
+
+```tsx
+<AdminRoutes session={session} gateway={gateway} />
+```
+
+- Tanpa prop `gateway`, halaman D2 menampilkan "Adapter API belum tersedia". Halaman tidak pernah diam-diam memakai data contoh.
+- `api/mockGateway.ts` hanya untuk preview dev dan dipakai bersama `dataMode="mock"`.
+- Adapter asli (dengan `apiFetch`) dibuat setelah client bersama mengirim `X-CSRF-Token`.
+
+## Status D2 awal
+
+| Modul | Halaman | Sumber data |
+|---|---|---|
+| Kategori | `/admin/kategori` | mock |
+| Tim | `/admin/tim` | mock |
+| Lokasi parkir | `/admin/lokasi` | mock |
+
+Aturan tim di form:
+
+- Kapasitas divalidasi dari teks input (hanya angka, 1 sampai 2147483647). Jika server mengirim `activeAssignmentCount`, kapasitas tidak boleh di bawah angka itu. Jika tidak dikirim, server yang menolak dengan 409 `TEAM_AT_CAPACITY`.
+- Menonaktifkan tim tetap boleh walau masih ada penugasan aktif. Dialog konfirmasi menjelaskan bahwa penugasan itu tetap tercatat dan dapat diselesaikan, tetapi tim tidak menerima penugasan baru.
+
+Aturan lokasi parkir:
+
+- Pencarian, filter status, dan pagination diproses server (`search`, `status`, `page`, `limit`).
+- Form tambah hanya mengirim `code`, `name`, `latitude`, `longitude`, `status`. Koordinat divalidasi dari teks input (maksimal 7 desimal).
+- Form ubah hanya mengirim field yang berubah di antara `name`, `status`, `addressNote`.
+- Catatan alamat belum bisa dikosongkan: kolom kosong tidak dikirim (tidak `""`, tidak `null`).
+- Menonaktifkan = `status: "NONAKTIF"`. Mengaktifkan kembali lewat form ubah dengan memilih status.
+
+Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak ada parameter `sort`, dan tidak ada pengurutan di browser.
+
+### Menunggu konfirmasi Ode
+
+- **Kategori dan tim: penyaringan di browser.** `GET /report-categories` dan `GET /teams` mengembalikan daftar lengkap tanpa parameter pencarian atau halaman. Halaman admin memfilter dan membagi halaman atas daftar lengkap itu di browser, dengan urutan dari server. Keterangan ini juga tertulis di UI.
+
 ## Kebutuhan dari file bersama
 
 Daftar route, endpoint, tipe, dan kebutuhan CSRF ada di komentar TODO pada [`paths.ts`](./paths.ts).
