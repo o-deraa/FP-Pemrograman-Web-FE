@@ -4,6 +4,7 @@
  *
  * TODO(Mamet): move these to src/types/api.ts, then import them from there.
  */
+import type { LocationStatus } from "../../../types/api";
 
 /** POST /report-categories. Any field other than `name` is rejected with 422. */
 export interface CreateCategoryBody {
@@ -38,4 +39,43 @@ export interface UpdateTeamBody {
   name?: string;
   isActive?: boolean;
   maxActiveAssignments?: number;
+}
+
+/**
+ * Query of GET /parking-locations. Search, status filter, and paging all happen on
+ * the server, which orders by `code`. There is no `sort` parameter.
+ */
+export interface ListLocationsQuery {
+  /** Matches name or code, case-insensitive. The server truncates it to 80 characters. */
+  search?: string;
+  status?: LocationStatus;
+  /** 1-based, minimum 1. */
+  page: number;
+  /** 1–100. */
+  limit: number;
+}
+
+/**
+ * POST /parking-locations. `sourceType` is always set by the server and must not be
+ * sent; `addressNote` is not accepted either. A duplicate `code` is rejected with 409.
+ */
+export interface CreateParkingLocationBody {
+  code: string;
+  name: string;
+  /** -90..90, at most 7 decimal places. */
+  latitude: number;
+  /** -180..180, at most 7 decimal places. */
+  longitude: number;
+  status: LocationStatus;
+}
+
+/**
+ * PATCH /parking-locations/{id}. At least one field is required; `code`, `latitude`,
+ * and `longitude` cannot be changed. The admin UI never sends `addressNote` as `""`
+ * or `null`, so a note cannot be cleared from here yet.
+ */
+export interface UpdateParkingLocationBody {
+  name?: string;
+  status?: LocationStatus;
+  addressNote?: string;
 }

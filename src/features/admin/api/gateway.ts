@@ -1,5 +1,8 @@
-import type { ApiData, Category, Id, Team } from "../../../types/api";
-import type { CreateCategoryBody, CreateTeamBody, UpdateCategoryBody, UpdateTeamBody } from "./types";
+import type { ApiData, ApiList, Category, Id, ParkingLocation, Team } from "../../../types/api";
+import type {
+  CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListLocationsQuery,
+  UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
+} from "./types";
 
 /**
  * Data access for admin pages. Method signatures and return envelopes follow the
@@ -37,7 +40,17 @@ export interface TeamsGateway {
   update(id: Id, body: UpdateTeamBody, options?: RequestOptions): Promise<ApiData<Team>>;
 }
 
+export interface LocationsGateway {
+  /** GET /parking-locations. Server-side search, status filter, and pagination. */
+  list(query: ListLocationsQuery, options?: RequestOptions): Promise<ApiList<ParkingLocation>>;
+  /** POST /parking-locations (ADMIN, X-CSRF-Token). 409 when the code already exists. */
+  create(body: CreateParkingLocationBody, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
+  /** PATCH /parking-locations/{id} (ADMIN, X-CSRF-Token). Deactivate with status NONAKTIF. */
+  update(id: Id, body: UpdateParkingLocationBody, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
+}
+
 export interface AdminGateway {
   categories: CategoriesGateway;
+  locations: LocationsGateway;
   teams: TeamsGateway;
 }

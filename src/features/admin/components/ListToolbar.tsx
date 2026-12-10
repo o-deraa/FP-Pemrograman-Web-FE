@@ -5,6 +5,7 @@ import { buttonClass, focusRing } from "./ui";
 interface ListToolbarProps<F extends string> {
   searchLabel: string;
   searchPlaceholder?: string;
+  searchMaxLength?: number;
   query: string;
   onSearch: (query: string) => void;
   filterLabel: string;
@@ -24,7 +25,7 @@ export function ListToolbar<F extends string>(props: ListToolbarProps<F>) {
 }
 
 function ListToolbarInner<F extends string>({
-  searchLabel, searchPlaceholder, query, onSearch, filterLabel, filter, filterOptions, onFilterChange, note,
+  searchLabel, searchPlaceholder, searchMaxLength, query, onSearch, filterLabel, filter, filterOptions, onFilterChange, note,
 }: ListToolbarProps<F>) {
   const [draft, setDraft] = useState(query);
   const searchId = useId();
@@ -46,6 +47,7 @@ function ListToolbarInner<F extends string>({
             type="search"
             value={draft}
             placeholder={searchPlaceholder}
+            maxLength={searchMaxLength}
             onChange={(event) => setDraft(event.target.value)}
             className={`mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm ${focusRing}`}
           />

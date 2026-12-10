@@ -5,6 +5,11 @@
 export const LIMITS = {
   categoryName: 120,
   teamName: 120,
+  locationName: 120,
+  locationCode: 64,
+  addressNote: 500,
+  /** The backend truncates `search` on GET /parking-locations to this length. */
+  locationSearch: 80,
 } as const;
 
 /** Upper bound of a 32-bit signed integer, the backend limit for team capacity. */
@@ -51,4 +56,36 @@ export function parseCapacity(raw: string, minActive?: number): ParsedInteger {
     return { error: `Kapasitas tidak boleh di bawah jumlah penugasan aktif saat ini (${minActive}).` };
   }
   return { value };
+}
+
+export interface ParsedCoordinate {
+  value?: number;
+  error?: string;
+}
+
+const COORDINATE_FORMAT = /^-?([0-9]+)(?:\.([0-9]+))?$/;
+
+/**
+ * Latitude/longitude from the raw input string. The decimal places are counted on
+ * the text itself: counting after `Number()` would miss digits that floating point
+ * has already rounded away (e.g. "1.00000000000000001" becomes 1).
+ *
+ * @param bound 90 for latitude, 180 for longitude.
+ */
+export function parseCoordinate(raw: string, label: string, bound: number): ParsedCoordinate {
+  const text = raw.trim();
+  if (text === "") return { error: `${label} wajib diisi.` };
+  const match = COORDINATE_FORMAT.exec(text);
+  if (!match) {
+    return { error: `${label} harus angka desimal dengan titik sebagai pemisah, contoh -7.2574719.` };
+  }
+  const [, whole = "", fraction = ""] = match;
+  if (fraction.length > 7) {
+    return { error: `${label} maksimal 7 angka di belakang titik (sekarang ${fraction.length}).` };
+  }
+  const wholeValue = Number(whole);
+  if (wholeValue > bound || (wholeValue === bound && /[1-9]/.test(fraction))) {
+    return { error: `${label} harus antara -${bound} dan ${bound}.` };
+  }
+  return { value: Number(text) };
 }

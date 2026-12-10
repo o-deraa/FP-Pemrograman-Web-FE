@@ -34,6 +34,7 @@ const JUMP_LINKS: [string, string][] = [
   ["Laporan", ADMIN_PATHS.reports],
   ["Kategori", ADMIN_PATHS.categories],
   ["Tim", ADMIN_PATHS.teams],
+  ["Lokasi", ADMIN_PATHS.locations],
   ["Detail laporan", ADMIN_PATHS.reportDetail("contoh-id")],
   ["Detail jukir", ADMIN_PATHS.attendantDetail("contoh-id")],
   ["404 admin", `${ADMIN_PATHS.dashboard}/tidak-ada`],

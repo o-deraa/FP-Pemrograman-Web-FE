@@ -52,12 +52,20 @@ Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memangg
 |---|---|---|
 | Kategori | `/admin/kategori` | mock |
 | Tim | `/admin/tim` | mock |
-| Lokasi parkir | belum | – |
+| Lokasi parkir | `/admin/lokasi` | mock |
 
 Aturan tim di form:
 
 - Kapasitas divalidasi dari teks input (hanya angka, 1 sampai 2147483647). Jika server mengirim `activeAssignmentCount`, kapasitas tidak boleh di bawah angka itu. Jika tidak dikirim, server yang menolak dengan 409 `TEAM_AT_CAPACITY`.
 - Menonaktifkan tim tetap boleh walau masih ada penugasan aktif. Dialog konfirmasi menjelaskan bahwa penugasan itu tetap tercatat dan dapat diselesaikan, tetapi tim tidak menerima penugasan baru.
+
+Aturan lokasi parkir:
+
+- Pencarian, filter status, dan pagination diproses server (`search`, `status`, `page`, `limit`).
+- Form tambah hanya mengirim `code`, `name`, `latitude`, `longitude`, `status`. Koordinat divalidasi dari teks input (maksimal 7 desimal).
+- Form ubah hanya mengirim field yang berubah di antara `name`, `status`, `addressNote`.
+- Catatan alamat belum bisa dikosongkan: kolom kosong tidak dikirim (tidak `""`, tidak `null`).
+- Menonaktifkan = `status: "NONAKTIF"`. Mengaktifkan kembali lewat form ubah dengan memilih status.
 
 Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak ada parameter `sort`, dan tidak ada pengurutan di browser.
 
