@@ -79,20 +79,21 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 - **`activeAssignmentCount`** akan dijadikan wajib di OpenAPI. Sampai kontraknya berubah, UI tetap menangani kasus field ini tidak ada.
 - **`addressNote`**: tidak dikirim saat POST. Pada PATCH, tidak dikirim = tidak berubah, `null` = dikosongkan, dan `""` tidak boleh dikirim. OpenAPI akan diperbaiki Ode.
 
-## D3: laporan (sedang dikerjakan)
+## D3: laporan
 
-Gateway laporan (`ReportsGateway`) sudah ada untuk mock dan HTTP. Pemilihan laporan kanonis untuk "Tolak sebagai duplikat" menyusul.
+Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `ReportsGateway` (mock dan HTTP). Belum diuji ke backend nyata.
 
 **Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, dan lokasi, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
 
 **Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (hanya baca), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
 
-**Tindakan di detail:** tombol hanya muncul untuk transisi yang sah menurut `pages/reports/reportActions.ts` (Diajukan: Mulai tinjau; Ditinjau: Verifikasi, Tolak, Tolak sebagai duplikat). "Tolak sebagai duplikat" masih nonaktif sampai pemilih laporan kanonis tersedia. Setiap tindakan lewat dialog yang menyebut status berikutnya dan bahwa alur tidak menyediakan jalan kembali (Ditolak adalah status akhir), sesuai `STATE_MACHINE.mmd`.
+**Tindakan di detail:** tombol hanya muncul untuk transisi yang sah menurut `pages/reports/reportActions.ts` (Diajukan: Mulai tinjau; Ditinjau: Verifikasi, Tolak, Tolak sebagai duplikat). Setiap tindakan lewat dialog yang menyebut status berikutnya dan bahwa alur tidak menyediakan jalan kembali (Ditolak adalah status akhir), sesuai `STATE_MACHINE.mmd`.
 
 - Mulai tinjau: catatan opsional (1–1000 karakter setelah di-trim); kosong berarti tanpa body.
 - Verifikasi: hanya `{decision:"TERIMA"}`.
 - Tolak: alasan wajib (tanpa Duplikat), catatan opsional; `""` tidak pernah dikirim.
 - Catatan tinjau dan catatan penolakan dapat dilihat admin serta pelapor (pelapor menerima `PrivateStatusLog` dan `rejectionNote`), tetapi tidak tampil ke publik.
+- Tolak sebagai duplikat: wajib memilih laporan kanonis; body hanya `{decision:"TOLAK", rejectionReason:"DUPLIKAT", duplicateOfReportId, rejectionNote?}`. Kandidat diambil dari `GET /reports/duplicate-candidates?reportId=` dan hanya saran. Cadangannya pencarian `GET /reports?search=…&status=TERVERIFIKASI,DITUGASKAN,DITINDAKLANJUTI,SELESAI`. Pilihan yang tidak sah menurut kontrak (laporan itu sendiri, status sebelum Terverifikasi, atau sudah duplikat) tidak bisa dipilih. Alasan kecocokan hanya "kategori sama", karena respons kandidat tidak memuat lokasi parkir. Jika server membalas 409 `INVALID_CANONICAL_REPORT`, pesannya tampil di dialog, laporan itu ditandai tidak bisa dipilih, dan admin bisa memilih yang lain tanpa menutup dialog.
 - Kirim ganda dikunci, dan Escape tidak menutup dialog selama request berjalan.
 - 409 `INVALID_STATUS_TRANSITION` (misalnya status diubah di tab lain) menutup dialog, menampilkan pesan server, lalu memuat ulang detail dan riwayat. Error lain tetap tampil di dialog.
 

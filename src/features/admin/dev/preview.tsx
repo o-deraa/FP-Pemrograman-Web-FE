@@ -86,6 +86,7 @@ const API_SCENARIOS: Record<MockScenario, string> = {
   "401": "401",
   "403": "403",
   "409": "409",
+  "409-kanonis": "409 kanonis tidak sah",
   "422": "422",
   "503": "503",
   network: "Jaringan putus",

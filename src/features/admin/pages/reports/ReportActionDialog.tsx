@@ -1,18 +1,19 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiRequestError } from "../../../../api/client";
 import { REJECTION_REASONS, REPORT_LABELS, type RejectionReason } from "../../../../constants/domain";
-import type { AdminReportDetail } from "../../../../types/api";
+import type { AdminReportDetail, Id, PublicReportSummary } from "../../../../types/api";
 import type { AdminGateway } from "../../api/gateway";
 import type { ReportDecisionBody } from "../../api/types";
 import { AdminDialog } from "../../components/AdminDialog";
 import { SelectField, TextAreaField } from "../../components/fields";
 import { InlineAlert } from "../../components/InlineAlert";
 import { buttonClass } from "../../components/ui";
+import { DuplicatePicker, canonicalProblem } from "./DuplicatePicker";
 import { NEXT_STATUS } from "./reportActions";
 import { REJECTION_REASON_LABELS } from "./reportText";
 
-/** Actions this dialog can send. "reject-duplicate" needs the canonical picker (step 5). */
-export type DialogAction = "review" | "accept" | "reject";
+/** Actions this dialog can send. */
+export type DialogAction = "review" | "accept" | "reject" | "reject-duplicate";
 
 /** Note limit from the contract; the backend counts `.length` after trimming. */
 const NOTE_MAX = 1000;
@@ -34,6 +35,7 @@ const TITLES: Record<DialogAction, string> = {
   review: "Mulai tinjau laporan?",
   accept: "Verifikasi laporan?",
   reject: "Tolak laporan?",
+  "reject-duplicate": "Tolak sebagai duplikat?",
 };
 
 /**
@@ -76,7 +78,10 @@ interface ActionFormProps extends Omit<ReportActionDialogProps, "action"> {
 function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone, onStale }: ActionFormProps) {
   const [noteInput, setNoteInput] = useState("");
   const [reason, setReason] = useState<Exclude<RejectionReason, "DUPLIKAT"> | "">("");
-  const [errors, setErrors] = useState<{ note?: string; reason?: string }>({});
+  const [errors, setErrors] = useState<{ note?: string; reason?: string; canonical?: string }>({});
+  const [canonical, setCanonical] = useState<PublicReportSummary | null>(null);
+  // Canonical reports the server refused in this dialog; they cannot be picked again.
+  const [rejectedIds, setRejectedIds] = useState<ReadonlySet<Id>>(new Set());
   const [requestError, setRequestError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
@@ -95,6 +100,12 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 409 && error.code === "INVALID_STATUS_TRANSITION") {
         onStale(error.message);
+      } else if (error instanceof ApiRequestError && error.status === 409 && error.code === "INVALID_CANONICAL_REPORT" && canonical) {
+        // Stay in the dialog: the admin picks another canonical report.
+        const refused = canonical.id;
+        setRejectedIds((prev) => new Set(prev).add(refused));
+        setCanonical(null);
+        setRequestError(error);
       } else {
         setRequestError(error);
       }
@@ -110,15 +121,23 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
     if (pendingRef.current) return;
     const { note, error: noteError } = action === "accept" ? {} : checkNote(noteInput);
     const reasonError = action === "reject" && reason === "" ? "Pilih alasan penolakan." : undefined;
-    setErrors({ note: noteError, reason: reasonError });
-    if (noteError || reasonError) return;
+    const canonicalError = action !== "reject-duplicate" ? undefined
+      : !canonical ? "Pilih laporan kanonis terlebih dahulu."
+        : canonicalProblem(canonical, report.id, rejectedIds) ?? undefined;
+    setErrors({ note: noteError, reason: reasonError, canonical: canonicalError });
+    if (noteError || reasonError || canonicalError) return;
 
     if (action === "review") {
       void send(() => gateway.reports.review(report.id, note ? { note } : {}), `Laporan ${report.publicCode} sekarang berstatus ${to}.`);
     } else if (action === "accept") {
       const body: ReportDecisionBody = { decision: "TERIMA" };
       void send(() => gateway.reports.decide(report.id, body), `Laporan ${report.publicCode} terverifikasi.`);
-    } else if (reason !== "") {
+    } else if (action === "reject-duplicate" && canonical) {
+      const body: ReportDecisionBody = {
+        decision: "TOLAK", rejectionReason: "DUPLIKAT", duplicateOfReportId: canonical.id, ...(note ? { rejectionNote: note } : {}),
+      };
+      void send(() => gateway.reports.decide(report.id, body), `Laporan ${report.publicCode} ditolak sebagai duplikat dari ${canonical.publicCode}.`);
+    } else if (action === "reject" && reason !== "") {
       const body: ReportDecisionBody = { decision: "TOLAK", rejectionReason: reason, ...(note ? { rejectionNote: note } : {}) };
       void send(() => gateway.reports.decide(report.id, body), `Laporan ${report.publicCode} ditolak (${REJECTION_REASON_LABELS[reason]}).`);
     }
@@ -155,14 +174,28 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
         <p className="mt-2">Untuk laporan duplikat, gunakan "Tolak sebagai duplikat".</p>
       </>
     ),
+    "reject-duplicate": (
+      <>
+        <p>Status laporan <strong>{report.publicCode}</strong> berubah dari {from} menjadi <strong>{to}</strong> dengan alasan Duplikat.</p>
+        <p className="mt-2">
+          Laporan ini ditautkan langsung ke laporan kanonis yang Anda pilih. {to} adalah status akhir dalam alur laporan:
+          tidak ada tahap lanjutan dan tidak ada jalan kembali ke {from}.
+        </p>
+        <p className="mt-2">
+          Menolak sebagai duplikat berarti kejadiannya sudah ditangani lewat laporan kanonis. Ini bukan putusan bahwa juru
+          parkir bersalah atau tidak bersalah.
+        </p>
+      </>
+    ),
   };
 
   const noteHint = `Opsional, maksimal ${NOTE_MAX} karakter. Tercatat di riwayat status dan dapat dilihat admin serta pelapor; tidak tampil ke publik.`;
-  const confirmLabel = { review: "Mulai tinjau", accept: "Verifikasi", reject: "Tolak laporan" }[action];
+  const confirmLabel = { review: "Mulai tinjau", accept: "Verifikasi", reject: "Tolak laporan", "reject-duplicate": "Tolak sebagai duplikat" }[action];
+  const rejecting = action === "reject" || action === "reject-duplicate";
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className={`rounded-lg border p-3 text-sm ${action === "reject" ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
+      <div className={`rounded-lg border p-3 text-sm ${rejecting ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
         {consequence[action]}
       </div>
       {action === "reject" && (
@@ -182,9 +215,30 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
           ]}
         />
       )}
+      {action === "reject-duplicate" && (
+        <>
+          <DuplicatePicker
+            report={report}
+            gateway={gateway}
+            selected={canonical}
+            rejectedIds={rejectedIds}
+            disabled={pending}
+            error={errors.canonical}
+            onSelect={(next) => {
+              setCanonical(next);
+              setErrors((e) => ({ ...e, canonical: undefined }));
+            }}
+          />
+          <p role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
+            {canonical
+              ? <>Laporan kanonis terpilih: <strong>{canonical.publicCode}</strong> ({canonical.title})</>
+              : "Belum ada laporan kanonis yang dipilih."}
+          </p>
+        </>
+      )}
       {action !== "accept" && (
         <TextAreaField
-          label={action === "reject" ? "Catatan penolakan" : "Catatan peninjauan"}
+          label={rejecting ? "Catatan penolakan" : "Catatan peninjauan"}
           value={noteInput}
           disabled={pending}
           error={errors.note}
@@ -200,8 +254,8 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
         <button type="button" className={buttonClass.secondary} onClick={onClose} disabled={pending}>Batal</button>
         <button
           type="submit"
-          className={action === "reject" ? buttonClass.danger : buttonClass.primary}
-          disabled={pending}
+          className={rejecting ? buttonClass.danger : buttonClass.primary}
+          disabled={pending || (action === "reject-duplicate" && !canonical)}
           aria-busy={pending || undefined}
         >
           {pending ? "Menyimpan…" : confirmLabel}

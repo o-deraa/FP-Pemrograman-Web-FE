@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { REPORT_LABELS } from "../../../../constants/domain";
 import type { AdminReportDetail } from "../../../../types/api";
@@ -160,7 +160,6 @@ function ActionsSection({ report, disabled, onAction }: {
   report: AdminReportDetail; disabled: boolean; onAction: (action: DialogAction) => void;
 }) {
   const actions = availableActions(report.status);
-  const duplicateHintId = useId();
   return (
     <Section id="tindakan" title="Tindakan">
       {actions.length === 0 ? <p className="text-sm text-slate-700">{NO_ACTION_TEXT[report.status]}</p> : (
@@ -176,15 +175,9 @@ function ActionsSection({ report, disabled, onAction }: {
               <button type="button" className={buttonClass.danger} disabled={disabled} onClick={() => onAction("reject")}>Tolak</button>
             )}
             {actions.includes("reject-duplicate") && (
-              // Prepared for step 5: sending is impossible until a canonical report can be chosen.
-              <button type="button" className={buttonClass.secondary} disabled aria-describedby={duplicateHintId}>Tolak sebagai duplikat</button>
+              <button type="button" className={buttonClass.secondary} disabled={disabled} onClick={() => onAction("reject-duplicate")}>Tolak sebagai duplikat</button>
             )}
           </div>
-          {actions.includes("reject-duplicate") && (
-            <p id={duplicateHintId} className="mt-2 text-xs text-slate-600">
-              "Tolak sebagai duplikat" belum dapat dipakai: pemilihan laporan kanonis belum tersedia.
-            </p>
-          )}
           <p className="mt-2 text-xs text-slate-600">
             Hanya tindakan yang sah untuk status {REPORT_LABELS[report.status]} yang ditampilkan. Server tetap memeriksa setiap perubahan status.
           </p>
