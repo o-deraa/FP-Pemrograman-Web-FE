@@ -1,10 +1,8 @@
 /**
  * `AdminGateway` over HTTP. It does not create an API client: the caller injects the
- * request function, normally the shared `apiFetch` once it handles the session
- * cookie and `X-CSRF-Token`. Errors thrown by that function are passed through
- * untouched, so pages map them with `describeAdminError`.
- *
- * Not mounted by default; see the handover steps in the admin README.
+ * request function. `AdminRoutes` passes the shared `apiFetch`, which handles the
+ * session cookie and `X-CSRF-Token`. Errors thrown by that function are passed
+ * through untouched, so pages map them with `describeAdminError`.
  */
 import type { apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";

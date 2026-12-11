@@ -1,18 +1,14 @@
-# Konsol Admin: cara memasang `AdminRoutes`
+# Konsol Admin
 
-Modul ini bisa dipasang ke router sekarang. Semua halamannya masih placeholder ("Modul sedang dikembangkan") dan belum memanggil API.
+Kategori, tim, dan lokasi parkir sudah memanggil API lewat HTTP gateway. Halaman lain masih placeholder ("Modul sedang dikembangkan").
 
-## Pemasangan di `src/App.tsx`
+**Belum pernah diuji ke backend nyata**; sejauh ini hanya dengan data dan respons palsu.
 
-```tsx
-import { AdminRoutes } from "./features/admin";
+## Pemasangan
 
-<Route path="/admin/*" element={<AdminRoutes session={session} headerActions={<LogoutButton />} />} />
-```
+Sudah dipasang di `src/App.tsx` (komponen `AdminApp`), yang mengubah nilai `useAuth()` menjadi `AdminSession` lalu merender `<AdminRoutes session={session} headerActions={...} />`. Tidak ada yang perlu ditambahkan di sana.
 
-`LogoutButton` hanya contoh; `headerActions` opsional.
-
-## Interface sesi (usulan, mohon dikonfirmasi)
+## Interface sesi
 
 Guard tidak mengambil, menyimpan, atau memperbarui sesi. Ia hanya menerima nilai ini dari auth context bersama:
 
@@ -38,44 +34,15 @@ Guard ini hanya untuk UX. Otorisasi tetap ditegakkan backend.
 
 Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
 
-```tsx
-<AdminRoutes session={session} gateway={gateway} />
-```
+| Prop `gateway` | Sumber data |
+|---|---|
+| tidak diisi | `api/httpGateway.ts` dengan `apiFetch` bersama (default aplikasi) |
+| mock, bersama `dataMode="mock"` | `api/mockGateway.ts`, hanya untuk preview dev |
+| `null`, atau `dataMode="mock"` tanpa gateway | Tidak ada; halaman menampilkan "Adapter API belum tersedia" |
 
-- Tanpa prop `gateway`, halaman D2 menampilkan "Adapter API belum tersedia". Halaman tidak pernah diam-diam memakai data contoh.
-- `api/mockGateway.ts` hanya untuk preview dev dan dipakai bersama `dataMode="mock"`.
-- `api/httpGateway.ts` adalah adapter asli. Sudah dibuat tetapi **belum dipasang**; lihat serah-terima di bawah.
+Halaman tidak pernah diam-diam memakai data contoh. CSRF, cookie sesi, dan bentuk error ditangani `src/api/client.ts`; modul admin tidak membuat client sendiri.
 
-## Serah-terima HTTP gateway (untuk Mas Mamet)
-
-`createHttpAdminGateway(request)` tidak membuat API client sendiri. Fungsi `request` disuntikkan dan bentuknya sama dengan `apiFetch`. Gateway ini baru diuji dengan requester palsu, **belum pernah memanggil backend nyata**.
-
-### Yang perlu disediakan
-
-1. **CSRF di `src/api/client.ts`**: kirim `X-CSRF-Token` pada POST dan PATCH. Ambil token lewat `GET /auth/csrf` secara single-flight, dan ambil ulang setelah login dan logout. Tanpa ini semua aksi tambah dan ubah ditolak 403 `CSRF_INVALID`.
-2. **Cookie sesi**: pastikan cookie `jp_session` ikut terkirim. Jika API berbeda origin dengan FE, `apiFetch` perlu `credentials: "include"`. Gateway tidak mengaturnya.
-3. **AuthContext** yang menghasilkan nilai `AdminSession` (lihat "Interface sesi" di atas).
-4. Opsional: `category(id)` dan `team(id)` di `src/api/endpoints.ts` (sekarang konstanta lokal di `httpGateway.ts`), dan `error.details` pada `ApiRequestError`.
-
-Jika client yang sudah ber-CSRF diekspor dengan nama lain, serahkan fungsi itu ke gateway selama tanda tangannya `<T>(path, options?) => Promise<T>` dan tetap melempar `ApiRequestError`.
-
-### Tempat memasang
-
-Di `src/App.tsx` (atau file komposisi route milik Mas Mamet). Buat gateway **di luar komponen** supaya referensinya tetap; jika dibuat saat render, halaman akan memuat ulang data terus-menerus.
-
-```tsx
-import { apiFetch } from "./api/client";
-import { AdminRoutes, createHttpAdminGateway } from "./features/admin";
-
-const adminGateway = createHttpAdminGateway(apiFetch);
-
-// di dalam <Routes>:
-<Route path="/admin/*" element={<AdminRoutes session={session} gateway={adminGateway} />} />
-```
-
-`AdminRoutes` tidak memasang gateway apa pun secara default.
-
-### Cek setelah dipasang (pakai database pengembangan sendiri)
+### Cek ke backend nyata (belum dilakukan; pakai database pengembangan sendiri)
 
 - Daftar kategori, tim, dan lokasi tampil; pencarian dan halaman lokasi bekerja.
 - Tambah dan ubah berhasil (bukti CSRF jalan).
@@ -86,9 +53,9 @@ const adminGateway = createHttpAdminGateway(apiFetch);
 
 | Modul | Halaman | Sumber data |
 |---|---|---|
-| Kategori | `/admin/kategori` | mock |
-| Tim | `/admin/tim` | mock |
-| Lokasi parkir | `/admin/lokasi` | mock |
+| Kategori | `/admin/kategori` | HTTP (belum diuji ke backend nyata) |
+| Tim | `/admin/tim` | HTTP (belum diuji ke backend nyata) |
+| Lokasi parkir | `/admin/lokasi` | HTTP (belum diuji ke backend nyata) |
 
 Aturan tim di form:
 
@@ -114,7 +81,7 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 
 ## Kebutuhan dari file bersama
 
-Daftar route, endpoint, tipe, dan kebutuhan CSRF ada di komentar TODO pada [`paths.ts`](./paths.ts).
+Route dan endpoint yang masih kurang ada di komentar TODO pada [`paths.ts`](./paths.ts).
 
 ## Melihat tampilan tanpa login
 

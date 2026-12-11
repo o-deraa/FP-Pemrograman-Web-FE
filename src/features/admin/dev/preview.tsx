@@ -90,7 +90,7 @@ const API_SCENARIOS: Record<MockScenario, string> = {
   network: "Jaringan putus",
 };
 
-/** `none` renders AdminRoutes without a `gateway` prop, as an unconfigured app would. */
+/** `none` passes `gateway={null}`, to check the "Adapter API belum tersedia" state. */
 type GatewayChoice = "mock" | "http" | "none";
 const GATEWAY_CHOICES: Record<GatewayChoice, string> = {
   mock: "Mock",
@@ -168,7 +168,8 @@ function Preview() {
   const [httpGateway] = useState(() => createHttpAdminGateway(
     createFakeRequest(mockGateway, (entry) => setRequests((list) => [...list, entry])),
   ));
-  const gateway = { mock: mockGateway, http: httpGateway, none: undefined }[gatewayChoice];
+  // Always explicit: leaving it out would make AdminRoutes call the real backend.
+  const gateway = { mock: mockGateway, http: httpGateway, none: null }[gatewayChoice];
   const changeApi = (next: MockControl) => {
     apiRef.current = next;
     setApi(next);

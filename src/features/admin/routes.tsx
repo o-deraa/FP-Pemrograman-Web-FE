@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
+import { apiFetch } from "../../api/client";
 import { ROUTES } from "../../constants/routes";
 import type { AdminGateway } from "./api/gateway";
 import { AdminGatewayProvider } from "./api/GatewayContext";
+import { createHttpAdminGateway } from "./api/httpGateway";
 import { NotFoundState } from "./components/states";
 import { AdminGuard, type AdminSession } from "./guard/AdminGuard";
 import { AdminLayout, type AdminDataMode } from "./layout/AdminLayout";
@@ -18,10 +20,11 @@ export interface AdminRoutesProps {
   /** `mock` shows a persistent MODE MOCK banner. Defaults to `live`. */
   dataMode?: AdminDataMode;
   /**
-   * Data source for admin pages. Without it, D2 pages show "Adapter API belum
-   * tersedia" instead of any data. Pass the mock only together with `dataMode="mock"`.
+   * Data source for admin pages. Omit it to use the real backend through the shared
+   * `apiFetch`. Pass the mock only together with `dataMode="mock"`; `null` (or mock
+   * mode without a gateway) makes D2 pages show "Adapter API belum tersedia".
    */
-  gateway?: AdminGateway;
+  gateway?: AdminGateway | null;
   loginPath?: string;
   homePath?: string;
   /** Extra header controls, e.g. the shared logout button. */
@@ -29,6 +32,9 @@ export interface AdminRoutesProps {
 }
 
 const rel = toAdminRelative;
+
+/** Created once: pages reload whenever the gateway's identity changes. */
+const httpAdminGateway = createHttpAdminGateway(apiFetch);
 
 /**
  * Admin console routes. Mount once in the root router at
@@ -38,10 +44,12 @@ const rel = toAdminRelative;
 export function AdminRoutes({
   session, dataMode = "live", gateway, loginPath = ROUTES.login, homePath = ROUTES.home, headerActions,
 }: AdminRoutesProps) {
+  // Mock mode never falls back to the real backend.
+  const activeGateway = gateway !== undefined ? gateway : dataMode === "mock" ? null : httpAdminGateway;
   return (
     <AdminGuard session={session} loginPath={loginPath} homePath={homePath}>
       {(user) => (
-        <AdminGatewayProvider gateway={gateway ?? null}>
+        <AdminGatewayProvider gateway={activeGateway}>
           <Routes>
             <Route element={<AdminLayout user={user} dataMode={dataMode} headerActions={headerActions} />}>
               {/* D6 */}
