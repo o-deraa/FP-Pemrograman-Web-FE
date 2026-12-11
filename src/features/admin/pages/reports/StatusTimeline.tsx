@@ -12,6 +12,8 @@ interface StatusTimelineProps {
 export function StatusTimeline({ logs, reporterId }: StatusTimelineProps) {
   if (logs.length === 0) return <p className="text-sm text-slate-600">Belum ada riwayat status.</p>;
   return (
+    <>
+    <p className="mb-3 text-xs text-slate-600">Catatan riwayat dapat dilihat admin dan pelapor, tetapi tidak tampil ke publik.</p>
     <ol className="space-y-3">
       {logs.map((log) => (
         <li key={log.id} className="rounded-lg border border-slate-200 bg-white p-3 text-sm">
@@ -26,11 +28,12 @@ export function StatusTimeline({ logs, reporterId }: StatusTimelineProps) {
           </p>
           {log.note && (
             <p className="mt-2 break-words rounded bg-slate-50 p-2 text-slate-800">
-              <span className="font-medium">Catatan internal:</span> {log.note}
+              <span className="font-medium">Catatan:</span> {log.note}
             </p>
           )}
         </li>
       ))}
     </ol>
+    </>
   );
 }

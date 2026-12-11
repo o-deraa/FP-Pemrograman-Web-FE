@@ -3,7 +3,7 @@
  * build (only the root index.html is bundled). Open with `npm run dev`, then visit
  * http://localhost:5173/src/features/admin/dev/preview.html
  */
-import { StrictMode, useMemo, useRef, useState } from "react";
+import { StrictMode, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ApiRequestError } from "../../../api/client";
@@ -164,10 +164,20 @@ function Preview() {
   const [api, setApi] = useState<MockControl>({ scenario: "normal", scope: "read" });
   const apiRef = useRef(api);
   const [mockGateway] = useState(() => createMockAdminGateway({ control: () => apiRef.current }));
+  // Lets a test act as a second browser tab on the same in-memory data. Set in an
+  // effect: StrictMode runs state initializers twice and keeps only one result.
+  useEffect(() => {
+    Object.assign(window, { __previewMockGateway: mockGateway });
+  }, [mockGateway]);
   const [gatewayChoice, setGatewayChoice] = useState<GatewayChoice>("mock");
   const [requests, setRequests] = useState<LoggedRequest[]>([]);
   const [httpGateway] = useState(() => createHttpAdminGateway(
-    createFakeRequest(mockGateway, (entry) => setRequests((list) => [...list, entry])),
+    createFakeRequest(mockGateway, (entry) => {
+      // Full list for tests; the panel only shows the last few.
+      const all = ((window as unknown as { __previewRequests?: LoggedRequest[] }).__previewRequests ??= []);
+      all.push(entry);
+      setRequests((list) => [...list, entry]);
+    }),
   ));
   // Always explicit: leaving it out would make AdminRoutes call the real backend.
   const gateway = { mock: mockGateway, http: httpGateway, none: null }[gatewayChoice];

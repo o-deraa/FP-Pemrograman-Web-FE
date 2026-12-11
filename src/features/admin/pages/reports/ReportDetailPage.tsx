@@ -1,16 +1,20 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useId, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { REPORT_LABELS } from "../../../../constants/domain";
 import type { AdminReportDetail } from "../../../../types/api";
 import { describeAdminError } from "../../api/errors";
 import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { FlashMessage } from "../../components/FlashMessage";
 import { ApiErrorState, GatewayMissingState, LoadingState, StatePanel } from "../../components/states";
-import { linkClass } from "../../components/ui";
+import { buttonClass, linkClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 import { EvidenceGallery } from "./EvidenceGallery";
+import { ReportActionDialog, type DialogAction } from "./ReportActionDialog";
+import { availableActions, NO_ACTION_TEXT } from "./reportActions";
 import {
   LOCATION_SOURCE_LABELS, REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge,
 } from "./reportText";
@@ -55,6 +59,15 @@ export function ReportDetailPage() {
 function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   const detail = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.get(id, { signal }), [gateway, id]));
   const logs = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.logs(id, { signal }), [gateway, id]));
+  const [action, setAction] = useState<DialogAction | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [staleMessage, setStaleMessage] = useState<string | null>(null);
+  const { reload: reloadDetail } = detail;
+  const { reload: reloadLogs } = logs;
+  const refresh = useCallback(() => {
+    reloadDetail();
+    reloadLogs();
+  }, [reloadDetail, reloadLogs]);
 
   if (detail.status === "loading" || detail.status === "idle") {
     return (
@@ -84,7 +97,24 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
       <div className="mb-3"><BackLink /></div>
       <AdminPageHeader title={report.title} description={`${report.publicCode} · Dugaan pelanggaran. ${REPORT_DISCLAIMER}`} />
       {detail.refreshing && <p role="status" className="mb-3 text-sm text-slate-600">Memperbarui laporan…</p>}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <FlashMessage message={flash} onDismiss={() => setFlash(null)} />
+      {staleMessage && (
+        <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="font-semibold">Status laporan sudah berubah (409)</p>
+          <p className="mt-1">{staleMessage}</p>
+          <p className="mt-1">Data laporan sudah dimuat ulang. Periksa status terbaru sebelum mengambil tindakan.</p>
+        </div>
+      )}
+      <ActionsSection
+        report={report}
+        disabled={detail.refreshing}
+        onAction={(next) => {
+          setFlash(null);
+          setStaleMessage(null);
+          setAction(next);
+        }}
+      />
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <SummarySection gateway={gateway} report={report} />
           {report.status === "DITOLAK" && <RejectionSection report={report} />}
@@ -106,7 +136,61 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           <PublicationSection report={report} />
         </div>
       </div>
+      <ReportActionDialog
+        action={action}
+        report={report}
+        gateway={gateway}
+        onClose={() => setAction(null)}
+        onDone={(message) => {
+          setAction(null);
+          setFlash(message);
+          refresh();
+        }}
+        onStale={(message) => {
+          setAction(null);
+          setStaleMessage(message);
+          refresh();
+        }}
+      />
     </>
+  );
+}
+
+function ActionsSection({ report, disabled, onAction }: {
+  report: AdminReportDetail; disabled: boolean; onAction: (action: DialogAction) => void;
+}) {
+  const actions = availableActions(report.status);
+  const duplicateHintId = useId();
+  return (
+    <Section id="tindakan" title="Tindakan">
+      {actions.length === 0 ? <p className="text-sm text-slate-700">{NO_ACTION_TEXT[report.status]}</p> : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {actions.includes("review") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("review")}>Mulai tinjau</button>
+            )}
+            {actions.includes("accept") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("accept")}>Verifikasi</button>
+            )}
+            {actions.includes("reject") && (
+              <button type="button" className={buttonClass.danger} disabled={disabled} onClick={() => onAction("reject")}>Tolak</button>
+            )}
+            {actions.includes("reject-duplicate") && (
+              // Prepared for step 5: sending is impossible until a canonical report can be chosen.
+              <button type="button" className={buttonClass.secondary} disabled aria-describedby={duplicateHintId}>Tolak sebagai duplikat</button>
+            )}
+          </div>
+          {actions.includes("reject-duplicate") && (
+            <p id={duplicateHintId} className="mt-2 text-xs text-slate-600">
+              "Tolak sebagai duplikat" belum dapat dipakai: pemilihan laporan kanonis belum tersedia.
+            </p>
+          )}
+          <p className="mt-2 text-xs text-slate-600">
+            Hanya tindakan yang sah untuk status {REPORT_LABELS[report.status]} yang ditampilkan. Server tetap memeriksa setiap perubahan status.
+          </p>
+        </>
+      )}
+    </Section>
   );
 }
 
