@@ -13,6 +13,8 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 import { EvidenceGallery } from "./EvidenceGallery";
+import { PublicationDialog } from "./PublicationDialog";
+import { PublicationSection } from "./PublicationSection";
 import { ReportActionDialog, type DialogAction } from "./ReportActionDialog";
 import { availableActions, NO_ACTION_TEXT } from "./reportActions";
 import {
@@ -60,6 +62,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   const detail = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.get(id, { signal }), [gateway, id]));
   const logs = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.logs(id, { signal }), [gateway, id]));
   const [action, setAction] = useState<DialogAction | null>(null);
+  const [publicationOpen, setPublicationOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [staleMessage, setStaleMessage] = useState<string | null>(null);
   const { reload: reloadDetail } = detail;
@@ -133,9 +136,28 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
         </div>
         <div className="space-y-6">
           <LocationSection gateway={gateway} report={report} />
-          <PublicationSection report={report} />
+          <PublicationSection
+            report={report}
+            disabled={detail.refreshing}
+            onEdit={() => {
+              setFlash(null);
+              setStaleMessage(null);
+              setPublicationOpen(true);
+            }}
+          />
         </div>
       </div>
+      <PublicationDialog
+        open={publicationOpen}
+        report={report}
+        gateway={gateway}
+        onClose={() => setPublicationOpen(false)}
+        onDone={(message) => {
+          setPublicationOpen(false);
+          setFlash(message);
+          refresh();
+        }}
+      />
       <ReportActionDialog
         action={action}
         report={report}
@@ -282,24 +304,6 @@ function LocationSection({ gateway, report }: { gateway: AdminGateway; report: A
         <Field label="Catatan lokasi">{report.locationNote ?? "Tidak ada"}</Field>
       </dl>
       <p className="mt-3 text-xs text-slate-600">Koordinat ini privat. Publik hanya melihat titik bila publikasinya disetujui.</p>
-    </Section>
-  );
-}
-
-function PublicationSection({ report }: { report: AdminReportDetail }) {
-  return (
-    <Section id="publikasi" title="Publikasi">
-      <dl className="grid gap-4">
-        <Field label="Titik lokasi untuk publik">
-          {report.publishLocation
-            ? <>Disetujui{report.publicLocationApprovedAt && <> sejak <time dateTime={report.publicLocationApprovedAt}>{formatDateTime(report.publicLocationApprovedAt)}</time></>}</>
-            : "Belum disetujui"}
-        </Field>
-        <Field label="Teks publik">
-          {report.publicDescription ? <span className="whitespace-pre-wrap">{report.publicDescription}</span> : "Belum ada"}
-        </Field>
-      </dl>
-      <p className="mt-3 text-xs text-slate-600">Hanya untuk dibaca. Pengaturan publikasi belum tersedia di konsol ini.</p>
     </Section>
   );
 }
