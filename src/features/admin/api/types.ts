@@ -73,7 +73,7 @@ export interface CreateParkingLocationBody {
 /**
  * PATCH /parking-locations/{id}. At least one field is required; `code`, `latitude`,
  * and `longitude` cannot be changed. `addressNote`: omitted = unchanged, `null` =
- * cleared (not sent until enabled in addressNote.ts), and `""` is never sent.
+ * cleared, and `""` is never sent.
  */
 export interface UpdateParkingLocationBody {
   name?: string;

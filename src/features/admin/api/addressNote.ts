@@ -3,13 +3,12 @@ import type { UpdateParkingLocationBody } from "./types";
 /**
  * Whether an emptied address note is sent as `addressNote: null` to clear it.
  *
- * Contract (confirmed by Ode): omitted = unchanged, `null` = cleared, `""` would be
- * stored as an empty string, so the admin UI never sends `""`.
- *
- * TODO(Ode): set to `true` once the OpenAPI of PATCH /parking-locations/{id} allows
- * `null` for `addressNote` (today the request schema only says `type: string`).
+ * Contract: omitted = unchanged, `null` = cleared, `""` would be stored as an empty
+ * string, so the admin UI never sends `""`. The OpenAPI of
+ * `PATCH /parking-locations/{id}` allows `null` for `addressNote` since the contract
+ * fix in the backend repository.
  */
-export const ADDRESS_NOTE_CLEAR_ENABLED: boolean = false;
+export const ADDRESS_NOTE_CLEAR_ENABLED: boolean = true;
 
 /**
  * The `addressNote` value to put in a PATCH body, or `undefined` to leave the field out.
