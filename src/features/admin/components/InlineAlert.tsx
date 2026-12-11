@@ -13,6 +13,11 @@ export function InlineAlert({ error }: { error: unknown }) {
         {info.status !== undefined && <span className="font-normal"> ({info.status})</span>}
       </p>
       <p className="mt-1">{info.message}</p>
+      {info.details && (
+        <ul className="mt-2 list-disc pl-5">
+          {info.details.map((line, i) => <li key={i}>{line}</li>)}
+        </ul>
+      )}
     </div>
   );
 }

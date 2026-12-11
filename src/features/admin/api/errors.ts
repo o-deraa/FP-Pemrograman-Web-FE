@@ -13,6 +13,24 @@ export interface AdminErrorInfo {
   retryable: boolean;
   status?: number;
   code?: string;
+  /** Readable lines from `error.details`, only for 400/409/422. */
+  details?: string[];
+}
+
+/**
+ * The contract only says `details` is a list of free-form objects, so this keeps
+ * entries with a text `message` (prefixed by `field` or `path` when present) and
+ * skips everything else instead of showing raw objects.
+ */
+function detailLines(details: ApiRequestError["details"]): string[] | undefined {
+  if (!Array.isArray(details)) return undefined;
+  const lines = details.flatMap((item) => {
+    const message = typeof item?.message === "string" ? item.message : "";
+    if (!message) return [];
+    const where = Array.isArray(item.path) ? item.path.join(".") : item.field ?? item.path;
+    return [typeof where === "string" && where ? `${where}: ${message}` : message];
+  });
+  return lines.length > 0 ? lines : undefined;
 }
 
 const NETWORK_ERROR: AdminErrorInfo = {
@@ -49,11 +67,11 @@ export function describeAdminError(error: unknown): AdminErrorInfo {
         message: "Data yang diminta tidak ada atau sudah tidak dapat diakses." };
     }
     if (status === 409) {
-      return { ...base, kind: "conflict", retryable: false, title: "Terjadi konflik data",
+      return { ...base, kind: "conflict", retryable: false, title: "Terjadi konflik data", details: detailLines(error.details),
         message: error.message || "Permintaan bertentangan dengan data terbaru. Muat ulang lalu coba lagi." };
     }
     if (status === 400 || status === 422) {
-      return { ...base, kind: "validation", retryable: false, title: "Data belum valid",
+      return { ...base, kind: "validation", retryable: false, title: "Data belum valid", details: detailLines(error.details),
         message: error.message || "Periksa kembali isian Anda." };
     }
     if (status === 413) {
