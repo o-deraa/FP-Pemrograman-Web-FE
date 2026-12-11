@@ -8,25 +8,12 @@
  */
 import type { apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
-import type { ApiData, ApiList, Category, Id, ParkingLocation, Team } from "../../../types/api";
+import type { ApiData, ApiList, Category, ParkingLocation, Team } from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
 import type { AdminGateway } from "./gateway";
 
 /** Same shape as the shared `apiFetch`: `(path, options) => Promise<T>`. */
 export type AdminRequest = typeof apiFetch;
-
-/**
- * TODO(Mamet): add `category(id)` and `team(id)` to src/api/endpoints.ts, then use
- * `API_ENDPOINTS` directly and delete this object.
- */
-const ENDPOINTS = {
-  categories: API_ENDPOINTS.categories,
-  category: (id: Id) => `${API_ENDPOINTS.categories}/${encodeURIComponent(id)}`,
-  teams: API_ENDPOINTS.teams,
-  team: (id: Id) => `${API_ENDPOINTS.teams}/${encodeURIComponent(id)}`,
-  locations: API_ENDPOINTS.locations,
-  location: API_ENDPOINTS.location,
-};
 
 /** Drops `undefined` values, so a body only holds the fields that are really sent. */
 function defined(body: Record<string, unknown>): Record<string, unknown> {
@@ -62,20 +49,20 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
   return {
     categories: {
       list: async (options) => expectArray(await request<ApiData<Category[]>>(
-        ENDPOINTS.categories, { method: "GET", signal: options?.signal },
+        API_ENDPOINTS.categories, { method: "GET", signal: options?.signal },
       )),
       create: async (body, options) => expectItem(await request<ApiData<Category>>(
-        ENDPOINTS.categories, { method: "POST", body: defined({ name: body.name }), signal: options?.signal },
+        API_ENDPOINTS.categories, { method: "POST", body: defined({ name: body.name }), signal: options?.signal },
       )),
       update: async (id, body, options) => expectItem(await request<ApiData<Category>>(
-        ENDPOINTS.category(id),
+        API_ENDPOINTS.category(id),
         { method: "PATCH", body: defined({ name: body.name, isActive: body.isActive }), signal: options?.signal },
       )),
     },
 
     locations: {
       list: async (query, options) => expectPage(await request<ApiList<ParkingLocation>>(
-        ENDPOINTS.locations,
+        API_ENDPOINTS.locations,
         {
           method: "GET",
           // Listed one by one: the endpoint gets these four parameters and never `sort`.
@@ -84,7 +71,7 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
         },
       )),
       create: async (body, options) => expectItem(await request<ApiData<ParkingLocation>>(
-        ENDPOINTS.locations,
+        API_ENDPOINTS.locations,
         {
           method: "POST",
           // No addressNote and no sourceType: POST does not accept them.
@@ -95,17 +82,17 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
         },
       )),
       update: async (id, body, options) => expectItem(await request<ApiData<ParkingLocation>>(
-        ENDPOINTS.location(id),
+        API_ENDPOINTS.location(id),
         { method: "PATCH", body: { ...toLocationPatch(body) }, signal: options?.signal },
       )),
     },
 
     teams: {
       list: async (options) => expectArray(await request<ApiData<Team[]>>(
-        ENDPOINTS.teams, { method: "GET", signal: options?.signal },
+        API_ENDPOINTS.teams, { method: "GET", signal: options?.signal },
       )),
       create: async (body, options) => expectItem(await request<ApiData<Team>>(
-        ENDPOINTS.teams,
+        API_ENDPOINTS.teams,
         {
           method: "POST",
           body: defined({ name: body.name, maxActiveAssignments: body.maxActiveAssignments }),
@@ -113,7 +100,7 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
         },
       )),
       update: async (id, body, options) => expectItem(await request<ApiData<Team>>(
-        ENDPOINTS.team(id),
+        API_ENDPOINTS.team(id),
         {
           method: "PATCH",
           body: defined({ name: body.name, isActive: body.isActive, maxActiveAssignments: body.maxActiveAssignments }),
