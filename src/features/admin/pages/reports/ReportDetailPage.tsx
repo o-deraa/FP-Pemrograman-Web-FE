@@ -130,7 +130,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           <SummarySection gateway={gateway} report={report} />
           {report.status === "DITOLAK" && <RejectionSection report={report} />}
           <Section id="uraian" title="Uraian pelapor">
-            <p className="whitespace-pre-wrap break-words text-sm text-slate-800">{report.description}</p>
+            <p className="whitespace-pre-wrap wrap-anywhere text-sm text-slate-800">{report.description}</p>
             <p className="mt-2 text-xs text-slate-600">Uraian asli ini privat dan tidak ditampilkan ke publik.</p>
           </Section>
           <Section id="bukti" title="Bukti foto">
