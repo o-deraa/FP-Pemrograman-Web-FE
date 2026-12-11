@@ -29,6 +29,7 @@ export function CreateReportPage() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
   const manual = useRef(false);
+  const submitting = useRef(false);
 
   useEffect(() => {
     const urls = files.map((f) => URL.createObjectURL(f));
@@ -90,17 +91,19 @@ export function CreateReportPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (submitting.current) return;
     if (!files.length) return setError("Tambahkan minimal 1 foto.");
     if (!point || !confirmed) return setError("Tentukan dan konfirmasi titik lokasi.");
     const form = new FormData(event.currentTarget);
     form.set("occurredAt", new Date(String(form.get("occurredAt"))).toISOString());
     for (const key of ["parkingLocationId", "locationNote"]) if (!form.get(key)) form.delete(key);
-    form.set("latitude", String(point.lat));
-    form.set("longitude", String(point.lng));
+    // Backend menolak lebih dari 7 angka desimal.
+    form.set("latitude", String(Number(point.lat.toFixed(6))));
+    form.set("longitude", String(Number(point.lng.toFixed(6))));
     form.set("locationSource", source);
     form.set("locationConfirmed", "true");
     files.forEach((f) => form.append("evidenceFiles", f));
+    submitting.current = true;
     setBusy(true);
     setError("");
     try {
@@ -109,8 +112,12 @@ export function CreateReportPage() {
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 413) setError("Ukuran foto terlalu besar.");
       else if (err instanceof ApiRequestError && err.status === 401) setError("Sesi berakhir. Muat ulang halaman lalu masuk lagi.");
-      else setError(err instanceof Error ? err.message : "Laporan gagal dikirim.");
+      else if (err instanceof ApiRequestError && err.status === 422 && err.details?.length) {
+        const details = err.details.map((d) => [d.field, d.message].filter((v) => typeof v === "string").join(": ")).filter(Boolean);
+        setError([err.message, ...details].join(" • "));
+      } else setError(err instanceof Error ? err.message : "Laporan gagal dikirim.");
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
