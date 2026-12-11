@@ -1,5 +1,6 @@
 import type {
-  AdminReportDetail, ApiData, ApiList, Category, Id, ParkingLocation, PrivateStatusLog, PublicReportSummary, Team,
+  AdminReportDetail, ApiData, ApiList, Category, Id, ParkingLocation, PrivateStatusLog, PublicationRequest,
+  PublicReportSummary, Team,
 } from "../../../types/api";
 import type {
   CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListAdminReportsQuery, ListLocationsQuery,
@@ -54,8 +55,8 @@ export interface LocationsGateway {
 }
 
 /**
- * Report handling for D3. `get`, `logs`, `review`, and `decide` must return the ADMIN
- * or PRIVATE view; the HTTP adapter rejects a public view (sent when the session has
+ * Report handling for D3 and D4. Everything except `list` and `duplicateCandidates`
+ * must return the ADMIN or PRIVATE view; the HTTP adapter rejects a public view (sent when the session has
  * ended, because GET /reports/{id} also answers anonymous visitors).
  */
 export interface ReportsGateway {
@@ -77,6 +78,15 @@ export interface ReportsGateway {
    * INVALID_STATUS_TRANSITION; an invalid canonical report gives 409 INVALID_CANONICAL_REPORT.
    */
   decide(id: Id, body: ReportDecisionBody, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+  /**
+   * PATCH /reports/{id}/publication (ADMIN): approve or withdraw the public point and
+   * the moderated public text, without a status change. Only for TERVERIFIKASI,
+   * DITUGASKAN, DITINDAKLANJUTI, and SELESAI (otherwise 409 INVALID_STATUS_TRANSITION).
+   * An omitted field stays as it is; `publicDescription: null` withdraws the text.
+   * 409 PUBLICATION_UNCHANGED when nothing would change. The backend also answers
+   * 409 CONFLICT on a concurrent change, which the OpenAPI does not describe yet.
+   */
+  updatePublication(id: Id, body: PublicationRequest, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
 }
 
 export interface AdminGateway {

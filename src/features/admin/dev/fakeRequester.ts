@@ -57,6 +57,7 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
     if (method === "GET" && id && action === "logs") return reports.logs(id, { signal });
     if (method === "POST" && id && action === "review") return reports.review(id, body as never, { signal });
     if (method === "POST" && id && action === "decision") return reports.decide(id, body as never, { signal });
+    if (method === "PATCH" && id && action === "publication") return reports.updatePublication(id, body as never, { signal });
     throw new ApiRequestError(404, "NOT_FOUND", `Route tidak dikenal: ${method} /reports/${id ?? ""}`);
   }
 

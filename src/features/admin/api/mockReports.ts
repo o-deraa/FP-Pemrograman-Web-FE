@@ -1,7 +1,7 @@
 import { ApiRequestError } from "../../../api/client";
 import { REJECTION_REASONS, REPORT_STATUSES, type LocationSource, type RejectionReason, type ReportStatus } from "../../../constants/domain";
 import type {
-  AdminReportDetail, ApiData, ApiList, Id, PrivateStatusLog, PublicReportSummary, ReportEvidence,
+  AdminReportDetail, ApiData, ApiList, Id, PrivateStatusLog, PublicationRequest, PublicReportSummary, ReportEvidence,
 } from "../../../types/api";
 import type { ReportsGateway, RequestOptions } from "./gateway";
 import type { ListAdminReportsQuery, ReportDecisionBody, ReviewReportBody } from "./types";
@@ -10,7 +10,7 @@ import type { ListAdminReportsQuery, ReportDecisionBody, ReviewReportBody } from
  * In-memory reports for the dev preview. All data is fictional (SIMULASI). The rules
  * follow the backend (`src/modules/reports` in the BE repo, read only): list filters
  * and order, the DIAJUKAN → DITINJAU → TERVERIFIKASI/DITOLAK transitions, canonical
- * report checks, and duplicate candidates. Body validation is stricter where the
+ * report checks, duplicate candidates, and publication settings. Body validation is stricter where the
  * admin UI must never send something (publication fields on TERIMA, empty text).
  */
 
@@ -30,6 +30,8 @@ const MOCK_ATTENDANT_ID = "00000000-0000-4000-8000-800000000001";
 const REPORTER_IDS = ["00000000-0000-4000-8000-000000000002", "00000000-0000-4000-8000-000000000003"];
 
 const ELIGIBLE_CANONICAL: readonly ReportStatus[] = ["TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
+/** Statuses whose publication settings may be changed. */
+const PUBLISHABLE: readonly ReportStatus[] = ["TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
 /** Order in which a report reaches each status; used to build seed logs. */
 const PATH: readonly ReportStatus[] = ["DIAJUKAN", "DITINJAU", "TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
 const SOURCES: readonly LocationSource[] = ["CAMERA_GPS", "PHOTO_EXIF", "DEVICE_GPS", "MANUAL"];
@@ -119,6 +121,8 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       // photo of report 3 is unreadable, as when a signed URL has expired.
       ...(n === 2 ? {} : { url: n === 3 && k === 0 ? BROKEN_PHOTO : placeholderPhoto(`FOTO SIMULASI ${n}.${k + 1}`) }),
     }));
+    // Report 10 starts published (point and text), so withdrawing can be tried.
+    const published = n === 10;
     return {
       view: "ADMIN",
       id,
@@ -144,9 +148,10 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       rejectionNote: rejection === "BUKTI_TIDAK_MEMADAI" ? "Foto tidak menunjukkan kejadian." : null,
       recurrenceOfReportId: n === 30 ? "00000000-0000-4000-8000-400000000004" : null,
       evidence,
-      publishLocation: false,
-      publicLocationApprovedAt: null,
-      publicDescription: n === 4 ? "Tarif mobil di lokasi ini dilaporkan melebihi ketentuan (teks publik rekaan)." : null,
+      publishLocation: published,
+      publicLocationApprovedAt: published ? iso(createdMs + 86_400_000) : null,
+      publicDescription: n === 4 ? "Tarif mobil di lokasi ini dilaporkan melebihi ketentuan (teks publik rekaan)."
+        : published ? "Akses darurat di lokasi ini dilaporkan terhalang kendaraan (teks publik rekaan)." : null,
       logs,
     };
   });
@@ -170,6 +175,14 @@ function assertKeys(body: unknown, allowed: readonly string[]): Record<string, u
 function optionalNote(value: unknown, label: string, max: number): string | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== "string" || value.trim() === "" || value !== value.trim() || [...value].length > max) {
+    throw badBody(`${label} harus teks 1 hingga ${max} karakter tanpa spasi di awal atau akhir.`);
+  }
+  return value;
+}
+
+/** Stricter than the backend: the text must already be trimmed. Length as the backend counts it. */
+function requiredText(value: unknown, label: string, max: number): string {
+  if (typeof value !== "string" || value === "" || value !== value.trim() || value.length > max) {
     throw badBody(`${label} harus teks 1 hingga ${max} karakter tanpa spasi di awal atau akhir.`);
   }
   return value;
@@ -308,6 +321,36 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     return { data: toDetail(report) };
   }
 
+  /** Same checks and order as the backend: body, report, status, then "nothing changed". */
+  function updatePublication(id: Id, raw: PublicationRequest): ApiData<AdminReportDetail> {
+    const body = assertKeys(raw, ["publishLocation", "publicDescription", "reason"]);
+    requiredText(body.reason, "reason", 1000);
+    const publish = body.publishLocation;
+    const text = body.publicDescription;
+    if (publish === undefined && text === undefined) {
+      throw badBody("Minimal salah satu dari publishLocation atau publicDescription wajib diisi.");
+    }
+    if (publish !== undefined && typeof publish !== "boolean") throw badBody("publishLocation harus berupa boolean.");
+    const nextText = text === undefined || text === null ? text : requiredText(text, "publicDescription", 4000);
+
+    const report = find(id);
+    if (!PUBLISHABLE.includes(report.status)) {
+      throw invalidTransition("Publikasi hanya dapat diatur setelah laporan terverifikasi.");
+    }
+    const publishLocation = publish ?? report.publishLocation;
+    const publicDescription = nextText === undefined ? report.publicDescription ?? null : nextText;
+    if (publishLocation === report.publishLocation && publicDescription === (report.publicDescription ?? null)) {
+      throw new ApiRequestError(409, "PUBLICATION_UNCHANGED", "Tidak ada perubahan pengaturan publikasi.");
+    }
+    report.publishLocation = publishLocation;
+    // The approval time is kept while the point stays published, and cleared on withdrawal.
+    report.publicLocationApprovedAt = publishLocation
+      ? report.publicLocationApprovedAt ?? new Date().toISOString()
+      : null;
+    report.publicDescription = publicDescription;
+    return { data: toDetail(report) };
+  }
+
   function candidates(reportId: Id, empty: boolean): ApiData<PublicReportSummary[]> {
     const target = find(reportId);
     if (empty) return { data: [] };
@@ -326,5 +369,6 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     duplicateCandidates: (reportId, opts) => respond("read", opts, (empty) => candidates(reportId, empty)),
     review: (id, body, opts) => respond("write", opts, () => review(id, body)),
     decide: (id, body, opts) => respond("write", opts, () => decide(id, body)),
+    updatePublication: (id, body, opts) => respond("write", opts, () => updatePublication(id, body)),
   };
 }

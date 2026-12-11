@@ -7,7 +7,8 @@
 import { ApiRequestError, type apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import type {
-  AdminReportDetail, ApiData, ApiList, Category, ParkingLocation, PrivateStatusLog, PublicReportSummary, Team,
+  AdminReportDetail, ApiData, ApiList, Category, ParkingLocation, PrivateStatusLog, PublicationRequest,
+  PublicReportSummary, Team,
 } from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
 import type { AdminGateway } from "./gateway";
@@ -91,6 +92,18 @@ function reviewBody(body: ReviewReportBody): Record<string, unknown> | undefined
   return note ? { note } : undefined;
 }
 
+/**
+ * Only the three contract fields. `null` is kept (it withdraws the public text), while
+ * an empty string is left out, so it can neither be sent nor withdraw anything.
+ */
+function publicationBody(body: PublicationRequest): Record<string, unknown> {
+  return defined({
+    publishLocation: body.publishLocation,
+    publicDescription: body.publicDescription === null ? null : optionalText(body.publicDescription),
+    reason: optionalText(body.reason),
+  });
+}
+
 export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
   return {
     categories: {
@@ -167,6 +180,9 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
       )),
       decide: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
         API_ENDPOINTS.decision(id), { method: "POST", body: decisionBody(body), signal: options?.signal },
+      )),
+      updatePublication: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.publication(id), { method: "PATCH", body: publicationBody(body), signal: options?.signal },
       )),
     },
 

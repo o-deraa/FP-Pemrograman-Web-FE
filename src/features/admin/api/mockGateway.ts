@@ -15,7 +15,7 @@ import type {
  * can be told to fail on purpose.
  */
 
-export type MockScenario = "normal" | "empty" | "401" | "403" | "409" | "409-kanonis" | "422" | "503" | "network";
+export type MockScenario = "normal" | "empty" | "401" | "403" | "409" | "409-kanonis" | "409-publikasi" | "409-status" | "422" | "503" | "network";
 /** Which requests a failure scenario applies to. `empty` always applies to reads only. */
 export type MockScope = "read" | "write";
 
@@ -35,6 +35,8 @@ const FORCED_ERRORS: Partial<Record<MockScenario, [number, string, string]>> = {
   "403": [403, "FORBIDDEN", "Hanya ADMIN (simulasi)."],
   "409": [409, "CONFLICT", "Data bentrok dengan data lain (simulasi)."],
   "409-kanonis": [409, "INVALID_CANONICAL_REPORT", "Laporan rujukan kanonis tidak valid atau belum terverifikasi. (simulasi)"],
+  "409-publikasi": [409, "PUBLICATION_UNCHANGED", "Tidak ada perubahan pengaturan publikasi. (simulasi)"],
+  "409-status": [409, "INVALID_STATUS_TRANSITION", "Status laporan tidak mengizinkan tindakan ini. (simulasi)"],
   "422": [422, "VALIDATION_ERROR", "Isian ditolak server (simulasi)."],
   "503": [503, "DATABASE_UNAVAILABLE", "Database tidak tersedia (simulasi)."],
 };
