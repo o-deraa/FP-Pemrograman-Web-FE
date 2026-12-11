@@ -6,11 +6,11 @@ import type {
 
 /**
  * Data access for admin pages. Method signatures and return envelopes follow the
- * backend `docs/openapi.yaml`, so a real adapter built on the shared `apiFetch`
- * (once it sends `X-CSRF-Token`) can replace the mock without touching the pages.
+ * backend `docs/openapi.yaml`, so the HTTP adapter (httpGateway.ts) and the mock are
+ * interchangeable for the pages.
  *
- * Implementations throw `ApiRequestError` for HTTP failures and `TypeError` for
- * network failures, the same as `apiFetch`, so `describeAdminError` handles both.
+ * Implementations throw `ApiRequestError`, the same as `apiFetch`: the HTTP status
+ * for server failures and status 0 for network failures.
  */
 export interface RequestOptions {
   signal?: AbortSignal;

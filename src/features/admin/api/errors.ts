@@ -15,6 +15,11 @@ export interface AdminErrorInfo {
   code?: string;
 }
 
+const NETWORK_ERROR: AdminErrorInfo = {
+  kind: "network", retryable: true, title: "Tidak dapat terhubung",
+  message: "Tidak dapat terhubung ke server. Periksa koneksi atau pastikan backend berjalan.",
+};
+
 /**
  * Maps an error thrown by `apiFetch` (or fetch itself) to text that is safe to show.
  * Server messages are only shown for 400/409/422, where the backend returns
@@ -22,6 +27,9 @@ export interface AdminErrorInfo {
  */
 export function describeAdminError(error: unknown): AdminErrorInfo {
   if (error instanceof ApiRequestError) {
+    // apiFetch reports an unreachable server as status 0 (NETWORK_ERROR). There is
+    // no HTTP status to show, so none is returned.
+    if (error.status === 0) return { ...NETWORK_ERROR, code: error.code };
     const { status, code } = error;
     const base = { status, code };
     if (status === 401) {
@@ -67,11 +75,8 @@ export function describeAdminError(error: unknown): AdminErrorInfo {
     return { ...base, kind: "unknown", retryable: true, title: "Permintaan gagal",
       message: "Permintaan tidak dapat diproses. Coba lagi." };
   }
-  if (error instanceof TypeError) {
-    // fetch() rejects with TypeError when the network or proxy is unreachable.
-    return { kind: "network", retryable: true, title: "Tidak dapat terhubung",
-      message: "Tidak dapat terhubung ke server. Periksa koneksi atau pastikan backend berjalan." };
-  }
+  // A plain fetch() rejects with TypeError when the network or proxy is unreachable.
+  if (error instanceof TypeError) return NETWORK_ERROR;
   return { kind: "unknown", retryable: true, title: "Terjadi kesalahan",
     message: "Terjadi kesalahan yang tidak terduga. Coba lagi." };
 }

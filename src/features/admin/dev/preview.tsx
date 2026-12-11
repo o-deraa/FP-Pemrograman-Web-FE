@@ -59,7 +59,7 @@ function StateGallery() {
     ["403 CSRF", new ApiRequestError(403, "CSRF_INVALID", "x")],
     ["409", new ApiRequestError(409, "CONFLICT", "Nama kategori sudah digunakan.")],
     ["503", new ApiRequestError(503, "DATABASE_UNAVAILABLE", "x")],
-    ["Jaringan", new TypeError("Failed to fetch")],
+    ["Jaringan", new ApiRequestError(0, "NETWORK_ERROR", "x")],
   ];
   return (
     <main className="mx-auto grid max-w-5xl gap-4 p-4 md:grid-cols-2">

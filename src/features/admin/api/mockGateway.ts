@@ -196,7 +196,7 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
     await wait(latency, requestOptions?.signal);
     const { scenario, scope } = control();
     if (scope === kind) {
-      if (scenario === "network") throw new TypeError("Failed to fetch");
+      if (scenario === "network") throw new ApiRequestError(0, "NETWORK_ERROR", "Tidak dapat terhubung (simulasi).");
       const forced = FORCED_ERRORS[scenario];
       if (forced) throw new ApiRequestError(...forced);
     }
