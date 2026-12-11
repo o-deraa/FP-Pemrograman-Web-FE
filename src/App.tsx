@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { ROUTES } from "./constants/routes";
+import { AdminRoutes, type AdminSession } from "./features/admin";
+import { useAuth } from "./features/auth/AuthProvider";
 import { AuthPage } from "./features/auth/AuthPage";
 import { AttendantDetailPage } from "./features/citizen/AttendantDetailPage";
 import { AttendantsPage } from "./features/citizen/AttendantsPage";
@@ -12,13 +15,26 @@ import { ConnectionPage } from "./features/shared/ConnectionPage";
 import { Layout } from "./features/shared/Layout";
 import { RequireRole } from "./features/shared/RequireRole";
 
-function Soon({ title }: { title: string }) {
-  return <main className="p-6"><h1 className="text-2xl font-bold">{title}</h1><p>Halaman sedang dikerjakan.</p></main>;
+/** Menjembatani AuthProvider bersama ke AdminGuard milik modul admin. */
+function AdminApp() {
+  const { user, loading, error, refresh, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState(false);
+  const session: AdminSession = loading ? { status: "loading" }
+    : error ? { status: "error", error: new Error(error), retry: () => void refresh() }
+    : user ? { status: "authenticated", user }
+    : { status: "anonymous" };
+  const handleLogout = () => { setLogoutError(false); logout().catch(() => setLogoutError(true)); };
+  return (
+    <AdminRoutes session={session} headerActions={
+      <button type="button" className="underline" onClick={handleLogout}>{logoutError ? "Gagal, coba lagi" : "Keluar"}</button>
+    } />
+  );
 }
 
 export default function App() {
   return (
     <Routes>
+      <Route path={`${ROUTES.adminDashboard}/*`} element={<AdminApp />} />
       <Route element={<Layout />}>
         <Route path={ROUTES.home} element={<ConnectionPage />} />
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
@@ -32,11 +48,6 @@ export default function App() {
         <Route element={<RequireRole role="MASYARAKAT" />}>
           <Route path={ROUTES.createReport} element={<CreateReportPage />} />
           <Route path={ROUTES.myReports} element={<MyReportsPage />} />
-        </Route>
-
-        {/* Ganti Soon dengan <AdminRoutes /> dari src/features/admin (milik Dian). */}
-        <Route element={<RequireRole role="ADMIN" />}>
-          <Route path={`${ROUTES.adminDashboard}/*`} element={<Soon title="Admin" />} />
         </Route>
 
         <Route path="*" element={<main className="p-6">Halaman tidak ditemukan. <Link className="underline" to={ROUTES.home}>Kembali</Link></main>} />
