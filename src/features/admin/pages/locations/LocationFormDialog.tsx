@@ -19,8 +19,8 @@ interface LocationFormDialogProps {
 
 /**
  * Only the fields that differ from the stored location; `{}` means nothing changed.
- * An emptied address note is left out, or sent as `null` once clearing is enabled
- * (see api/addressNote.ts). It is never sent as `""`.
+ * An emptied address note is sent as `null` to clear it (see api/addressNote.ts).
+ * It is never sent as `""`.
  */
 export function diffLocation(
   location: ParkingLocation, name: string, status: LocationStatus, addressNote: string,
@@ -177,15 +177,11 @@ function EditForm({ location, onClose, onSubmit }: EditFormProps) {
           setNote(value);
           setErrors((e) => ({ ...e, note: undefined }));
         }}
-        hint={`Maksimal ${LIMITS.addressNote} karakter. ${ADDRESS_NOTE_CLEAR_ENABLED
-          ? "Kosongkan kolom ini untuk menghapus catatan."
-          : "Catatan alamat belum bisa dikosongkan: jika kolom ini dikosongkan, catatan lama tetap tersimpan."}`}
+        hint={`Maksimal ${LIMITS.addressNote} karakter. Kosongkan kolom ini untuk menghapus catatan alamat.`}
       />
       {noteEmptied && (
         <p role="status" className="text-sm font-medium text-amber-800">
-          {ADDRESS_NOTE_CLEAR_ENABLED
-            ? "Catatan alamat akan dihapus setelah disimpan."
-            : "Kolom dikosongkan, tetapi catatan lama tidak akan dihapus."}
+          Catatan alamat akan dihapus setelah disimpan.
         </p>
       )}
       {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}
