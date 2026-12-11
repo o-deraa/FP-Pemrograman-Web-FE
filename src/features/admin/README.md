@@ -81,7 +81,9 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 
 ## D3: laporan (sedang dikerjakan)
 
-Gateway laporan (`ReportsGateway`) sudah ada untuk mock dan HTTP. Halaman antrean dan detail menyusul.
+Gateway laporan (`ReportsGateway`) sudah ada untuk mock dan HTTP. Halaman detail menyusul.
+
+**Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, dan lokasi, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
 
 | Aksi | Endpoint | Status asal → tujuan |
 |---|---|---|
