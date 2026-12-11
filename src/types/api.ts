@@ -131,3 +131,12 @@ export type PublicationRequest =
   | { reason: string; publishLocation: boolean; publicDescription?: string | null }
   | { reason: string; publicDescription: string | null; publishLocation?: boolean };
 export interface AssignRequest { teamIds: Id[]; note: string }
+
+export interface CreateCategoryRequest { name: string }
+export interface UpdateCategoryRequest { name?: string; isActive?: boolean }
+export interface CreateTeamRequest { name: string; maxActiveAssignments: number }
+export interface UpdateTeamRequest { name?: string; isActive?: boolean; maxActiveAssignments?: number }
+export interface CreateParkingLocationRequest {
+  code: string; name: string; latitude: number; longitude: number; status: LocationStatus;
+}
+export interface UpdateParkingLocationRequest { name?: string; status?: LocationStatus; addressNote?: string }
