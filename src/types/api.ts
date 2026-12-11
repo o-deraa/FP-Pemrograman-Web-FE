@@ -33,13 +33,18 @@ export interface AttendantCard {
   id: Id; cardNumber: string; status: CardStatus;
   validFrom: string; validUntil: string;
 }
+/** KTA pada respons publik: nomor selalu dimasking. */
+export interface PublicAttendantCard {
+  cardNumberMasked: string; status: CardStatus;
+  validFrom: string; validUntil: string;
+}
 export interface AttendantPlacement {
   id: Id; attendantId: Id; locationId: Id; startAt: string; endAt?: string | null;
 }
 export interface Verification {
   attendantId: Id; locationId?: Id | null; result: VerificationResult;
   checkedAt: string; sourceType: SourceType; note?: string;
-  card?: AttendantCard | null; placement?: AttendantPlacement | null;
+  card?: PublicAttendantCard | null; disclaimer?: string; placement?: AttendantPlacement | null;
 }
 export interface Category { id: Id; name: string; isActive: boolean }
 export interface Team {
