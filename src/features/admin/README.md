@@ -85,7 +85,7 @@ Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `Re
 
 **Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, dan lokasi, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
 
-**Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (hanya baca), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
+**Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (diatur lewat D4), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
 
 **Tindakan di detail:** tombol hanya muncul untuk transisi yang sah menurut `pages/reports/reportActions.ts` (Diajukan: Mulai tinjau; Ditinjau: Verifikasi, Tolak, Tolak sebagai duplikat). Setiap tindakan lewat dialog yang menyebut status berikutnya dan bahwa alur tidak menyediakan jalan kembali (Ditolak adalah status akhir), sesuai `STATE_MACHINE.mmd`.
 
@@ -116,6 +116,42 @@ Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `Re
 5. `rejectionNote` opsional untuk semua alasan penolakan, mengikuti kontrak.
 6. Laporan kanonis dipilih dari kandidat `GET /reports/duplicate-candidates` dulu; pencarian manual sebagai cadangan.
 7. Riwayat status diambil dari `GET /reports/{id}/logs`.
+
+## D4: publikasi laporan
+
+Mengatur titik lokasi publik dan teks publik dari detail laporan lewat `PATCH /reports/{id}/publication` (hanya admin, dengan CSRF). Status laporan tidak berubah. Belum diuji ke backend nyata.
+
+**Panel Publikasi** selalu menampilkan keadaan saat ini. Tombol "Atur publikasi" hanya ada pada Terverifikasi, Ditugaskan, Ditindaklanjuti, dan Selesai; status lain hanya baca dengan penjelasan singkat.
+
+**Dialog:**
+
+- Centang "Tampilkan titik lokasi persis ke publik", dengan koordinat kejadian.
+- Teks publik terisi teks publik saat ini, tidak pernah uraian asli. Mengosongkannya menarik teks (`publicDescription: null`).
+- Alasan perubahan wajib, 1–1000 karakter setelah di-trim; dicatat di audit log.
+- Hanya field yang berubah yang dikirim, dan `""` tidak pernah dikirim. Tanpa perubahan, tombol simpan nonaktif.
+- Pengingat privasi mengikuti dokumen backend (uraian asli tidak disalin; tanpa identitas pelapor, NIK, alamat rumah, nomor pribadi, atau riwayat tuduhan personal). Tidak ada deteksi otomatis.
+
+Dialog Verifikasi (D3) tidak berubah: verifikasi tidak menerbitkan apa pun.
+
+| Field | Kontrak |
+|---|---|
+| `reason` | wajib, 1–1000 |
+| `publishLocation` | opsional, boolean; `false` menarik titik |
+| `publicDescription` | opsional, 1–4000, atau `null` untuk menarik |
+
+Minimal satu dari `publishLocation` atau `publicDescription` harus ikut dikirim.
+
+**Error:**
+
+- 409 `PUBLICATION_UNCHANGED`, `CONFLICT`, dan `INVALID_STATUS_TRANSITION`: dialog ditutup, pesan server tampil di halaman apa adanya, detail dan riwayat dimuat ulang.
+- 422, 401, 403, jaringan, dan error lain: tampil di dalam dialog, isian tidak hilang.
+
+### Pertanyaan terbuka untuk Ode
+
+1. `title` dari pelapor ikut di respons publik tanpa moderasi, dan endpoint publikasi tidak bisa mengubahnya. Apakah disengaja?
+2. Backend bisa membalas 409 `CONFLICT` (perubahan bersamaan) dan `INVALID_STATUS_TRANSITION` untuk publikasi, tetapi OpenAPI belum menjelaskannya.
+3. Alasan perubahan tersimpan di audit log tanpa endpoint untuk membacanya. Apakah riwayat publikasi tidak perlu tampil?
+4. Adakah aturan isi teks publik selain yang di atas? DEC-015 (privasi) masih `OPEN`.
 
 ## Kebutuhan dari file bersama
 

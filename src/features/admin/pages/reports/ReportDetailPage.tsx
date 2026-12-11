@@ -65,6 +65,8 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   const [publicationOpen, setPublicationOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [staleMessage, setStaleMessage] = useState<string | null>(null);
+  // Server message of a publication 409, shown exactly as sent.
+  const [publicationConflict, setPublicationConflict] = useState<string | null>(null);
   const { reload: reloadDetail } = detail;
   const { reload: reloadLogs } = logs;
   const refresh = useCallback(() => {
@@ -108,12 +110,18 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           <p className="mt-1">Data laporan sudah dimuat ulang. Periksa status terbaru sebelum mengambil tindakan.</p>
         </div>
       )}
+      {publicationConflict && (
+        <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm wrap-anywhere text-amber-950">
+          {publicationConflict}
+        </div>
+      )}
       <ActionsSection
         report={report}
         disabled={detail.refreshing}
         onAction={(next) => {
           setFlash(null);
           setStaleMessage(null);
+          setPublicationConflict(null);
           setAction(next);
         }}
       />
@@ -142,6 +150,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             onEdit={() => {
               setFlash(null);
               setStaleMessage(null);
+              setPublicationConflict(null);
               setPublicationOpen(true);
             }}
           />
@@ -155,6 +164,11 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
         onDone={(message) => {
           setPublicationOpen(false);
           setFlash(message);
+          refresh();
+        }}
+        onConflict={(message) => {
+          setPublicationOpen(false);
+          setPublicationConflict(message);
           refresh();
         }}
       />

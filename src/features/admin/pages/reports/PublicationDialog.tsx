@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from "react";
+import { ApiRequestError } from "../../../../api/client";
 import type { AdminReportDetail, PublicationRequest } from "../../../../types/api";
 import type { AdminGateway } from "../../api/gateway";
 import { AdminDialog } from "../../components/AdminDialog";
@@ -9,6 +10,12 @@ import {
   initialPublicationForm, publicationChanges, PUBLIC_TEXT_MAX, REASON_MAX, type PublicationChanges,
 } from "./publicationRules";
 
+/**
+ * 409 codes that mean the form was built on outdated data: the settings already match,
+ * they were changed concurrently, or the status no longer allows publication.
+ */
+const OUTDATED_CODES = ["PUBLICATION_UNCHANGED", "CONFLICT", "INVALID_STATUS_TRANSITION"];
+
 interface PublicationDialogProps {
   open: boolean;
   report: AdminReportDetail;
@@ -16,17 +23,26 @@ interface PublicationDialogProps {
   onClose: () => void;
   /** Request succeeded; the page reloads the report and shows `message`. */
   onDone: (message: string) => void;
+  /** One of the 409s above; the page closes the dialog, shows `serverMessage`, and reloads. */
+  onConflict: (serverMessage: string) => void;
 }
 
 /**
  * Public point and public text of one report. Locks against double submission and
  * cannot be closed with Escape while pending.
  */
-export function PublicationDialog({ open, report, gateway, onClose, onDone }: PublicationDialogProps) {
+export function PublicationDialog({ open, report, gateway, onClose, onDone, onConflict }: PublicationDialogProps) {
   const [pending, setPending] = useState(false);
   return (
     <AdminDialog open={open} title="Atur publikasi" onClose={onClose} dismissible={!pending}>
-      <PublicationFormBody report={report} gateway={gateway} onPendingChange={setPending} onClose={onClose} onDone={onDone} />
+      <PublicationFormBody
+        report={report}
+        gateway={gateway}
+        onPendingChange={setPending}
+        onClose={onClose}
+        onDone={onDone}
+        onConflict={onConflict}
+      />
     </AdminDialog>
   );
 }
@@ -49,7 +65,7 @@ interface FormBodyProps extends Omit<PublicationDialogProps, "open"> {
 
 // AdminDialog renders its content only while open, so the form starts from the
 // current report each time.
-function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone }: FormBodyProps) {
+function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone, onConflict }: FormBodyProps) {
   const [form, setForm] = useState(() => initialPublicationForm(report));
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<{ text?: string; reason?: string }>({});
@@ -83,7 +99,12 @@ function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone
       await gateway.reports.updatePublication(report.id, { ...changes, reason: trimmedReason } as PublicationRequest);
       onDone(`Pengaturan publikasi laporan ${report.publicCode} disimpan.`);
     } catch (error) {
-      setRequestError(error);
+      if (error instanceof ApiRequestError && error.status === 409 && OUTDATED_CODES.includes(error.code)) {
+        onConflict(error.message);
+      } else {
+        // Everything else (422, 401, 403, network, …) stays here, with the input kept.
+        setRequestError(error);
+      }
     } finally {
       pendingRef.current = false;
       setPending(false);
