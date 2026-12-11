@@ -4,7 +4,8 @@
  *
  * TODO(Mamet): move these to src/types/api.ts, then import them from there.
  */
-import type { LocationStatus } from "../../../types/api";
+import type { RejectionReason, ReportStatus } from "../../../constants/domain";
+import type { Id, LocationStatus } from "../../../types/api";
 
 /** POST /report-categories. Any field other than `name` is rejected with 422. */
 export interface CreateCategoryBody {
@@ -79,3 +80,42 @@ export interface UpdateParkingLocationBody {
   status?: LocationStatus;
   addressNote?: string | null;
 }
+
+/**
+ * Query of GET /reports for the admin queue. Only the parameters the queue uses:
+ * `sortBy` and `order` are never sent, so the server default applies (newest
+ * `createdAt` first). `mine` is for MASYARAKAT only.
+ *
+ * TODO(Mamet): `ListReportsQuery.status` in src/types/api.ts takes one status, but
+ * the backend accepts several, comma-separated (`status=DIAJUKAN,DITINJAU`).
+ */
+export interface ListAdminReportsQuery {
+  /** Matches title, publicCode, or the moderated publicDescription. */
+  search?: string;
+  /** One or more statuses, sent comma-separated. Empty or absent means all. */
+  status?: ReportStatus[];
+  categoryId?: Id;
+  locationId?: Id;
+  /** 1-based, minimum 1. */
+  page: number;
+  /** 1–100. */
+  limit: number;
+}
+
+/**
+ * POST /reports/{id}/review. Optional note, 1–1000 characters after trimming.
+ * TODO(Mamet): no request type for this in src/types/api.ts yet.
+ */
+export interface ReviewReportBody {
+  note?: string;
+}
+
+/**
+ * POST /reports/{id}/decision as sent by D3. Narrower than the shared
+ * `DecisionRequest`: TERIMA carries no publication fields, because publishing
+ * coordinates or public text belongs to D4 (`PATCH /reports/{id}/publication`).
+ */
+export type ReportDecisionBody =
+  | { decision: "TERIMA" }
+  | { decision: "TOLAK"; rejectionReason: Exclude<RejectionReason, "DUPLIKAT">; rejectionNote?: string }
+  | { decision: "TOLAK"; rejectionReason: "DUPLIKAT"; duplicateOfReportId: Id; rejectionNote?: string };

@@ -79,6 +79,30 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 - **`activeAssignmentCount`** akan dijadikan wajib di OpenAPI. Sampai kontraknya berubah, UI tetap menangani kasus field ini tidak ada.
 - **`addressNote`**: tidak dikirim saat POST. Pada PATCH, tidak dikirim = tidak berubah, `null` = dikosongkan, dan `""` tidak boleh dikirim. OpenAPI akan diperbaiki Ode.
 
+## D3: laporan (sedang dikerjakan)
+
+Gateway laporan (`ReportsGateway`) sudah ada untuk mock dan HTTP. Halaman antrean dan detail menyusul.
+
+| Aksi | Endpoint | Status asal → tujuan |
+|---|---|---|
+| Mulai tinjau | `POST /reports/{id}/review` (catatan opsional) | DIAJUKAN → DITINJAU |
+| Verifikasi | `POST /reports/{id}/decision` `{decision:"TERIMA"}` | DITINJAU → TERVERIFIKASI |
+| Tolak | `{decision:"TOLAK", rejectionReason, rejectionNote?}` | DITINJAU → DITOLAK |
+| Tolak duplikat | `+ rejectionReason:"DUPLIKAT", duplicateOfReportId` | DITINJAU → DITOLAK |
+
+- Transisi tidak sah ditolak server dengan 409 `INVALID_STATUS_TRANSITION`; rujukan kanonis yang tidak sah dengan 409 `INVALID_CANONICAL_REPORT`.
+- `GET /reports/{id}` dan `/logs` juga menjawab pengunjung tanpa sesi (tampilan PUBLIC). Jika yang datang bukan tampilan ADMIN/PRIVATE, HTTP gateway menganggap sesi berakhir (401 `ADMIN_VIEW_REQUIRED`) dan tidak menampilkan data.
+
+### Keputusan sementara, menunggu Ode
+
+1. Antrean memakai `PublicReportSummary` dari `GET /reports` (tanpa pelapor dan deskripsi asli); detail memakai `AdminReportDetail`.
+2. Urutan antrean mengikuti bawaan server (`createdAt` terbaru dulu); `sortBy` dan `order` tidak dikirim.
+3. Filter bawaan "Perlu ditindak" = `status=DIAJUKAN,DITINJAU` (status ganda dipisah koma didukung OpenAPI), dengan pilihan satu status atau semua.
+4. Verifikasi hanya mengirim `{decision:"TERIMA"}`, jadi titik dan teks publik tidak disetujui saat verifikasi. Publikasi ditunda ke D4.
+5. `rejectionNote` opsional untuk semua alasan penolakan, mengikuti kontrak.
+6. Laporan kanonis dipilih dari kandidat `GET /reports/duplicate-candidates` dulu; pencarian manual sebagai cadangan.
+7. Riwayat status diambil dari `GET /reports/{id}/logs`.
+
 ## Kebutuhan dari file bersama
 
 Route dan endpoint yang masih kurang ada di komentar TODO pada [`paths.ts`](./paths.ts).

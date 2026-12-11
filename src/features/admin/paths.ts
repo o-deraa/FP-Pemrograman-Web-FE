@@ -17,6 +17,12 @@ import { ROUTES } from "../../constants/routes";
  * TODO(Mamet) src/constants:
  *   - location status labels (pages/locations/locationText.tsx) belong there.
  *
+ * TODO(Mamet) src/types/api.ts (D3):
+ *   - ListReportsQuery.status should accept several statuses (comma-separated in the
+ *     backend); local ListAdminReportsQuery is used until then.
+ *   - request type for POST /reports/{id}/review ({ note? }); local ReviewReportBody.
+ * TODO(Mamet) src/constants: labels for RejectionReason.
+ *
  * Follow-up in this module: src/types/api.ts now has request types for category,
  * team, and parking location, so the local copies in api/types.ts can be replaced.
  * Its `UpdateParkingLocationRequest.addressNote` does not allow `null` yet.

@@ -2,6 +2,7 @@ import { ApiRequestError } from "../../../api/client";
 import type { ApiData, ApiList, Category, Id, LocationStatus, ParkingLocation, Team } from "../../../types/api";
 import { ADDRESS_NOTE_CLEAR_ENABLED } from "./addressNote";
 import type { AdminGateway, RequestOptions } from "./gateway";
+import { createMockReports } from "./mockReports";
 import type {
   CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListLocationsQuery,
   UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
@@ -270,6 +271,11 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
         return { data: { ...target } };
       }),
     },
+
+    reports: createMockReports(respond, {
+      categoryIds: SEED_CATEGORIES.map((c) => c.id),
+      locationIds: SEED_LOCATIONS.map((l) => l.id),
+    }),
 
     teams: {
       list: (opts) => respond("read", opts, (empty): ApiData<Team[]> => ({
