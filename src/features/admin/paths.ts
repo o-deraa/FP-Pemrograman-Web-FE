@@ -10,22 +10,16 @@ import { ROUTES } from "../../constants/routes";
  *   - adminCategories: "/admin/kategori"
  *   - adminAttendantDetail: (id) => `/admin/jukir/${encodeURIComponent(id)}`
  *
- * TODO(Mamet) src/api/endpoints.ts (all present in the backend OpenAPI):
- *   - category(id)                      PATCH /report-categories/{id}            (D2 awal)
- *   - team(id)                          PATCH /teams/{id}                        (D2 awal)
- *   - mapReportsAdmin                   GET   /map/reports/admin                 (D8)
+ * TODO(Mamet) src/api/endpoints.ts (present in the backend OpenAPI):
  *   - attendantCard(id, cardId)         PATCH /attendants/{id}/cards/{cardId}    (D2 lanjutan)
  *   - endPlacement(id, placementId)     POST  /attendants/{id}/placements/{placementId}/end (D2 lanjutan)
  *
- * TODO(Mamet) src/types/api.ts:
- *   - request bodies for create/update of category, parking location, team  (D2 awal)
+ * TODO(Mamet) src/constants:
+ *   - location status labels (pages/locations/locationText.tsx) belong there.
  *
- * TODO(Mamet) src/api/client.ts:
- *   - attach X-CSRF-Token (single-flight GET /auth/csrf) to mutations; needed
- *     before any admin create/update can succeed against the real backend.
- *
- * TODO(Mamet) shared auth context:
- *   - provide a value matching `AdminSession` (guard/AdminGuard.tsx) to <AdminRoutes/>.
+ * Follow-up in this module: src/types/api.ts now has request types for category,
+ * team, and parking location, so the local copies in api/types.ts can be replaced.
+ * Its `UpdateParkingLocationRequest.addressNote` does not allow `null` yet.
  */
 export const ADMIN_PATHS = {
   dashboard: ROUTES.adminDashboard,
