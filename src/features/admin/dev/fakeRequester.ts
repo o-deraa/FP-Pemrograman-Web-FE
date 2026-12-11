@@ -36,6 +36,7 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
         ? backend.locations.list(query as never, { signal })
         : (target as AdminGateway["categories"]).list({ signal });
     }
+    if (resource === "parking-locations" && method === "GET" && id) return backend.locations.get(decodeURIComponent(id), { signal });
     if (target && method === "POST" && !id) return target.create(body as never, { signal });
     if (target && method === "PATCH" && id) return target.update(decodeURIComponent(id), body as never, { signal });
     throw new ApiRequestError(404, "NOT_FOUND", `Route tidak dikenal: ${method} ${path}`);

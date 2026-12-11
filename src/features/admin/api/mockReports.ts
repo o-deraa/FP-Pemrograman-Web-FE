@@ -26,6 +26,7 @@ export interface MockReportSeedRefs {
 
 /** The admin id used by the dev preview session, so logs show "Admin" for its actions. */
 export const MOCK_ADMIN_ID = "00000000-0000-4000-8000-000000000001";
+const MOCK_ATTENDANT_ID = "00000000-0000-4000-8000-800000000001";
 const REPORTER_IDS = ["00000000-0000-4000-8000-000000000002", "00000000-0000-4000-8000-000000000003"];
 
 const ELIGIBLE_CANONICAL: readonly ReportStatus[] = ["TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
@@ -43,6 +44,8 @@ function placeholderPhoto(label: string): string {
     + `<text x="50%" y="50%" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#334155">${label}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
+
+const BROKEN_PHOTO = "data:image/png;base64,AAAA";
 
 const pad = (n: number, width: number) => String(n).padStart(width, "0");
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -112,8 +115,9 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       id: `00000000-0000-4000-8000-6${pad(n, 3)}${pad(k + 1, 8)}`,
       kind: "LAPORAN",
       createdAt: iso(createdMs),
-      // Report 2 has no signed URL, as when the viewer may not see the file.
-      ...(n === 2 ? {} : { url: placeholderPhoto(`FOTO SIMULASI ${n}.${k + 1}`) }),
+      // Report 2 has no signed URL, as when the viewer may not see the file. The first
+      // photo of report 3 is unreadable, as when a signed URL has expired.
+      ...(n === 2 ? {} : { url: n === 3 && k === 0 ? BROKEN_PHOTO : placeholderPhoto(`FOTO SIMULASI ${n}.${k + 1}`) }),
     }));
     return {
       view: "ADMIN",
@@ -130,14 +134,15 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       description: `Uraian simulasi laporan nomor ${n}: ${title.toLowerCase()}. Data ini fiktif untuk pengujian antarmuka admin.`,
       reporterId,
       parkingLocationId,
-      attendantId: null,
+      // A few reports name a (fictional) attendant; one points back to an earlier report.
+      attendantId: n % 5 === 0 ? MOCK_ATTENDANT_ID : null,
       latitude: Number((-7.25 - n * 0.0011).toFixed(7)),
       longitude: Number((112.74 + n * 0.0013).toFixed(7)),
       locationSource: SOURCES[n % SOURCES.length],
       locationConfirmed: true,
       locationNote: n % 4 === 0 ? `Dekat pintu masuk (catatan rekaan ${n})` : null,
       rejectionNote: rejection === "BUKTI_TIDAK_MEMADAI" ? "Foto tidak menunjukkan kejadian." : null,
-      recurrenceOfReportId: null,
+      recurrenceOfReportId: n === 30 ? "00000000-0000-4000-8000-400000000004" : null,
       evidence,
       publishLocation: false,
       publicLocationApprovedAt: null,

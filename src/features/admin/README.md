@@ -81,9 +81,11 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 
 ## D3: laporan (sedang dikerjakan)
 
-Gateway laporan (`ReportsGateway`) sudah ada untuk mock dan HTTP. Halaman detail menyusul.
+Gateway laporan (`ReportsGateway`) sudah ada untuk mock dan HTTP. Aksi tinjau, verifikasi, dan tolak menyusul.
 
 **Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, dan lokasi, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
+
+**Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (hanya baca), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
 
 | Aksi | Endpoint | Status asal → tujuan |
 |---|---|---|

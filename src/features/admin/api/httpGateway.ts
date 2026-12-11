@@ -116,6 +116,9 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
           signal: options?.signal,
         },
       )),
+      get: async (id, options) => expectItem(await request<ApiData<ParkingLocation>>(
+        API_ENDPOINTS.location(id), { method: "GET", signal: options?.signal },
+      )),
       create: async (body, options) => expectItem(await request<ApiData<ParkingLocation>>(
         API_ENDPOINTS.locations,
         {

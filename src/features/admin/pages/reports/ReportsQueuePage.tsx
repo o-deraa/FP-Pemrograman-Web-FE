@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain";
 import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
@@ -13,6 +13,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { useListParams } from "../../hooks/useListParams";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
+import type { QueueLinkState } from "./ReportDetailPage";
 import { REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge } from "./reportText";
 
 /** "perlu-ditindak" = DIAJUKAN and DITINJAU, sent as one comma-separated `status`. */
@@ -53,6 +54,8 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
   const { q, filter, page, extras, setSearch, setFilter, setPage, setExtra, reset } =
     useListParams<QueueFilter, (typeof EXTRA_KEYS)[number]>(FILTERS, "perlu-ditindak", { extraKeys: EXTRA_KEYS });
   const search = q.slice(0, SEARCH_MAX);
+  // Passed to detail links, so "Kembali ke antrean" restores filters and page.
+  const linkState: QueueLinkState = { queueSearch: useLocation().search };
   const categoryId = UUID.test(extras.categoryId) ? extras.categoryId : "";
   const locationId = UUID.test(extras.locationId) ? extras.locationId : "";
 
@@ -182,7 +185,7 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                 {items.map((report) => (
                   <tr key={report.id}>
                     <th scope="row" className="min-w-56 px-4 py-3 text-left font-normal">
-                      <Link to={ADMIN_PATHS.reportDetail(report.id)} className="font-medium text-teal-800 underline">
+                      <Link to={ADMIN_PATHS.reportDetail(report.id)} state={linkState} className="font-medium text-teal-800 underline">
                         {report.title}
                       </Link>
                       <span className="mt-0.5 block text-xs text-slate-600">{report.publicCode}</span>

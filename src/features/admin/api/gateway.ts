@@ -45,6 +45,8 @@ export interface TeamsGateway {
 export interface LocationsGateway {
   /** GET /parking-locations. Server-side search, status filter, and pagination. */
   list(query: ListLocationsQuery, options?: RequestOptions): Promise<ApiList<ParkingLocation>>;
+  /** GET /parking-locations/{id}. 404 when it does not exist. */
+  get(id: Id, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
   /** POST /parking-locations (ADMIN, X-CSRF-Token). 409 when the code already exists. */
   create(body: CreateParkingLocationBody, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
   /** PATCH /parking-locations/{id} (ADMIN, X-CSRF-Token). Deactivate with status NONAKTIF. */

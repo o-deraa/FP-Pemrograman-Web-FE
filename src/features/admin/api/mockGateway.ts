@@ -239,6 +239,12 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
     locations: {
       list: (query, opts) => respond("read", opts, (empty) => listLocationPage(query, empty)),
 
+      get: (id: Id, opts) => respond("read", opts, () => {
+        const found = locations.find((l) => l.id === id);
+        if (!found) throw new ApiRequestError(404, "NOT_FOUND", "Lokasi parkir tidak ditemukan.");
+        return { data: { ...found } };
+      }),
+
       create: (body: CreateParkingLocationBody, opts) => respond("write", opts, () => {
         assertKnownKeys(body, ["code", "name", "latitude", "longitude", "status"], true);
         const code = requireText(body.code, "Kode", 64);
