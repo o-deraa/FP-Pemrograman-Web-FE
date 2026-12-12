@@ -2,6 +2,7 @@ import { ApiRequestError } from "../../../api/client";
 import type { ApiData, ApiList, Category, Id, LocationStatus, ParkingLocation, Team } from "../../../types/api";
 import { ADDRESS_NOTE_CLEAR_ENABLED } from "./addressNote";
 import type { AdminGateway, RequestOptions } from "./gateway";
+import { createMockAttendants } from "./mockAttendants";
 import { createMockReports } from "./mockReports";
 import type {
   CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListLocationsQuery,
@@ -15,7 +16,7 @@ import type {
  * can be told to fail on purpose.
  */
 
-export type MockScenario = "normal" | "empty" | "401" | "403" | "409" | "409-kanonis" | "422" | "503" | "network";
+export type MockScenario = "normal" | "empty" | "401" | "403" | "409" | "409-kanonis" | "409-publikasi" | "409-status" | "409-kapasitas" | "409-penugasan" | "413" | "429" | "422" | "503" | "network";
 /** Which requests a failure scenario applies to. `empty` always applies to reads only. */
 export type MockScope = "read" | "write";
 
@@ -35,9 +36,17 @@ const FORCED_ERRORS: Partial<Record<MockScenario, [number, string, string]>> = {
   "403": [403, "FORBIDDEN", "Hanya ADMIN (simulasi)."],
   "409": [409, "CONFLICT", "Data bentrok dengan data lain (simulasi)."],
   "409-kanonis": [409, "INVALID_CANONICAL_REPORT", "Laporan rujukan kanonis tidak valid atau belum terverifikasi. (simulasi)"],
+  "409-publikasi": [409, "PUBLICATION_UNCHANGED", "Tidak ada perubahan pengaturan publikasi. (simulasi)"],
+  "409-status": [409, "INVALID_STATUS_TRANSITION", "Status laporan tidak mengizinkan tindakan ini. (simulasi)"],
+  "409-kapasitas": [409, "TEAM_CAPACITY_EXCEEDED", "Tim sudah mencapai batas kapasitas penugasan aktif. (simulasi)"],
+  "409-penugasan": [409, "ASSIGNMENT_CONFLICT", "Laporan sudah memiliki penugasan tim aktif. (simulasi)"],
+  "413": [413, "PAYLOAD_TOO_LARGE", "Berkas terlalu besar. (simulasi)"],
+  "429": [429, "RATE_LIMITED", "Terlalu banyak permintaan (simulasi)."],
   "422": [422, "VALIDATION_ERROR", "Isian ditolak server (simulasi)."],
   "503": [503, "DATABASE_UNAVAILABLE", "Database tidak tersedia (simulasi)."],
 };
+
+const RETRY_AFTER_SECONDS = 3;
 
 const SEED_CATEGORIES: readonly Category[] = [
   ["Tarif melebihi ketentuan", true],
@@ -200,12 +209,24 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
     if (scope === kind) {
       if (scenario === "network") throw new ApiRequestError(0, "NETWORK_ERROR", "Tidak dapat terhubung (simulasi).");
       const forced = FORCED_ERRORS[scenario];
-      if (forced) throw new ApiRequestError(...forced);
+      // 429 carries a short Retry-After, as apiFetch reads it from the header.
+      if (forced) throw new ApiRequestError(...forced, undefined, forced[0] === 429 ? RETRY_AFTER_SECONDS : undefined);
     }
     return produce(kind === "read" && scenario === "empty");
   }
 
+  const reportModule = createMockReports(respond, {
+    categoryIds: SEED_CATEGORIES.map((c) => c.id),
+    locationIds: SEED_LOCATIONS.map((l) => l.id),
+    locations: SEED_LOCATIONS,
+    teams,
+  });
+  const attendantModule = createMockAttendants(respond, { locations });
+
   return {
+    dashboard: reportModule.dashboard,
+    attendants: attendantModule,
+
     categories: {
       list: (opts) => respond("read", opts, (empty): ApiData<Category[]> => ({
         data: empty ? [] : categories.map((c) => ({ ...c })),
@@ -279,10 +300,7 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
       }),
     },
 
-    reports: createMockReports(respond, {
-      categoryIds: SEED_CATEGORIES.map((c) => c.id),
-      locationIds: SEED_LOCATIONS.map((l) => l.id),
-    }),
+    reports: reportModule.reports,
 
     teams: {
       list: (opts) => respond("read", opts, (empty): ApiData<Team[]> => ({

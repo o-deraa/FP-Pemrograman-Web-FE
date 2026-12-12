@@ -1,16 +1,20 @@
 import { ApiRequestError } from "../../../api/client";
 import { REJECTION_REASONS, REPORT_STATUSES, type LocationSource, type RejectionReason, type ReportStatus } from "../../../constants/domain";
 import type {
-  AdminReportDetail, ApiData, ApiList, Id, PrivateStatusLog, PublicReportSummary, ReportEvidence,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, DashboardStats, Id, PrivateStatusLog, PublicationRequest,
+  PublicReportSummary, RepeatLocation, ReportEvidence, ResolveReportFields, Team,
 } from "../../../types/api";
-import type { ReportsGateway, RequestOptions } from "./gateway";
-import type { ListAdminReportsQuery, ReportDecisionBody, ReviewReportBody } from "./types";
+import type { DashboardGateway, ReportsGateway, RequestOptions } from "./gateway";
+import type {
+  DashboardStatsQuery, ListAdminReportsQuery, RepeatLocationsQuery, ReportDecisionBody, ReviewReportBody, StartReportBody,
+} from "./types";
 
 /**
  * In-memory reports for the dev preview. All data is fictional (SIMULASI). The rules
  * follow the backend (`src/modules/reports` in the BE repo, read only): list filters
  * and order, the DIAJUKAN → DITINJAU → TERVERIFIKASI/DITOLAK transitions, canonical
- * report checks, and duplicate candidates. Body validation is stricter where the
+ * report checks, duplicate candidates, publication settings, team assignment with
+ * capacity, and resolution with one evidence photo. Body validation is stricter where the
  * admin UI must never send something (publication fields on TERIMA, empty text).
  */
 
@@ -22,7 +26,15 @@ export interface MockReportSeedRefs {
   /** Category ids; the last one is used for a report that has no candidates. */
   categoryIds: readonly Id[];
   locationIds: readonly Id[];
+  /** Used for the names in the repeat-location list. */
+  locations: readonly { id: Id; name: string }[];
+  /** The team list of the mock, updated by assign and resolve. */
+  teams: Team[];
 }
+
+/** Upload limits of the contract (`evidenceFile`). */
+const MAX_IMAGE_BYTES = 10_485_760;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** The admin id used by the dev preview session, so logs show "Admin" for its actions. */
 export const MOCK_ADMIN_ID = "00000000-0000-4000-8000-000000000001";
@@ -30,6 +42,8 @@ const MOCK_ATTENDANT_ID = "00000000-0000-4000-8000-800000000001";
 const REPORTER_IDS = ["00000000-0000-4000-8000-000000000002", "00000000-0000-4000-8000-000000000003"];
 
 const ELIGIBLE_CANONICAL: readonly ReportStatus[] = ["TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
+/** Statuses whose publication settings may be changed. */
+const PUBLISHABLE: readonly ReportStatus[] = ["TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
 /** Order in which a report reaches each status; used to build seed logs. */
 const PATH: readonly ReportStatus[] = ["DIAJUKAN", "DITINJAU", "TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI"];
 const SOURCES: readonly LocationSource[] = ["CAMERA_GPS", "PHOTO_EXIF", "DEVICE_GPS", "MANUAL"];
@@ -119,6 +133,8 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       // photo of report 3 is unreadable, as when a signed URL has expired.
       ...(n === 2 ? {} : { url: n === 3 && k === 0 ? BROKEN_PHOTO : placeholderPhoto(`FOTO SIMULASI ${n}.${k + 1}`) }),
     }));
+    // Report 10 starts published (point and text), so withdrawing can be tried.
+    const published = n === 10;
     return {
       view: "ADMIN",
       id,
@@ -144,9 +160,10 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       rejectionNote: rejection === "BUKTI_TIDAK_MEMADAI" ? "Foto tidak menunjukkan kejadian." : null,
       recurrenceOfReportId: n === 30 ? "00000000-0000-4000-8000-400000000004" : null,
       evidence,
-      publishLocation: false,
-      publicLocationApprovedAt: null,
-      publicDescription: n === 4 ? "Tarif mobil di lokasi ini dilaporkan melebihi ketentuan (teks publik rekaan)." : null,
+      publishLocation: published,
+      publicLocationApprovedAt: published ? iso(createdMs + 86_400_000) : null,
+      publicDescription: n === 4 ? "Tarif mobil di lokasi ini dilaporkan melebihi ketentuan (teks publik rekaan)."
+        : published ? "Akses darurat di lokasi ini dilaporkan terhalang kendaraan (teks publik rekaan)." : null,
       logs,
     };
   });
@@ -159,6 +176,11 @@ const notFound = () => new ApiRequestError(404, "NOT_FOUND", "Laporan tidak dite
 const invalidTransition = (message: string) => new ApiRequestError(409, "INVALID_STATUS_TRANSITION", message);
 const invalidCanonical = (message: string) => new ApiRequestError(409, "INVALID_CANONICAL_REPORT", message);
 
+function assertQueryKeys(query: object, allowed: readonly string[]) {
+  const unknown = Object.keys(query).filter((k) => !allowed.includes(k));
+  if (unknown.length > 0) throw badQuery(`Parameter tidak dikenal: ${unknown.join(", ")}.`);
+}
+
 function assertKeys(body: unknown, allowed: readonly string[]): Record<string, unknown> {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw badBody("Body harus berupa objek JSON.");
   const unknown = Object.keys(body).filter((k) => !allowed.includes(k));
@@ -170,6 +192,14 @@ function assertKeys(body: unknown, allowed: readonly string[]): Record<string, u
 function optionalNote(value: unknown, label: string, max: number): string | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== "string" || value.trim() === "" || value !== value.trim() || [...value].length > max) {
+    throw badBody(`${label} harus teks 1 hingga ${max} karakter tanpa spasi di awal atau akhir.`);
+  }
+  return value;
+}
+
+/** Stricter than the backend: the text must already be trimmed. Length as the backend counts it. */
+function requiredText(value: unknown, label: string, max: number): string {
+  if (typeof value !== "string" || value === "" || value !== value.trim() || value.length > max) {
     throw badBody(`${label} harus teks 1 hingga ${max} karakter tanpa spasi di awal atau akhir.`);
   }
   return value;
@@ -201,9 +231,13 @@ function toDetail(report: StoredReport): AdminReportDetail {
   };
 }
 
-export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs): ReportsGateway {
+export function createMockReports(
+  respond: MockRespond, refs: MockReportSeedRefs,
+): { reports: ReportsGateway; dashboard: DashboardGateway } {
   const reports = seedReports(refs);
   let logCounter = 0;
+  /** Teams assigned in this session, per report. Seeded reports have none recorded. */
+  const assignments = new Map<Id, Id[]>();
 
   const find = (id: Id) => {
     const report = reports.find((r) => r.id === id);
@@ -226,7 +260,7 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
   }
 
   function list(query: ListAdminReportsQuery, empty: boolean): ApiList<PublicReportSummary> {
-    const unknown = Object.keys(query).filter((k) => !["search", "status", "categoryId", "locationId", "page", "limit"].includes(k));
+    const unknown = Object.keys(query).filter((k) => !["search", "status", "categoryId", "locationId", "occurredFrom", "occurredTo", "page", "limit"].includes(k));
     if (unknown.length > 0) throw badQuery(`Parameter tidak dikenal: ${unknown.join(", ")}.`);
     const { page, limit } = query;
     if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
@@ -237,10 +271,20 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
       throw badQuery("Parameter status tidak valid.");
     }
     const search = (query.search ?? "").trim().toLowerCase();
+    const [from, to] = [query.occurredFrom, query.occurredTo].map((value) => {
+      if (value === undefined) return undefined;
+      const time = Date.parse(value);
+      if (Number.isNaN(time)) throw badQuery("Parameter occurredFrom atau occurredTo bukan waktu ISO 8601.");
+      return time;
+    });
+    if (from !== undefined && to !== undefined && from > to) throw badQuery("occurredFrom tidak boleh sesudah occurredTo.");
     const matches = empty ? [] : reports
       .filter((r) => statuses.length === 0 || statuses.includes(r.status))
       .filter((r) => !query.categoryId || r.categoryId === query.categoryId)
       .filter((r) => !query.locationId || r.parkingLocationId === query.locationId)
+      // Both bounds are inclusive, as in the backend.
+      .filter((r) => from === undefined || Date.parse(r.occurredAt) >= from)
+      .filter((r) => to === undefined || Date.parse(r.occurredAt) <= to)
       .filter((r) => !search || [r.title, r.publicCode, r.publicDescription ?? ""].some((t) => t.toLowerCase().includes(search)))
       // Same order as the backend default: createdAt desc, then id asc.
       .sort((a, b) => (a.createdAt === b.createdAt ? (a.id < b.id ? -1 : 1) : a.createdAt < b.createdAt ? 1 : -1));
@@ -308,6 +352,106 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     return { data: toDetail(report) };
   }
 
+  /** Same checks and order as the backend: body, report, status, then "nothing changed". */
+  function updatePublication(id: Id, raw: PublicationRequest): ApiData<AdminReportDetail> {
+    const body = assertKeys(raw, ["publishLocation", "publicDescription", "reason"]);
+    requiredText(body.reason, "reason", 1000);
+    const publish = body.publishLocation;
+    const text = body.publicDescription;
+    if (publish === undefined && text === undefined) {
+      throw badBody("Minimal salah satu dari publishLocation atau publicDescription wajib diisi.");
+    }
+    if (publish !== undefined && typeof publish !== "boolean") throw badBody("publishLocation harus berupa boolean.");
+    const nextText = text === undefined || text === null ? text : requiredText(text, "publicDescription", 4000);
+
+    const report = find(id);
+    if (!PUBLISHABLE.includes(report.status)) {
+      throw invalidTransition("Publikasi hanya dapat diatur setelah laporan terverifikasi.");
+    }
+    const publishLocation = publish ?? report.publishLocation;
+    const publicDescription = nextText === undefined ? report.publicDescription ?? null : nextText;
+    if (publishLocation === report.publishLocation && publicDescription === (report.publicDescription ?? null)) {
+      throw new ApiRequestError(409, "PUBLICATION_UNCHANGED", "Tidak ada perubahan pengaturan publikasi.");
+    }
+    report.publishLocation = publishLocation;
+    // The approval time is kept while the point stays published, and cleared on withdrawal.
+    report.publicLocationApprovedAt = publishLocation
+      ? report.publicLocationApprovedAt ?? new Date().toISOString()
+      : null;
+    report.publicDescription = publicDescription;
+    return { data: toDetail(report) };
+  }
+
+  function assign(id: Id, raw: AssignRequest): ApiData<AdminReportDetail> {
+    const body = assertKeys(raw, ["teamIds", "note"]);
+    const teamIds = body.teamIds;
+    if (!Array.isArray(teamIds) || teamIds.length === 0) throw badBody("teamIds wajib berupa array berisi minimal 1 ID tim.");
+    if (new Set(teamIds).size !== teamIds.length) throw badBody("teamIds tidak boleh memuat ID duplikat.");
+    const note = requiredText(body.note, "note", 1000);
+    // Same order as the backend: teams exist, report, status, then each team.
+    const teams = [...(teamIds as Id[])].sort().map((teamId) => {
+      const team = refs.teams.find((t) => t.id === teamId);
+      if (!team) throw new ApiRequestError(404, "NOT_FOUND", "Salah satu tim yang dipilih tidak ditemukan.");
+      return team;
+    });
+    const report = find(id);
+    if (report.status === "DITUGASKAN") {
+      throw new ApiRequestError(409, "ASSIGNMENT_CONFLICT", "Laporan sudah memiliki penugasan tim aktif.");
+    }
+    if (report.status !== "TERVERIFIKASI") {
+      throw invalidTransition("Penugasan tim hanya dapat dilakukan pada laporan berstatus TERVERIFIKASI.");
+    }
+    for (const team of teams) {
+      if (!team.isActive) throw new ApiRequestError(409, "CONFLICT", `Tim "${team.name}" tidak aktif.`);
+      if ((team.activeAssignmentCount ?? 0) >= team.maxActiveAssignments) {
+        throw new ApiRequestError(409, "TEAM_CAPACITY_EXCEEDED",
+          `Tim "${team.name}" sudah mencapai batas kapasitas penugasan aktif.`);
+      }
+    }
+    for (const team of teams) team.activeAssignmentCount = (team.activeAssignmentCount ?? 0) + 1;
+    assignments.set(id, teams.map((t) => t.id));
+    addLog(report, "DITUGASKAN", note);
+    return { data: toDetail(report) };
+  }
+
+  function start(id: Id, raw: StartReportBody | undefined): ApiData<AdminReportDetail> {
+    const body = raw === undefined ? {} : assertKeys(raw, ["note"]);
+    const note = optionalNote(body.note, "note", 1000);
+    const report = find(id);
+    if (report.status !== "DITUGASKAN") throw invalidTransition("Tindak lanjut hanya dapat dimulai dari status DITUGASKAN.");
+    addLog(report, "DITINDAKLANJUTI", note ?? null);
+    return { data: toDetail(report) };
+  }
+
+  function resolve(id: Id, raw: ResolveReportFields): ApiData<AdminReportDetail> {
+    const body = assertKeys(raw, ["summary", "evidenceFile"]);
+    const file = body.evidenceFile;
+    if (!(file instanceof Blob) || file.size === 0) {
+      throw badBody("Wajib melampirkan tepat 1 foto bukti tindak lanjut (evidenceFile).");
+    }
+    if (file.size > MAX_IMAGE_BYTES) throw new ApiRequestError(413, "PAYLOAD_TOO_LARGE", "Berkas terlalu besar.");
+    if (!IMAGE_TYPES.includes(file.type)) throw badBody("Format foto harus JPEG, PNG, atau WebP yang valid.");
+    const summary = requiredText(body.summary, "summary", 4000);
+    if (summary.length < 10) throw badBody("summary harus 10 hingga 4000 karakter setelah trim.");
+    const report = find(id);
+    if (report.status !== "DITINDAKLANJUTI") {
+      throw invalidTransition("Penyelesaian hanya dapat dilakukan dari status DITINDAKLANJUTI.");
+    }
+    for (const teamId of assignments.get(id) ?? []) {
+      const team = refs.teams.find((t) => t.id === teamId);
+      if (team?.activeAssignmentCount) team.activeAssignmentCount -= 1;
+    }
+    assignments.delete(id);
+    report.evidence = [...(report.evidence ?? []), {
+      id: `00000000-0000-4000-8000-8${pad(logCounter + 1, 11)}`,
+      kind: "TINDAK_LANJUT",
+      createdAt: new Date().toISOString(),
+      url: placeholderPhoto("BUKTI TINDAK LANJUT"),
+    }];
+    addLog(report, "SELESAI", summary);
+    return { data: toDetail(report) };
+  }
+
   function candidates(reportId: Id, empty: boolean): ApiData<PublicReportSummary[]> {
     const target = find(reportId);
     if (empty) return { data: [] };
@@ -319,12 +463,68 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     return { data: rows.map(toSummary) };
   }
 
-  return {
+  const isDuplicate = (r: StoredReport) => r.status === "DITOLAK" && r.rejectionReason === "DUPLIKAT";
+  const countBy = <K extends string>(rows: readonly StoredReport[], key: (r: StoredReport) => K) =>
+    rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [key(r)]: (acc[key(r)] ?? 0) + 1 }), {});
+
+  /** Plays the part of the backend aggregation; the admin UI itself never counts. */
+  function stats(query: DashboardStatsQuery, empty: boolean): ApiData<DashboardStats> {
+    assertQueryKeys(query, ["categoryId", "locationId", "from", "to"]);
+    const [from, to] = [query.from, query.to].map((value) => (value === undefined ? undefined : Date.parse(value)));
+    if (Number.isNaN(from) || Number.isNaN(to)) throw badQuery("Parameter from atau to bukan waktu ISO 8601.");
+    const rows = empty ? [] : reports
+      .filter((r) => !query.categoryId || r.categoryId === query.categoryId)
+      .filter((r) => !query.locationId || r.parkingLocationId === query.locationId)
+      .filter((r) => from === undefined || Date.parse(r.createdAt) >= from)
+      .filter((r) => to === undefined || Date.parse(r.createdAt) <= to);
+    const perLocation = countBy(rows.filter((r) => r.parkingLocationId && !isDuplicate(r)), (r) => r.parkingLocationId!);
+    return {
+      data: {
+        total: rows.length,
+        byStatus: countBy(rows, (r) => r.status),
+        byCategory: countBy(rows, (r) => r.categoryId),
+        duplicateRejected: rows.filter(isDuplicate).length,
+        repeatLocationCount: Object.values(perLocation).filter((n) => n >= 2).length,
+      },
+    };
+  }
+
+  function repeatLocations(query: RepeatLocationsQuery, empty: boolean): ApiData<RepeatLocation[]> {
+    assertQueryKeys(query, ["windowDays", "locationId"]);
+    const windowDays = query.windowDays ?? 90;
+    if (!Number.isInteger(windowDays) || windowDays < 1 || windowDays > 365) {
+      throw badQuery('Parameter "windowDays" harus bernilai antara 1 dan 365.');
+    }
+    const cutoff = Date.now() - windowDays * 86_400_000;
+    const rows = empty ? [] : reports.filter((r) => r.parkingLocationId && !isDuplicate(r)
+      && (!query.locationId || r.parkingLocationId === query.locationId) && Date.parse(r.occurredAt) >= cutoff);
+    const counts = countBy(rows, (r) => r.parkingLocationId!);
+    return {
+      data: Object.entries(counts).filter(([, n]) => n >= 2).map(([locationId, reportCount]) => ({
+        locationId,
+        name: refs.locations.find((l) => l.id === locationId)?.name ?? locationId,
+        reportCount,
+        lastIncidentAt: rows.filter((r) => r.parkingLocationId === locationId).map((r) => r.occurredAt).reduce((a, b) => (a > b ? a : b)),
+        isSuspectedRepeat: true,
+      })),
+    };
+  }
+
+  const reportsGateway: ReportsGateway = {
     list: (query, opts) => respond("read", opts, (empty) => list(query, empty)),
     get: (id, opts) => respond("read", opts, () => ({ data: toDetail(find(id)) })),
     logs: (id, opts) => respond("read", opts, (empty) => ({ data: empty ? [] : structuredClone(find(id).logs) })),
     duplicateCandidates: (reportId, opts) => respond("read", opts, (empty) => candidates(reportId, empty)),
     review: (id, body, opts) => respond("write", opts, () => review(id, body)),
     decide: (id, body, opts) => respond("write", opts, () => decide(id, body)),
+    updatePublication: (id, body, opts) => respond("write", opts, () => updatePublication(id, body)),
+    assign: (id, body, opts) => respond("write", opts, () => assign(id, body)),
+    start: (id, body, opts) => respond("write", opts, () => start(id, body)),
+    resolve: (id, fields, opts) => respond("write", opts, () => resolve(id, fields)),
   };
+  const dashboard: DashboardGateway = {
+    stats: (query, opts) => respond("read", opts, (empty) => stats(query, empty)),
+    repeatLocations: (query, opts) => respond("read", opts, (empty) => repeatLocations(query, empty)),
+  };
+  return { reports: reportsGateway, dashboard };
 }

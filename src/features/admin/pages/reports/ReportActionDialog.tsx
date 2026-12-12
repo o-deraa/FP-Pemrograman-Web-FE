@@ -13,7 +13,7 @@ import { NEXT_STATUS } from "./reportActions";
 import { REJECTION_REASON_LABELS } from "./reportText";
 
 /** Actions this dialog can send. */
-export type DialogAction = "review" | "accept" | "reject" | "reject-duplicate";
+export type DialogAction = "review" | "accept" | "reject" | "reject-duplicate" | "start";
 
 /** Note limit from the contract; the backend counts `.length` after trimming. */
 const NOTE_MAX = 1000;
@@ -36,6 +36,7 @@ const TITLES: Record<DialogAction, string> = {
   accept: "Verifikasi laporan?",
   reject: "Tolak laporan?",
   "reject-duplicate": "Tolak sebagai duplikat?",
+  start: "Mulai tindak lanjut?",
 };
 
 /**
@@ -127,7 +128,9 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
     setErrors({ note: noteError, reason: reasonError, canonical: canonicalError });
     if (noteError || reasonError || canonicalError) return;
 
-    if (action === "review") {
+    if (action === "start") {
+      void send(() => gateway.reports.start(report.id, note ? { note } : {}), `Laporan ${report.publicCode} sekarang berstatus ${to}.`);
+    } else if (action === "review") {
       void send(() => gateway.reports.review(report.id, note ? { note } : {}), `Laporan ${report.publicCode} sekarang berstatus ${to}.`);
     } else if (action === "accept") {
       const body: ReportDecisionBody = { decision: "TERIMA" };
@@ -144,6 +147,15 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
   }
 
   const consequence: Record<DialogAction, ReactNode> = {
+    start: (
+      <>
+        <p>Status laporan <strong>{report.publicCode}</strong> berubah dari {from} menjadi <strong>{to}</strong>.</p>
+        <p className="mt-2">
+          Alur status tidak menyediakan jalan kembali ke {from}. Tahap berikutnya adalah mencatat hasil beserta foto bukti.
+          Laporan tetap berlabel dugaan pelanggaran.
+        </p>
+      </>
+    ),
     review: (
       <>
         <p>Status laporan <strong>{report.publicCode}</strong> berubah dari {from} menjadi <strong>{to}</strong>.</p>
@@ -190,8 +202,12 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
   };
 
   const noteHint = `Opsional, maksimal ${NOTE_MAX} karakter. Tercatat di riwayat status dan dapat dilihat admin serta pelapor; tidak tampil ke publik.`;
-  const confirmLabel = { review: "Mulai tinjau", accept: "Verifikasi", reject: "Tolak laporan", "reject-duplicate": "Tolak sebagai duplikat" }[action];
   const rejecting = action === "reject" || action === "reject-duplicate";
+  const confirmLabel = {
+    review: "Mulai tinjau", accept: "Verifikasi", reject: "Tolak laporan", "reject-duplicate": "Tolak sebagai duplikat",
+    start: "Mulai tindak lanjut",
+  }[action];
+  const noteLabel = rejecting ? "Catatan penolakan" : action === "start" ? "Catatan tindak lanjut" : "Catatan peninjauan";
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
@@ -238,7 +254,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
       )}
       {action !== "accept" && (
         <TextAreaField
-          label={rejecting ? "Catatan penolakan" : "Catatan peninjauan"}
+          label={noteLabel}
           value={noteInput}
           disabled={pending}
           error={errors.note}

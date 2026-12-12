@@ -12,6 +12,8 @@ export interface LoggedRequest {
   path: string;
   query?: ApiOptions["query"];
   body?: unknown;
+  /** Multipart fields; a file is recorded as its name, type, and size only. */
+  form?: Record<string, unknown>;
 }
 
 export function createFakeRequest(backend: AdminGateway, onRequest: (entry: LoggedRequest) => void): AdminRequest {
@@ -22,10 +24,21 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
     const query = options.query
       ? Object.fromEntries(Object.entries(options.query).filter(([, v]) => v !== undefined && v !== null && v !== ""))
       : undefined;
-    const body = options.body ?? undefined;
-    onRequest({ method, path, ...(query ? { query } : {}), ...(body ? { body } : {}) });
+    const raw = options.body ?? undefined;
+    // For multipart, the mock receives the fields as an object, as a server would parse them.
+    const form = raw instanceof FormData ? [...raw.entries()] : null;
+    const body: unknown = form ? Object.fromEntries(form) : raw;
+    const described = form && Object.fromEntries(form.map(([key, value]) => [
+      key, value instanceof File ? { name: value.name, type: value.type, size: value.size } : value,
+    ]));
+    onRequest({ method, path, ...(query ? { query } : {}), ...(described ? { form: described } : body ? { body } : {}) });
 
     const [, resource, id, action] = path.split("/");
+    if (resource === "dashboard" && method === "GET") {
+      // Query values arrive as given; the mock checks the parameter names.
+      return id === "stats" ? backend.dashboard.stats((query ?? {}) as never, { signal })
+        : backend.dashboard.repeatLocations((query ?? {}) as never, { signal });
+    }
     if (resource === "reports") return handleReport(method, id && decodeURIComponent(id), action, query, body, signal);
     const target = resource === "report-categories" ? backend.categories
       : resource === "teams" ? backend.teams
@@ -57,6 +70,10 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
     if (method === "GET" && id && action === "logs") return reports.logs(id, { signal });
     if (method === "POST" && id && action === "review") return reports.review(id, body as never, { signal });
     if (method === "POST" && id && action === "decision") return reports.decide(id, body as never, { signal });
+    if (method === "PATCH" && id && action === "publication") return reports.updatePublication(id, body as never, { signal });
+    if (method === "POST" && id && action === "assign") return reports.assign(id, body as never, { signal });
+    if (method === "POST" && id && action === "start") return reports.start(id, body as never, { signal });
+    if (method === "POST" && id && action === "resolve") return reports.resolve(id, body as never, { signal });
     throw new ApiRequestError(404, "NOT_FOUND", `Route tidak dikenal: ${method} /reports/${id ?? ""}`);
   }
 

@@ -11,8 +11,11 @@ import { ROUTES } from "../../constants/routes";
  *   - adminAttendantDetail: (id) => `/admin/jukir/${encodeURIComponent(id)}`
  *
  * TODO(Mamet) src/api/endpoints.ts (present in the backend OpenAPI):
- *   - attendantCard(id, cardId)         PATCH /attendants/{id}/cards/{cardId}    (D2 lanjutan)
- *   - endPlacement(id, placementId)     POST  /attendants/{id}/placements/{placementId}/end (D2 lanjutan)
+ *   - done here: attendantCard(id, cardId) and attendantPlacementEnd(id, placementId)
+ *     were added to the shared file for D2; review before merge.
+ *
+ * TODO(Mamet) src/types/api.ts (D2): request types for attendant create/update, card
+ * create/update, placement create, and placement end; local copies live in api/types.ts.
  *
  * TODO(Mamet) src/constants:
  *   - location status labels (pages/locations/locationText.tsx) belong there.
@@ -22,6 +25,11 @@ import { ROUTES } from "../../constants/routes";
  *     backend); local ListAdminReportsQuery is used until then.
  *   - request type for POST /reports/{id}/review ({ note? }); local ReviewReportBody.
  * TODO(Mamet) src/constants: labels for RejectionReason.
+ *
+ * TODO(Mamet) src/types/api.ts (D5, D6):
+ *   - request type for POST /reports/{id}/start ({ note? }); local StartReportBody.
+ *   - query types for GET /dashboard/stats and /dashboard/repeat-locations;
+ *     local DashboardStatsQuery and RepeatLocationsQuery.
  *
  * Follow-up in this module: src/types/api.ts now has request types for category,
  * team, and parking location, so the local copies in api/types.ts can be replaced.

@@ -143,22 +143,27 @@ interface TextAreaFieldProps {
   hint?: ReactNode;
   error?: string;
   rows?: number;
+  required?: boolean;
   disabled?: boolean;
 }
 
-export function TextAreaField({ label, value, onChange, hint, error, rows = 3, disabled }: TextAreaFieldProps) {
+export function TextAreaField({ label, value, onChange, hint, error, rows = 3, required, disabled }: TextAreaFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+        {label}
+        {required && <span className="text-red-700" aria-hidden="true"> *</span>}
+      </label>
       <textarea
         id={id}
         rows={rows}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
+        aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint !== undefined && hintId, error && errorId)}
         className={`${inputClass} ${error ? "border-red-500" : "border-slate-300"}`}

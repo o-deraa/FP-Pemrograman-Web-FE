@@ -1,12 +1,39 @@
 # Konsol Admin
 
-Kategori, tim, dan lokasi parkir sudah memanggil API lewat HTTP gateway. Halaman lain masih placeholder ("Modul sedang dikembangkan").
+Dashboard, laporan (antrean, detail, moderasi, publikasi, penugasan, penyelesaian), kategori, tim, dan lokasi parkir memanggil API lewat HTTP gateway. **Juru parkir** (`/admin/jukir`) dan **Peta laporan** (`/admin/peta`) masih placeholder ("Modul sedang dikembangkan").
 
 **Belum pernah diuji ke backend nyata**; sejauh ini hanya dengan data dan respons palsu.
 
 ## Pemasangan
 
 Sudah dipasang di `src/App.tsx` (komponen `AdminApp`), yang mengubah nilai `useAuth()` menjadi `AdminSession` lalu merender `<AdminRoutes session={session} headerActions={...} />`. Tidak ada yang perlu ditambahkan di sana.
+
+## Serah terima (D7)
+
+Yang dipakai dari luar modul diekspor lewat `index.ts`; jangan mengimpor berkas di dalamnya secara langsung.
+
+| Ekspor | Kegunaan |
+|---|---|
+| `AdminRoutes`, `AdminRoutesProps` | Seluruh konsol, dipasang sekali di `/admin/*` |
+| `AdminSession`, `AdminDataMode` | Tipe nilai untuk props |
+| `AdminGuard`, `isAdminUser` | Guard peran yang sama (hanya UX) |
+| `ADMIN_PATHS` | Path halaman admin |
+| `createHttpAdminGateway`, `AdminRequest`, `AdminGateway` dan bagiannya | Hanya bila perlu menyuntikkan sumber data lain |
+
+| Prop `AdminRoutes` | Wajib | Bawaan |
+|---|---|---|
+| `session` | ya | — |
+| `headerActions` | tidak | kosong (aplikasi mengisi tombol "Keluar") |
+| `gateway` | tidak | HTTP gateway dengan `apiFetch` |
+| `dataMode` | tidak | `live` |
+| `loginPath`, `homePath` | tidak | `ROUTES.login`, `ROUTES.home` |
+
+Status pemasangan (`main` pada `84bcf82`): `AdminApp` di `src/App.tsx` sudah memasang `AdminRoutes` di `${ROUTES.adminDashboard}/*` dengan sesi dari `useAuth()` dan tombol "Keluar". Ini diperiksa dengan membuka aplikasi asli sambil mencegat semua request `/api/` di browser.
+
+Catatan untuk pemilik file bersama:
+
+- Setelah login, pengguna tidak diarahkan kembali ke `/admin`; admin memakai tautan "Admin" di menu.
+- Route, endpoint, dan tipe yang masih kurang ada di komentar TODO pada [`paths.ts`](./paths.ts). Pada `main` yang sama belum ada yang terpenuhi.
 
 ## Interface sesi
 
@@ -32,7 +59,7 @@ Guard ini hanya untuk UX. Otorisasi tetap ditegakkan backend.
 
 ## Sumber data (gateway)
 
-Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
+Halaman admin mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
 
 | Prop `gateway` | Sumber data |
 |---|---|
@@ -79,13 +106,28 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 - **`activeAssignmentCount`** akan dijadikan wajib di OpenAPI. Sampai kontraknya berubah, UI tetap menangani kasus field ini tidak ada.
 - **`addressNote`**: tidak dikirim saat POST. Pada PATCH, tidak dikirim = tidak berubah, `null` = dikosongkan, dan `""` tidak boleh dikirim. OpenAPI akan diperbaiki Ode.
 
+## D2 lanjutan: juru parkir, KTA, penempatan
+
+| Modul | Halaman | Sumber data |
+|---|---|---|
+| Juru parkir | `/admin/jukir`, `/admin/jukir/{id}` | HTTP (belum diuji ke backend nyata) |
+
+- Daftar memakai `GET /attendants` (publik, DTO tersanitasi) dengan filter `code`, `name`, `locationId` dan pagination server. Filter tersimpan di URL.
+- Detail memakai `GET /attendants/{id}`; KTA dan penempatan memakai endpoint ADMIN `GET /attendants/{id}/cards` dan `/placements`, yang memuat nomor KTA lengkap (hanya di konsol admin; endpoint verifikasi publik tetap bertopeng).
+- Tambah jukir: `POST /attendants` hanya `code`, `name`; `sourceType` tidak dikirim karena selalu SIMULASI. Kode unik, duplikat 409.
+- Ubah profil: `PATCH /attendants/{id}` hanya `name` dan/atau `isActive`. Kode tidak dapat diubah, dan tidak ada DELETE di kontrak, jadi jukir hanya dinonaktifkan.
+- KTA: `POST /attendants/{id}/cards` (`cardNumber`, `validFrom`, `validUntil`, `status`) dan `PATCH /attendants/{id}/cards/{cardId}` (`status` dan/atau `validUntil`; nomor dan tanggal mulai tidak dapat diubah). Tanggal adalah hari kalender; akhir tidak boleh mendahului mulai. Nomor duplikat 409.
+- Penempatan: `POST /attendants/{id}/placements` (`locationId`, `startAt`) membuat penempatan terbuka, dan `POST /attendants/{id}/placements/{placementId}/end` (`endAt`) menutupnya tanpa menghapus riwayat. Server yang memeriksa jukir aktif, lokasi RESMI_AKTIF, KTA aktif pada tanggal mulai, dan tumpang tindih interval; 409 tampil di dialog konfirmasi dan isian tidak hilang. Satu penempatan berjalan pada satu waktu ditampilkan sebagai pembatas di UI.
+- Tanggal-waktu penempatan dimasukkan dan ditampilkan dalam WIB (`datetime-local` + offset `+07:00`), sama dengan waktu di tabel lain.
+- Semua mutasi lewat `useConfirmAction` (konfirmasi, sekali jalan, pesan sukses hanya setelah respons sukses).
+
 ## D3: laporan
 
 Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `ReportsGateway` (mock dan HTTP). Belum diuji ke backend nyata.
 
-**Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, dan lokasi, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
+**Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, lokasi, dan rentang waktu kejadian, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `occurredFrom`, `occurredTo`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Rentang tanggal memakai hari kalender WIB yang sama dengan waktu di tabel (`occurredFrom` = 00.00 WIB, `occurredTo` = 23.59.59.999 WIB, keduanya inklusif); rentang terbalik ditolak di halaman dan tidak dikirim ke server. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
 
-**Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (hanya baca), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
+**Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (diatur lewat D4), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
 
 **Tindakan di detail:** tombol hanya muncul untuk transisi yang sah menurut `pages/reports/reportActions.ts` (Diajukan: Mulai tinjau; Ditinjau: Verifikasi, Tolak, Tolak sebagai duplikat). Setiap tindakan lewat dialog yang menyebut status berikutnya dan bahwa alur tidak menyediakan jalan kembali (Ditolak adalah status akhir), sesuai `STATE_MACHINE.mmd`.
 
@@ -116,6 +158,83 @@ Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `Re
 5. `rejectionNote` opsional untuk semua alasan penolakan, mengikuti kontrak.
 6. Laporan kanonis dipilih dari kandidat `GET /reports/duplicate-candidates` dulu; pencarian manual sebagai cadangan.
 7. Riwayat status diambil dari `GET /reports/{id}/logs`.
+
+## D4: publikasi laporan
+
+Mengatur titik lokasi publik dan teks publik dari detail laporan lewat `PATCH /reports/{id}/publication` (hanya admin, dengan CSRF). Status laporan tidak berubah. Belum diuji ke backend nyata.
+
+**Panel Publikasi** selalu menampilkan keadaan saat ini. Tombol "Atur publikasi" hanya ada pada Terverifikasi, Ditugaskan, Ditindaklanjuti, dan Selesai; status lain hanya baca dengan penjelasan singkat.
+
+**Dialog:**
+
+- Centang "Tampilkan titik lokasi persis ke publik", dengan koordinat kejadian.
+- Teks publik terisi teks publik saat ini, tidak pernah uraian asli. Mengosongkannya menarik teks (`publicDescription: null`).
+- Alasan perubahan wajib, 1–1000 karakter setelah di-trim; dicatat di audit log.
+- Hanya field yang berubah yang dikirim, dan `""` tidak pernah dikirim. Tanpa perubahan, tombol simpan nonaktif.
+- **Pratinjau publik** di dalam dialog memperlihatkan apa yang akan tampil ke publik setelah disimpan: judul, kode laporan, teks publik yang akan dipakai, dan keterangan apakah titik persis ditampilkan. Pratinjau diberi label jelas ("Pratinjau perubahan, belum disimpan" atau "Sama dengan data tersimpan") dan hanya memakai field publik; uraian asli, identitas pelapor, bukti foto, dan kunci storage tidak pernah masuk pratinjau.
+- Pengingat privasi mengikuti dokumen backend (uraian asli tidak disalin; tanpa identitas pelapor, NIK, alamat rumah, nomor pribadi, atau riwayat tuduhan personal). Tidak ada deteksi otomatis.
+
+Dialog Verifikasi (D3) tidak berubah: verifikasi tidak menerbitkan apa pun.
+
+| Field | Kontrak |
+|---|---|
+| `reason` | wajib, 1–1000 |
+| `publishLocation` | opsional, boolean; `false` menarik titik |
+| `publicDescription` | opsional, 1–4000, atau `null` untuk menarik |
+
+Minimal satu dari `publishLocation` atau `publicDescription` harus ikut dikirim.
+
+**Error:**
+
+- 409 `PUBLICATION_UNCHANGED`, `CONFLICT`, dan `INVALID_STATUS_TRANSITION`: dialog ditutup, pesan server tampil di halaman apa adanya, detail dan riwayat dimuat ulang.
+- 422, 401, 403, jaringan, dan error lain: tampil di dalam dialog, isian tidak hilang.
+
+### Pertanyaan terbuka untuk Ode
+
+1. `title` dari pelapor ikut di respons publik tanpa moderasi, dan endpoint publikasi tidak bisa mengubahnya. Apakah disengaja?
+2. Backend bisa membalas 409 `CONFLICT` (perubahan bersamaan) dan `INVALID_STATUS_TRANSITION` untuk publikasi, tetapi OpenAPI belum menjelaskannya.
+3. Alasan perubahan tersimpan di audit log tanpa endpoint untuk membacanya. Apakah riwayat publikasi tidak perlu tampil?
+4. Adakah aturan isi teks publik selain yang di atas? DEC-015 (privasi) masih `OPEN`.
+
+## D5: penugasan, tindak lanjut, penyelesaian
+
+Tombol di detail hanya muncul untuk status yang sah (`pages/reports/reportActions.ts`). Belum diuji ke backend nyata, termasuk unggahan.
+
+| Status | Aksi | Endpoint | Isi |
+|---|---|---|---|
+| Terverifikasi | Tugaskan tim | `POST /reports/{id}/assign` | `teamIds` (minimal 1), `note` wajib 1–1000 |
+| Ditugaskan | Mulai tindak lanjut | `POST /reports/{id}/start` | `note` opsional 1–1000; kosong berarti tanpa body |
+| Ditindaklanjuti | Selesaikan | `POST /reports/{id}/resolve` (multipart) | `summary` 10–4000, satu `evidenceFile` |
+
+- **Tim:** dari `GET /teams` dengan jumlah penugasan aktif. Tim nonaktif atau penuh tidak bisa dipilih; server tetap penentu.
+- **Foto:** JPEG, PNG, atau WebP, maksimal 10.485.760 byte. Pratinjau memakai object URL yang dicabut saat berkas diganti atau dialog ditutup. `Content-Type` tidak diisi; `apiFetch` meneruskan `FormData` sehingga browser mengisi boundary.
+- Catatan penugasan, catatan tindak lanjut, dan ringkasan hasil tercatat di riwayat status (terlihat oleh admin dan pelapor, tidak publik).
+- Semua tombol kirim dikunci selama proses, dan Escape tidak menutup dialog.
+
+**Error:**
+
+- `TEAM_CAPACITY_EXCEEDED`, `CONFLICT` (tim nonaktif), dan 404 tim: tetap di dialog, daftar tim dimuat ulang.
+- `ASSIGNMENT_CONFLICT` dan `INVALID_STATUS_TRANSITION`: dialog ditutup, pesan server tampil, laporan dimuat ulang.
+- 413, 422, 401, 403, jaringan: tetap di dialog, isian tidak hilang.
+
+### Pertanyaan terbuka untuk Ode
+
+1. `AdminReportDetail` tidak memuat penugasan atau hasil tindak lanjut, jadi konsol tidak bisa menampilkan tim yang ditugaskan. Jejaknya hanya catatan di riwayat.
+2. Tim nonaktif dijawab 409 `CONFLICT`, yang tidak tertulis di OpenAPI untuk assign.
+
+## D6: dashboard
+
+`/admin` menampilkan angka dari `GET /dashboard/stats` dan daftar dari `GET /dashboard/repeat-locations`, persis seperti dikirim server; tidak ada persentase atau hitung ulang di browser. Belum diuji ke backend nyata.
+
+- **Filter:** kategori, lokasi, dan tanggal **laporan dibuat** (`from`/`to`, hari WIB). Jendela 30/90/180/365 hari (bawaan 90) hanya untuk lokasi berulang, yang juga hanya mengikuti filter lokasi.
+- **Status:** ketujuh status selalu ditampilkan; yang tidak dikirim server ditulis 0. Kategori tanpa laporan tidak ditampilkan.
+- **Penyegaran** (`hooks/usePolling.ts`, hanya GET): tiap 30 detik saat tab aktif. Request berikutnya dijadwalkan setelah yang sebelumnya selesai. Tab tersembunyi: tidak ada request. 401/403: berhenti dan angka disembunyikan. 429: menunggu `Retry-After`; tanpa header itu berhenti. Error lain: angka terakhir tetap tampil dengan peringatan dan dicoba lagi.
+
+### Pertanyaan terbuka untuk Ode
+
+1. `from`/`to` di stats menyaring `createdAt`, sedangkan antrean menyaring waktu kejadian. OpenAPI tidak menyebutnya.
+2. `byStatus` hanya memuat status yang jumlahnya di atas 0; tidak tertulis di OpenAPI.
+3. `repeatLocationCount` (semua waktu, mengikuti filter) bisa berbeda dari daftar lokasi berulang (per jendela hari). Daftar itu juga menghitung laporan yang ditolak selain duplikat, dan urutannya tidak ditentukan.
 
 ## Kebutuhan dari file bersama
 

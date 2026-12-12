@@ -12,9 +12,13 @@ import { buttonClass, linkClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
+import { AssignDialog } from "./AssignDialog";
 import { EvidenceGallery } from "./EvidenceGallery";
+import { PublicationDialog } from "./PublicationDialog";
+import { PublicationSection } from "./PublicationSection";
 import { ReportActionDialog, type DialogAction } from "./ReportActionDialog";
-import { availableActions, NO_ACTION_TEXT } from "./reportActions";
+import { availableActions, NO_ACTION_TEXT, type ReportAction } from "./reportActions";
+import { ResolveDialog } from "./ResolveDialog";
 import {
   LOCATION_SOURCE_LABELS, REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge,
 } from "./reportText";
@@ -59,9 +63,12 @@ export function ReportDetailPage() {
 function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   const detail = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.get(id, { signal }), [gateway, id]));
   const logs = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.logs(id, { signal }), [gateway, id]));
-  const [action, setAction] = useState<DialogAction | null>(null);
+  const [action, setAction] = useState<ReportAction | null>(null);
+  const [publicationOpen, setPublicationOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [staleMessage, setStaleMessage] = useState<string | null>(null);
+  // Server message of a publication 409, shown exactly as sent.
+  const [publicationConflict, setPublicationConflict] = useState<string | null>(null);
   const { reload: reloadDetail } = detail;
   const { reload: reloadLogs } = logs;
   const refresh = useCallback(() => {
@@ -105,12 +112,18 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           <p className="mt-1">Data laporan sudah dimuat ulang. Periksa status terbaru sebelum mengambil tindakan.</p>
         </div>
       )}
+      {publicationConflict && (
+        <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm wrap-anywhere text-amber-950">
+          {publicationConflict}
+        </div>
+      )}
       <ActionsSection
         report={report}
         disabled={detail.refreshing}
         onAction={(next) => {
           setFlash(null);
           setStaleMessage(null);
+          setPublicationConflict(null);
           setAction(next);
         }}
       />
@@ -119,7 +132,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           <SummarySection gateway={gateway} report={report} />
           {report.status === "DITOLAK" && <RejectionSection report={report} />}
           <Section id="uraian" title="Uraian pelapor">
-            <p className="whitespace-pre-wrap break-words text-sm text-slate-800">{report.description}</p>
+            <p className="whitespace-pre-wrap wrap-anywhere text-sm text-slate-800">{report.description}</p>
             <p className="mt-2 text-xs text-slate-600">Uraian asli ini privat dan tidak ditampilkan ke publik.</p>
           </Section>
           <Section id="bukti" title="Bukti foto">
@@ -133,11 +146,68 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
         </div>
         <div className="space-y-6">
           <LocationSection gateway={gateway} report={report} />
-          <PublicationSection report={report} />
+          <PublicationSection
+            report={report}
+            disabled={detail.refreshing}
+            onEdit={() => {
+              setFlash(null);
+              setStaleMessage(null);
+              setPublicationConflict(null);
+              setPublicationOpen(true);
+            }}
+          />
         </div>
       </div>
+      <PublicationDialog
+        open={publicationOpen}
+        report={report}
+        gateway={gateway}
+        onClose={() => setPublicationOpen(false)}
+        onDone={(message) => {
+          setPublicationOpen(false);
+          setFlash(message);
+          refresh();
+        }}
+        onConflict={(message) => {
+          setPublicationOpen(false);
+          setPublicationConflict(message);
+          refresh();
+        }}
+      />
+      <AssignDialog
+        open={action === "assign"}
+        report={report}
+        gateway={gateway}
+        onClose={() => setAction(null)}
+        onDone={(message) => {
+          setAction(null);
+          setFlash(message);
+          refresh();
+        }}
+        onStale={(message) => {
+          setAction(null);
+          setStaleMessage(message);
+          refresh();
+        }}
+      />
+      <ResolveDialog
+        open={action === "resolve"}
+        report={report}
+        gateway={gateway}
+        onClose={() => setAction(null)}
+        onDone={(message) => {
+          setAction(null);
+          setFlash(message);
+          refresh();
+        }}
+        onStale={(message) => {
+          setAction(null);
+          setStaleMessage(message);
+          refresh();
+        }}
+      />
       <ReportActionDialog
-        action={action}
+        action={isDialogAction(action) ? action : null}
         report={report}
         gateway={gateway}
         onClose={() => setAction(null)}
@@ -156,8 +226,12 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   );
 }
 
+/** Actions handled by ReportActionDialog; the others have their own dialog. */
+const isDialogAction = (action: ReportAction | null): action is DialogAction =>
+  action === "review" || action === "accept" || action === "reject" || action === "reject-duplicate" || action === "start";
+
 function ActionsSection({ report, disabled, onAction }: {
-  report: AdminReportDetail; disabled: boolean; onAction: (action: DialogAction) => void;
+  report: AdminReportDetail; disabled: boolean; onAction: (action: ReportAction) => void;
 }) {
   const actions = availableActions(report.status);
   return (
@@ -165,6 +239,15 @@ function ActionsSection({ report, disabled, onAction }: {
       {actions.length === 0 ? <p className="text-sm text-slate-700">{NO_ACTION_TEXT[report.status]}</p> : (
         <>
           <div className="flex flex-wrap gap-2">
+            {actions.includes("assign") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("assign")}>Tugaskan tim</button>
+            )}
+            {actions.includes("start") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("start")}>Mulai tindak lanjut</button>
+            )}
+            {actions.includes("resolve") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("resolve")}>Selesaikan</button>
+            )}
             {actions.includes("review") && (
               <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("review")}>Mulai tinjau</button>
             )}
@@ -201,7 +284,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-xs font-medium text-slate-600">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm text-slate-900">{children}</dd>
+      <dd className="mt-0.5 wrap-anywhere text-sm text-slate-900">{children}</dd>
     </div>
   );
 }
@@ -285,22 +368,3 @@ function LocationSection({ gateway, report }: { gateway: AdminGateway; report: A
     </Section>
   );
 }
-
-function PublicationSection({ report }: { report: AdminReportDetail }) {
-  return (
-    <Section id="publikasi" title="Publikasi">
-      <dl className="grid gap-4">
-        <Field label="Titik lokasi untuk publik">
-          {report.publishLocation
-            ? <>Disetujui{report.publicLocationApprovedAt && <> sejak <time dateTime={report.publicLocationApprovedAt}>{formatDateTime(report.publicLocationApprovedAt)}</time></>}</>
-            : "Belum disetujui"}
-        </Field>
-        <Field label="Teks publik">
-          {report.publicDescription ? <span className="whitespace-pre-wrap">{report.publicDescription}</span> : "Belum ada"}
-        </Field>
-      </dl>
-      <p className="mt-3 text-xs text-slate-600">Hanya untuk dibaca. Pengaturan publikasi belum tersedia di konsol ini.</p>
-    </Section>
-  );
-}
-

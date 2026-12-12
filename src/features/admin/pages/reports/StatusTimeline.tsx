@@ -27,7 +27,7 @@ export function StatusTimeline({ logs, reporterId }: StatusTimelineProps) {
             {" · "}oleh {log.actorId === reporterId ? "pelapor" : "admin"}
           </p>
           {log.note && (
-            <p className="mt-2 break-words rounded bg-slate-50 p-2 text-slate-800">
+            <p className="mt-2 wrap-anywhere rounded bg-slate-50 p-2 text-slate-800">
               <span className="font-medium">Catatan:</span> {log.note}
             </p>
           )}

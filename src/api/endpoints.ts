@@ -19,7 +19,10 @@ export const API_ENDPOINTS = {
   attendant: (id: string) => `/attendants/${encoded(id)}`,
   attendantVerify: (id: string) => `/attendants/${encoded(id)}/verification`,
   attendantCards: (id: string) => `/attendants/${encoded(id)}/cards`,
+  attendantCard: (id: string, cardId: string) => `/attendants/${encoded(id)}/cards/${encoded(cardId)}`,
   attendantPlacements: (id: string) => `/attendants/${encoded(id)}/placements`,
+  attendantPlacementEnd: (id: string, placementId: string) =>
+    `/attendants/${encoded(id)}/placements/${encoded(placementId)}/end`,
   reports: "/reports",
   report: (id: string) => `/reports/${encoded(id)}`,
   duplicateCandidates: "/reports/duplicate-candidates",
