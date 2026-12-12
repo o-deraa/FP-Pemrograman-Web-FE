@@ -1,7 +1,7 @@
 import "leaflet/dist/leaflet.css";
 import { latLngBounds, type Marker as LeafletMarker, type PopupEvent } from "leaflet";
-import { useEffect, useRef, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Link } from "react-router-dom";
 import { REPORT_LABELS } from "../../../../constants/domain";
 import type { AdminReportMarker } from "../../api/types";
@@ -9,8 +9,9 @@ import { linkClass } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 import { ReportStatusBadge } from "../reports/reportText";
+import { groupMarkers, spreadOffsets, type MarkerGroup } from "./markerGroups";
 import { categoryText, teamText, visibilityText, type MarkerNames } from "./markerText";
-import { STATUS_ICONS } from "./statusMarker";
+import { stackIcon, statusIcon } from "./statusMarker";
 
 /** Surabaya, the same start as the shared maps. */
 const CENTER: [number, number] = [-7.2575, 112.7521];
@@ -33,18 +34,22 @@ function FitToMarkers({ markers, fitKey }: { markers: readonly AdminReportMarker
 
 /**
  * Leaflet only listens for Escape while the map frame itself is focused, not a point or
- * the popup link, so the frame listens for keys bubbling up from them.
+ * the popup link, so the frame listens for keys bubbling up from them. A click on the map
+ * closes whatever was opened, like a popup.
  */
-function EscapeClosesPopup() {
+function CloseOnEscapeAndMapClick({ onClose }: { onClose: () => void }) {
   const map = useMap();
+  useMapEvents({ click: onClose });
   useEffect(() => {
     const frame = map.getContainer();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") map.closePopup();
+      if (event.key !== "Escape") return;
+      map.closePopup();
+      onClose();
     };
     frame.addEventListener("keydown", onKeyDown);
     return () => frame.removeEventListener("keydown", onKeyDown);
-  }, [map]);
+  }, [map, onClose]);
   return null;
 }
 
@@ -79,6 +84,27 @@ function returnFocus(event: PopupEvent) {
   }
 }
 
+/** One report: a status marker with its popup, optionally drawn away from its point. */
+function PointMarker({ marker, names, dx = 0, dy = 0 }: {
+  marker: AdminReportMarker;
+  names: MarkerNames;
+  dx?: number;
+  dy?: number;
+}) {
+  return (
+    <Marker
+      position={[marker.location.latitude, marker.location.longitude]}
+      icon={statusIcon(marker.status, dx, dy)}
+      title={`${REPORT_LABELS[marker.status]}: ${marker.publicCode}`}
+      eventHandlers={{ popupclose: returnFocus }}
+    >
+      <Popup maxWidth={260} minWidth={200}>
+        <PopupBody marker={marker} names={names} />
+      </Popup>
+    </Marker>
+  );
+}
+
 export function ReportMap({ markers, names, fitKey }: {
   markers: readonly AdminReportMarker[];
   names: MarkerNames;
@@ -86,6 +112,20 @@ export function ReportMap({ markers, names, fitKey }: {
   fitKey: string | null;
 }) {
   const [tileFailed, setTileFailed] = useState(false);
+  const groups = useMemo(() => groupMarkers(markers), [markers]);
+  /** The stack that is currently spread, identified by its coordinate. */
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  // Also stays open across a refresh: the group is looked up again by key.
+  const open = groups.find((group) => group.key === openKey) ?? null;
+
+  const close = useMemo(() => () => setOpenKey(null), []);
+  const drawer = (group: MarkerGroup) => {
+    const offsets = spreadOffsets(group.markers.length);
+    return group.markers.map((marker, index) => (
+      <PointMarker key={marker.id} marker={marker} names={names} {...offsets[index]} />
+    ));
+  };
+
   return (
     <>
       {tileFailed && (
@@ -106,20 +146,26 @@ export function ReportMap({ markers, names, fitKey }: {
             eventHandlers={{ loading: () => setTileFailed(false), tileerror: () => setTileFailed(true) }}
           />
           <FitToMarkers markers={markers} fitKey={fitKey} />
-          <EscapeClosesPopup />
-          {markers.map((marker) => (
-            <Marker
-              key={marker.id}
-              position={[marker.location.latitude, marker.location.longitude]}
-              icon={STATUS_ICONS[marker.status]}
-              title={`${REPORT_LABELS[marker.status]}: ${marker.publicCode}`}
-              eventHandlers={{ popupclose: returnFocus }}
-            >
-              <Popup maxWidth={260} minWidth={200}>
-                <PopupBody marker={marker} names={names} />
-              </Popup>
-            </Marker>
-          ))}
+          <CloseOnEscapeAndMapClick onClose={close} />
+          {groups.map((group) => {
+            if (group.markers.length === 1) {
+              return <PointMarker key={group.key} marker={group.markers[0]} names={names} />;
+            }
+            if (open?.key === group.key) {
+              return <Fragment key={group.key}>{drawer(group)}</Fragment>;
+            }
+            // Reports at one point are on top of each other, so a stack stands for them and
+            // is spread on click. Every report stays reachable from the list below as well.
+            return (
+              <Marker
+                key={group.key}
+                position={[group.point.latitude, group.point.longitude]}
+                icon={stackIcon(group.markers.length)}
+                title={`${group.markers.length} laporan pada titik yang sama. Klik untuk memisahkan.`}
+                eventHandlers={{ click: () => setOpenKey(group.key) }}
+              />
+            );
+          })}
         </MapContainer>
       </div>
     </>

@@ -8,6 +8,8 @@ import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "..
 import { buttonClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useListParams } from "../../hooks/useListParams";
+import { usePolling, type PollPause } from "../../hooks/usePolling";
+import { formatDateTime } from "../../utils/format";
 import { REPORT_DISCLAIMER } from "../reports/reportText";
 import { MapFilters } from "./MapFilters";
 import { MapLegend } from "./MapLegend";
@@ -19,12 +21,25 @@ import { ReportMap } from "./ReportMap";
 const TITLE = "Peta laporan";
 const DESCRIPTION = `Titik kejadian laporan dugaan pelanggaran. Koordinat presisi hanya untuk admin. ${REPORT_DISCLAIMER}`;
 
+/** Automatic refresh while the tab is visible; "Muat ulang" stays available. */
+export const MAP_REFRESH_INTERVAL_MS = 30_000;
+
 /** The shared list hook also keeps `status` and `q`, which this page does not use. */
 const NO_FILTER = ["semua"] as const;
 const EXTRA_KEYS = ["statuses", "categoryId", "locationId"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Name options come from at most one page of locations (the API maximum). */
 const LOCATION_OPTION_LIMIT = 100;
+
+function pauseText(paused: PollPause, error: unknown): string {
+  if (paused === "waiting") return "Server meminta jeda. Penyegaran otomatis berlanjut setelah jeda berakhir.";
+  if (paused === "stopped") {
+    return describeAdminError(error).kind === "rate-limited"
+      ? "Penyegaran otomatis berhenti karena terlalu banyak permintaan."
+      : "Penyegaran otomatis berhenti karena sesi atau izin tidak memadai.";
+  }
+  return "";
+}
 
 export function AdminMapPage() {
   const gateway = useAdminGateway();
@@ -61,19 +76,16 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
   const query = useMemo(
     () => buildMapQuery(statuses, categoryId, locationId, page), [statuses, categoryId, locationId, page],
   );
-  const queryKey = JSON.stringify(query);
-  const loader = useCallback(async (signal: AbortSignal) => ({
-    key: queryKey, response: await gateway.map.markers(query, { signal }),
-  }), [gateway, query, queryKey]);
-  const result = useAsyncData(loader);
+  // A new loader per filter aborts the old request and drops its points, so an earlier answer
+  // is never shown under the current filter.
+  const loader = useCallback((signal: AbortSignal) => gateway.map.markers(query, { signal }), [gateway, query]);
+  const result = usePolling(loader, { intervalMs: MAP_REFRESH_INTERVAL_MS });
 
-  // Points of an earlier filter are never shown as the answer to the current one.
-  const response = result.status === "success" && result.data?.key === queryKey ? result.data.response : undefined;
-  const markers = response?.data ?? [];
-  const pagination = response?.meta.pagination;
-  const loading = result.status === "loading" || (result.status === "success" && (!response || result.refreshing));
+  const markers = result.data?.data ?? [];
+  const pagination = result.data?.meta.pagination;
+  const waiting = result.paused === "waiting";
 
-  const errorKind = result.status === "error" ? describeAdminError(result.error).kind : undefined;
+  const errorKind = result.error !== undefined ? describeAdminError(result.error).kind : undefined;
   // Without a session or the role, nothing from the console stays on screen.
   const locked = errorKind === "unauthenticated" || errorKind === "forbidden";
   const listHeading = useRef<HTMLHeadingElement>(null);
@@ -103,16 +115,32 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
         />
       )}
 
-      {result.status === "error" && <ApiErrorState error={result.error} onRetry={result.reload} />}
+      {result.status === "error" && (
+        <div className="space-y-3">
+          {/* While the server asks to wait, a retry button would do nothing. */}
+          <ApiErrorState error={result.error} onRetry={waiting ? undefined : result.reload} />
+          {result.paused && <p role="status" className="text-center text-sm text-slate-700">{pauseText(result.paused, result.error)}</p>}
+        </div>
+      )}
       {result.status === "loading" && <LoadingState label="Memuat titik laporan…" />}
-      {result.status === "success" && (
+      {result.status === "success" && result.data && (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <button type="button" className={buttonClass.secondary} onClick={result.reload} disabled={loading}>Muat ulang</button>
+            <button type="button" className={buttonClass.secondary} onClick={result.reload} disabled={result.running || waiting}>
+              Muat ulang
+            </button>
             <p role="status" className="text-sm text-slate-700">
-              {loading ? "Memuat titik…" : `${markers.length} dari ${pagination?.total ?? 0} titik ditampilkan.`}
+              {markers.length} dari {pagination?.total ?? 0} titik ditampilkan.
+              {result.updatedAt ? ` Terakhir diperbarui ${formatDateTime(new Date(result.updatedAt).toISOString())}.` : ""}
+              {` ${pauseText(result.paused, result.error)}`}
             </p>
+            {result.running && <p role="status" className="text-sm text-slate-600">Memperbarui titik…</p>}
           </div>
+          {result.error !== undefined && (
+            <p role="alert" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm wrap-anywhere text-amber-950">
+              Gagal memperbarui titik: {describeAdminError(result.error).message} Titik di bawah adalah hasil terakhir.
+            </p>
+          )}
 
           {markers.length > 0 && (
             <button
@@ -123,10 +151,10 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
               Lewati peta ke daftar titik
             </button>
           )}
-          <ReportMap markers={markers} names={names} fitKey={response ? queryKey : null} />
+          <ReportMap markers={markers} names={names} fitKey={result.data ? JSON.stringify(query) : null} />
           <MapLegend />
 
-          {response && markers.length === 0 && (
+          {markers.length === 0 && (
             (pagination?.total ?? 0) > 0 ? (
               <EmptyState
                 title="Halaman ini kosong"
