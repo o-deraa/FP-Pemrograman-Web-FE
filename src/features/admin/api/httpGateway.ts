@@ -7,12 +7,12 @@
 import { ApiRequestError, type apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import type {
-  AdminReportDetail, ApiData, ApiList, Category, ParkingLocation, PrivateStatusLog, PublicationRequest,
-  PublicReportSummary, Team,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, ParkingLocation, PrivateStatusLog, PublicationRequest,
+  PublicReportSummary, ResolveReportFields, Team,
 } from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
 import type { AdminGateway } from "./gateway";
-import type { ReportDecisionBody, ReviewReportBody } from "./types";
+import type { ReportDecisionBody, ReviewReportBody, StartReportBody } from "./types";
 
 /** Same shape as the shared `apiFetch`: `(path, options) => Promise<T>`. */
 export type AdminRequest = typeof apiFetch;
@@ -86,9 +86,9 @@ function decisionBody(body: ReportDecisionBody): Record<string, unknown> {
   });
 }
 
-function reviewBody(body: ReviewReportBody): Record<string, unknown> | undefined {
+/** Review and start share this: the body is optional, so without a note nothing is sent. */
+function noteBody(body: ReviewReportBody | StartReportBody): Record<string, unknown> | undefined {
   const note = optionalText(body.note);
-  // The body is optional; without a note nothing is sent.
   return note ? { note } : undefined;
 }
 
@@ -102,6 +102,22 @@ function publicationBody(body: PublicationRequest): Record<string, unknown> {
     publicDescription: body.publicDescription === null ? null : optionalText(body.publicDescription),
     reason: optionalText(body.reason),
   });
+}
+
+function assignBody(body: AssignRequest): Record<string, unknown> {
+  return defined({ teamIds: [...body.teamIds], note: optionalText(body.note) });
+}
+
+/**
+ * Multipart body with the exact contract field names. No Content-Type is set here or
+ * by `apiFetch` for `FormData`, so the browser adds it with the boundary.
+ */
+function resolveForm(fields: ResolveReportFields): FormData {
+  const form = new FormData();
+  const summary = optionalText(fields.summary);
+  if (summary) form.append("summary", summary);
+  form.append("evidenceFile", fields.evidenceFile);
+  return form;
 }
 
 export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
@@ -178,13 +194,22 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
         API_ENDPOINTS.duplicateCandidates, { method: "GET", query: { reportId }, signal: options?.signal },
       )),
       review: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
-        API_ENDPOINTS.review(id), { method: "POST", body: reviewBody(body), signal: options?.signal },
+        API_ENDPOINTS.review(id), { method: "POST", body: noteBody(body), signal: options?.signal },
       )),
       decide: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
         API_ENDPOINTS.decision(id), { method: "POST", body: decisionBody(body), signal: options?.signal },
       )),
       updatePublication: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
         API_ENDPOINTS.publication(id), { method: "PATCH", body: publicationBody(body), signal: options?.signal },
+      )),
+      assign: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.assign(id), { method: "POST", body: assignBody(body), signal: options?.signal },
+      )),
+      start: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.start(id), { method: "POST", body: noteBody(body), signal: options?.signal },
+      )),
+      resolve: async (id, fields, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.resolve(id), { method: "POST", body: resolveForm(fields), signal: options?.signal },
       )),
     },
 

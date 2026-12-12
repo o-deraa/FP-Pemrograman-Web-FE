@@ -118,6 +118,14 @@ export interface ReviewReportBody {
 }
 
 /**
+ * POST /reports/{id}/start. Optional note, 1–1000 characters after trimming.
+ * TODO(Mamet): no request type for this in src/types/api.ts yet.
+ */
+export interface StartReportBody {
+  note?: string;
+}
+
+/**
  * POST /reports/{id}/decision as sent by D3. Narrower than the shared
  * `DecisionRequest`: TERIMA carries no publication fields, because publishing
  * coordinates or public text belongs to D4 (`PATCH /reports/{id}/publication`).

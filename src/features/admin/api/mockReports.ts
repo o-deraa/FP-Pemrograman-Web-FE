@@ -1,16 +1,18 @@
 import { ApiRequestError } from "../../../api/client";
 import { REJECTION_REASONS, REPORT_STATUSES, type LocationSource, type RejectionReason, type ReportStatus } from "../../../constants/domain";
 import type {
-  AdminReportDetail, ApiData, ApiList, Id, PrivateStatusLog, PublicationRequest, PublicReportSummary, ReportEvidence,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Id, PrivateStatusLog, PublicationRequest, PublicReportSummary,
+  ReportEvidence, ResolveReportFields, Team,
 } from "../../../types/api";
 import type { ReportsGateway, RequestOptions } from "./gateway";
-import type { ListAdminReportsQuery, ReportDecisionBody, ReviewReportBody } from "./types";
+import type { ListAdminReportsQuery, ReportDecisionBody, ReviewReportBody, StartReportBody } from "./types";
 
 /**
  * In-memory reports for the dev preview. All data is fictional (SIMULASI). The rules
  * follow the backend (`src/modules/reports` in the BE repo, read only): list filters
  * and order, the DIAJUKAN → DITINJAU → TERVERIFIKASI/DITOLAK transitions, canonical
- * report checks, duplicate candidates, and publication settings. Body validation is stricter where the
+ * report checks, duplicate candidates, publication settings, team assignment with
+ * capacity, and resolution with one evidence photo. Body validation is stricter where the
  * admin UI must never send something (publication fields on TERIMA, empty text).
  */
 
@@ -22,7 +24,13 @@ export interface MockReportSeedRefs {
   /** Category ids; the last one is used for a report that has no candidates. */
   categoryIds: readonly Id[];
   locationIds: readonly Id[];
+  /** The team list of the mock, updated by assign and resolve. */
+  teams: Team[];
 }
+
+/** Upload limits of the contract (`evidenceFile`). */
+const MAX_IMAGE_BYTES = 10_485_760;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** The admin id used by the dev preview session, so logs show "Admin" for its actions. */
 export const MOCK_ADMIN_ID = "00000000-0000-4000-8000-000000000001";
@@ -217,6 +225,8 @@ function toDetail(report: StoredReport): AdminReportDetail {
 export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs): ReportsGateway {
   const reports = seedReports(refs);
   let logCounter = 0;
+  /** Teams assigned in this session, per report. Seeded reports have none recorded. */
+  const assignments = new Map<Id, Id[]>();
 
   const find = (id: Id) => {
     const report = reports.find((r) => r.id === id);
@@ -361,6 +371,76 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     return { data: toDetail(report) };
   }
 
+  function assign(id: Id, raw: AssignRequest): ApiData<AdminReportDetail> {
+    const body = assertKeys(raw, ["teamIds", "note"]);
+    const teamIds = body.teamIds;
+    if (!Array.isArray(teamIds) || teamIds.length === 0) throw badBody("teamIds wajib berupa array berisi minimal 1 ID tim.");
+    if (new Set(teamIds).size !== teamIds.length) throw badBody("teamIds tidak boleh memuat ID duplikat.");
+    const note = requiredText(body.note, "note", 1000);
+    // Same order as the backend: teams exist, report, status, then each team.
+    const teams = [...(teamIds as Id[])].sort().map((teamId) => {
+      const team = refs.teams.find((t) => t.id === teamId);
+      if (!team) throw new ApiRequestError(404, "NOT_FOUND", "Salah satu tim yang dipilih tidak ditemukan.");
+      return team;
+    });
+    const report = find(id);
+    if (report.status === "DITUGASKAN") {
+      throw new ApiRequestError(409, "ASSIGNMENT_CONFLICT", "Laporan sudah memiliki penugasan tim aktif.");
+    }
+    if (report.status !== "TERVERIFIKASI") {
+      throw invalidTransition("Penugasan tim hanya dapat dilakukan pada laporan berstatus TERVERIFIKASI.");
+    }
+    for (const team of teams) {
+      if (!team.isActive) throw new ApiRequestError(409, "CONFLICT", `Tim "${team.name}" tidak aktif.`);
+      if ((team.activeAssignmentCount ?? 0) >= team.maxActiveAssignments) {
+        throw new ApiRequestError(409, "TEAM_CAPACITY_EXCEEDED",
+          `Tim "${team.name}" sudah mencapai batas kapasitas penugasan aktif.`);
+      }
+    }
+    for (const team of teams) team.activeAssignmentCount = (team.activeAssignmentCount ?? 0) + 1;
+    assignments.set(id, teams.map((t) => t.id));
+    addLog(report, "DITUGASKAN", note);
+    return { data: toDetail(report) };
+  }
+
+  function start(id: Id, raw: StartReportBody | undefined): ApiData<AdminReportDetail> {
+    const body = raw === undefined ? {} : assertKeys(raw, ["note"]);
+    const note = optionalNote(body.note, "note", 1000);
+    const report = find(id);
+    if (report.status !== "DITUGASKAN") throw invalidTransition("Tindak lanjut hanya dapat dimulai dari status DITUGASKAN.");
+    addLog(report, "DITINDAKLANJUTI", note ?? null);
+    return { data: toDetail(report) };
+  }
+
+  function resolve(id: Id, raw: ResolveReportFields): ApiData<AdminReportDetail> {
+    const body = assertKeys(raw, ["summary", "evidenceFile"]);
+    const file = body.evidenceFile;
+    if (!(file instanceof Blob) || file.size === 0) {
+      throw badBody("Wajib melampirkan tepat 1 foto bukti tindak lanjut (evidenceFile).");
+    }
+    if (file.size > MAX_IMAGE_BYTES) throw new ApiRequestError(413, "PAYLOAD_TOO_LARGE", "Berkas terlalu besar.");
+    if (!IMAGE_TYPES.includes(file.type)) throw badBody("Format foto harus JPEG, PNG, atau WebP yang valid.");
+    const summary = requiredText(body.summary, "summary", 4000);
+    if (summary.length < 10) throw badBody("summary harus 10 hingga 4000 karakter setelah trim.");
+    const report = find(id);
+    if (report.status !== "DITINDAKLANJUTI") {
+      throw invalidTransition("Penyelesaian hanya dapat dilakukan dari status DITINDAKLANJUTI.");
+    }
+    for (const teamId of assignments.get(id) ?? []) {
+      const team = refs.teams.find((t) => t.id === teamId);
+      if (team?.activeAssignmentCount) team.activeAssignmentCount -= 1;
+    }
+    assignments.delete(id);
+    report.evidence = [...(report.evidence ?? []), {
+      id: `00000000-0000-4000-8000-8${pad(logCounter + 1, 11)}`,
+      kind: "TINDAK_LANJUT",
+      createdAt: new Date().toISOString(),
+      url: placeholderPhoto("BUKTI TINDAK LANJUT"),
+    }];
+    addLog(report, "SELESAI", summary);
+    return { data: toDetail(report) };
+  }
+
   function candidates(reportId: Id, empty: boolean): ApiData<PublicReportSummary[]> {
     const target = find(reportId);
     if (empty) return { data: [] };
@@ -380,5 +460,8 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     review: (id, body, opts) => respond("write", opts, () => review(id, body)),
     decide: (id, body, opts) => respond("write", opts, () => decide(id, body)),
     updatePublication: (id, body, opts) => respond("write", opts, () => updatePublication(id, body)),
+    assign: (id, body, opts) => respond("write", opts, () => assign(id, body)),
+    start: (id, body, opts) => respond("write", opts, () => start(id, body)),
+    resolve: (id, fields, opts) => respond("write", opts, () => resolve(id, fields)),
   };
 }

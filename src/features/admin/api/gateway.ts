@@ -1,10 +1,10 @@
 import type {
-  AdminReportDetail, ApiData, ApiList, Category, Id, ParkingLocation, PrivateStatusLog, PublicationRequest,
-  PublicReportSummary, Team,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, Id, ParkingLocation, PrivateStatusLog, PublicationRequest,
+  PublicReportSummary, ResolveReportFields, Team,
 } from "../../../types/api";
 import type {
   CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListAdminReportsQuery, ListLocationsQuery,
-  ReportDecisionBody, ReviewReportBody, UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
+  ReportDecisionBody, ReviewReportBody, StartReportBody, UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
 } from "./types";
 
 /**
@@ -55,7 +55,7 @@ export interface LocationsGateway {
 }
 
 /**
- * Report handling for D3 and D4. Everything except `list` and `duplicateCandidates`
+ * Report handling for D3 to D5. Everything except `list` and `duplicateCandidates`
  * must return the ADMIN or PRIVATE view; the HTTP adapter rejects a public view (sent when the session has
  * ended, because GET /reports/{id} also answers anonymous visitors).
  */
@@ -87,6 +87,19 @@ export interface ReportsGateway {
    * 409 CONFLICT on a concurrent change, which the OpenAPI does not describe yet.
    */
   updatePublication(id: Id, body: PublicationRequest, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+  /**
+   * POST /reports/{id}/assign: TERVERIFIKASI → DITUGASKAN. 409 TEAM_CAPACITY_EXCEEDED,
+   * ASSIGNMENT_CONFLICT (already assigned), INVALID_STATUS_TRANSITION, or CONFLICT
+   * (inactive team, not described in the OpenAPI). 404 when a team does not exist.
+   */
+  assign(id: Id, body: AssignRequest, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+  /** POST /reports/{id}/start: DITUGASKAN → DITINDAKLANJUTI. Otherwise 409 INVALID_STATUS_TRANSITION. */
+  start(id: Id, body: StartReportBody, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+  /**
+   * POST /reports/{id}/resolve (multipart): DITINDAKLANJUTI → SELESAI with one evidence
+   * photo. 413 when the file is over the limit, 422 for a bad file or summary.
+   */
+  resolve(id: Id, fields: ResolveReportFields, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
 }
 
 export interface AdminGateway {
