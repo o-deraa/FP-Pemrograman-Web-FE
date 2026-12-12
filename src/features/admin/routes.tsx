@@ -9,6 +9,7 @@ import { NotFoundState } from "./components/states";
 import { AdminGuard, type AdminSession } from "./guard/AdminGuard";
 import { AdminLayout, type AdminDataMode } from "./layout/AdminLayout";
 import { CategoriesPage } from "./pages/categories/CategoriesPage";
+import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { LocationsPage } from "./pages/locations/LocationsPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
 import { ReportDetailPage } from "./pages/reports/ReportDetailPage";
@@ -55,7 +56,7 @@ export function AdminRoutes({
           <Routes>
             <Route element={<AdminLayout user={user} dataMode={dataMode} headerActions={headerActions} />}>
               {/* D6 */}
-              <Route index element={<ModulePlaceholderPage title="Dashboard" description="Ringkasan laporan dari API agregasi." />} />
+              <Route index element={<DashboardPage />} />
               {/* D3–D5 */}
               <Route path={rel(ADMIN_PATHS.reports)} element={<ReportsQueuePage />} />
               <Route path={rel(ADMIN_PATTERNS.reportDetail)} element={<ReportDetailPage />} />
