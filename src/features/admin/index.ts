@@ -4,6 +4,6 @@ export { AdminGuard, isAdminUser, type AdminSession } from "./guard/AdminGuard";
 export type { AdminDataMode } from "./layout/AdminLayout";
 export { ADMIN_PATHS } from "./paths";
 export type {
-  AdminGateway, CategoriesGateway, DashboardGateway, LocationsGateway, ReportsGateway, TeamsGateway,
+  AdminGateway, CategoriesGateway, DashboardGateway, LocationsGateway, MapGateway, ReportsGateway, TeamsGateway,
 } from "./api/gateway";
 export { createHttpAdminGateway, type AdminRequest } from "./api/httpGateway";

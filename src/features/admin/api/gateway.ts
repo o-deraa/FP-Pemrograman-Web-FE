@@ -4,7 +4,7 @@ import type {
   PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
 import type {
-  CreateAttendantBody, CreateCardBody, CreateCategoryBody, CreateParkingLocationBody, CreatePlacementBody,
+  AdminMapQuery, AdminReportMarker, CreateAttendantBody, CreateCardBody, CreateCategoryBody, CreateParkingLocationBody, CreatePlacementBody,
   CreateTeamBody, DashboardStatsQuery, EndPlacementBody, ListAdminReportsQuery, ListAttendantsQuery,
   ListLocationsQuery, RepeatLocationsQuery,
   ReportDecisionBody, ReviewReportBody, StartReportBody, UpdateAttendantBody, UpdateCardBody,
@@ -114,6 +114,12 @@ export interface DashboardGateway {
   repeatLocations(query: RepeatLocationsQuery, options?: RequestOptions): Promise<ApiData<RepeatLocation[]>>;
 }
 
+/** D8. Read only. */
+export interface MapGateway {
+  /** GET /map/reports/admin (ADMIN). Precise points of reports that are not archived. */
+  markers(query: AdminMapQuery, options?: RequestOptions): Promise<ApiList<AdminReportMarker>>;
+}
+
 /**
  * Attendants, cards, and placements (D2). `list` and `get` are the PUBLIC sanitized
  * views (no full card number, no PII); cards and placements are ADMIN-only and include
@@ -140,6 +146,7 @@ export interface AttendantsGateway {
 
 export interface AdminGateway {
   dashboard: DashboardGateway;
+  map: MapGateway;
   categories: CategoriesGateway;
   locations: LocationsGateway;
   teams: TeamsGateway;
