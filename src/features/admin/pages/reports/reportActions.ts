@@ -7,17 +7,17 @@ import type { ReportStatus } from "../../../../constants/domain";
  *   DITINJAU  --decision TOLAK-->    DITOLAK (terminal; DUPLIKAT needs a canonical report)
  *   TERVERIFIKASI --assign-->        DITUGASKAN
  *   DITUGASKAN --start-->            DITINDAKLANJUTI
- * Resolve is added by the next D5 step.
+ *   DITINDAKLANJUTI --resolve-->     SELESAI (terminal)
  * This only decides which buttons to show; the backend still validates every transition.
  */
-export type ReportAction = "review" | "accept" | "reject" | "reject-duplicate" | "assign" | "start";
+export type ReportAction = "review" | "accept" | "reject" | "reject-duplicate" | "assign" | "start" | "resolve";
 
 const ACTIONS_BY_STATUS: Record<ReportStatus, readonly ReportAction[]> = {
   DIAJUKAN: ["review"],
   DITINJAU: ["accept", "reject", "reject-duplicate"],
   TERVERIFIKASI: ["assign"],
   DITUGASKAN: ["start"],
-  DITINDAKLANJUTI: [],
+  DITINDAKLANJUTI: ["resolve"],
   SELESAI: [],
   DITOLAK: [],
 };
@@ -29,6 +29,7 @@ export const NEXT_STATUS: Record<ReportAction, ReportStatus> = {
   "reject-duplicate": "DITOLAK",
   assign: "DITUGASKAN",
   start: "DITINDAKLANJUTI",
+  resolve: "SELESAI",
 };
 
 export function availableActions(status: ReportStatus): readonly ReportAction[] {
@@ -41,7 +42,7 @@ export const NO_ACTION_TEXT: Record<ReportStatus, string> = {
   DITINJAU: "",
   TERVERIFIKASI: "",
   DITUGASKAN: "",
-  DITINDAKLANJUTI: "Tahap berikutnya adalah mencatat hasil dan bukti. Tindakan ini belum tersedia di konsol ini.",
+  DITINDAKLANJUTI: "",
   SELESAI: "Selesai adalah status akhir dalam alur laporan. Tidak ada tindakan lanjutan.",
   DITOLAK: "Ditolak adalah status akhir dalam alur laporan. Tidak ada tindakan lanjutan.",
 };

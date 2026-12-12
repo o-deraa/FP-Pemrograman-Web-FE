@@ -18,6 +18,7 @@ import { PublicationDialog } from "./PublicationDialog";
 import { PublicationSection } from "./PublicationSection";
 import { ReportActionDialog, type DialogAction } from "./ReportActionDialog";
 import { availableActions, NO_ACTION_TEXT, type ReportAction } from "./reportActions";
+import { ResolveDialog } from "./ResolveDialog";
 import {
   LOCATION_SOURCE_LABELS, REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge,
 } from "./reportText";
@@ -189,6 +190,22 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           refresh();
         }}
       />
+      <ResolveDialog
+        open={action === "resolve"}
+        report={report}
+        gateway={gateway}
+        onClose={() => setAction(null)}
+        onDone={(message) => {
+          setAction(null);
+          setFlash(message);
+          refresh();
+        }}
+        onStale={(message) => {
+          setAction(null);
+          setStaleMessage(message);
+          refresh();
+        }}
+      />
       <ReportActionDialog
         action={isDialogAction(action) ? action : null}
         report={report}
@@ -227,6 +244,9 @@ function ActionsSection({ report, disabled, onAction }: {
             )}
             {actions.includes("start") && (
               <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("start")}>Mulai tindak lanjut</button>
+            )}
+            {actions.includes("resolve") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("resolve")}>Selesaikan</button>
             )}
             {actions.includes("review") && (
               <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("review")}>Mulai tinjau</button>

@@ -153,6 +153,32 @@ Minimal satu dari `publishLocation` atau `publicDescription` harus ikut dikirim.
 3. Alasan perubahan tersimpan di audit log tanpa endpoint untuk membacanya. Apakah riwayat publikasi tidak perlu tampil?
 4. Adakah aturan isi teks publik selain yang di atas? DEC-015 (privasi) masih `OPEN`.
 
+## D5: penugasan, tindak lanjut, penyelesaian
+
+Tombol di detail hanya muncul untuk status yang sah (`pages/reports/reportActions.ts`). Belum diuji ke backend nyata, termasuk unggahan.
+
+| Status | Aksi | Endpoint | Isi |
+|---|---|---|---|
+| Terverifikasi | Tugaskan tim | `POST /reports/{id}/assign` | `teamIds` (minimal 1), `note` wajib 1–1000 |
+| Ditugaskan | Mulai tindak lanjut | `POST /reports/{id}/start` | `note` opsional 1–1000; kosong berarti tanpa body |
+| Ditindaklanjuti | Selesaikan | `POST /reports/{id}/resolve` (multipart) | `summary` 10–4000, satu `evidenceFile` |
+
+- **Tim:** dari `GET /teams` dengan jumlah penugasan aktif. Tim nonaktif atau penuh tidak bisa dipilih; server tetap penentu.
+- **Foto:** JPEG, PNG, atau WebP, maksimal 10.485.760 byte. Pratinjau memakai object URL yang dicabut saat berkas diganti atau dialog ditutup. `Content-Type` tidak diisi; `apiFetch` meneruskan `FormData` sehingga browser mengisi boundary.
+- Catatan penugasan, catatan tindak lanjut, dan ringkasan hasil tercatat di riwayat status (terlihat oleh admin dan pelapor, tidak publik).
+- Semua tombol kirim dikunci selama proses, dan Escape tidak menutup dialog.
+
+**Error:**
+
+- `TEAM_CAPACITY_EXCEEDED`, `CONFLICT` (tim nonaktif), dan 404 tim: tetap di dialog, daftar tim dimuat ulang.
+- `ASSIGNMENT_CONFLICT` dan `INVALID_STATUS_TRANSITION`: dialog ditutup, pesan server tampil, laporan dimuat ulang.
+- 413, 422, 401, 403, jaringan: tetap di dialog, isian tidak hilang.
+
+### Pertanyaan terbuka untuk Ode
+
+1. `AdminReportDetail` tidak memuat penugasan atau hasil tindak lanjut, jadi konsol tidak bisa menampilkan tim yang ditugaskan. Jejaknya hanya catatan di riwayat.
+2. Tim nonaktif dijawab 409 `CONFLICT`, yang tidak tertulis di OpenAPI untuk assign.
+
 ## Kebutuhan dari file bersama
 
 Route dan endpoint yang masih kurang ada di komentar TODO pada [`paths.ts`](./paths.ts).
