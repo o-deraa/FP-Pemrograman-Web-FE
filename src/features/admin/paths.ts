@@ -31,6 +31,10 @@ import { ROUTES } from "../../constants/routes";
  *   - query types for GET /dashboard/stats and /dashboard/repeat-locations;
  *     local DashboardStatsQuery and RepeatLocationsQuery.
  *
+ * TODO(Mamet) src/types/api.ts (D8):
+ *   - marker and query types for GET /map/reports/admin; local AdminReportMarker and AdminMapQuery.
+ * There is no shared base map component; pages/map/ReportMap.tsx wraps react-leaflet itself.
+ *
  * Follow-up in this module: src/types/api.ts now has request types for category,
  * team, and parking location, so the local copies in api/types.ts can be replaced.
  * Its `UpdateParkingLocationRequest.addressNote` does not allow `null` yet.
