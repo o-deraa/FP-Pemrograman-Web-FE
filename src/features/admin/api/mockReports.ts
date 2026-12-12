@@ -1,11 +1,13 @@
 import { ApiRequestError } from "../../../api/client";
 import { REJECTION_REASONS, REPORT_STATUSES, type LocationSource, type RejectionReason, type ReportStatus } from "../../../constants/domain";
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Id, PrivateStatusLog, PublicationRequest, PublicReportSummary,
-  ReportEvidence, ResolveReportFields, Team,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, DashboardStats, Id, PrivateStatusLog, PublicationRequest,
+  PublicReportSummary, RepeatLocation, ReportEvidence, ResolveReportFields, Team,
 } from "../../../types/api";
-import type { ReportsGateway, RequestOptions } from "./gateway";
-import type { ListAdminReportsQuery, ReportDecisionBody, ReviewReportBody, StartReportBody } from "./types";
+import type { DashboardGateway, ReportsGateway, RequestOptions } from "./gateway";
+import type {
+  DashboardStatsQuery, ListAdminReportsQuery, RepeatLocationsQuery, ReportDecisionBody, ReviewReportBody, StartReportBody,
+} from "./types";
 
 /**
  * In-memory reports for the dev preview. All data is fictional (SIMULASI). The rules
@@ -24,6 +26,8 @@ export interface MockReportSeedRefs {
   /** Category ids; the last one is used for a report that has no candidates. */
   categoryIds: readonly Id[];
   locationIds: readonly Id[];
+  /** Used for the names in the repeat-location list. */
+  locations: readonly { id: Id; name: string }[];
   /** The team list of the mock, updated by assign and resolve. */
   teams: Team[];
 }
@@ -172,6 +176,11 @@ const notFound = () => new ApiRequestError(404, "NOT_FOUND", "Laporan tidak dite
 const invalidTransition = (message: string) => new ApiRequestError(409, "INVALID_STATUS_TRANSITION", message);
 const invalidCanonical = (message: string) => new ApiRequestError(409, "INVALID_CANONICAL_REPORT", message);
 
+function assertQueryKeys(query: object, allowed: readonly string[]) {
+  const unknown = Object.keys(query).filter((k) => !allowed.includes(k));
+  if (unknown.length > 0) throw badQuery(`Parameter tidak dikenal: ${unknown.join(", ")}.`);
+}
+
 function assertKeys(body: unknown, allowed: readonly string[]): Record<string, unknown> {
   if (typeof body !== "object" || body === null || Array.isArray(body)) throw badBody("Body harus berupa objek JSON.");
   const unknown = Object.keys(body).filter((k) => !allowed.includes(k));
@@ -222,7 +231,9 @@ function toDetail(report: StoredReport): AdminReportDetail {
   };
 }
 
-export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs): ReportsGateway {
+export function createMockReports(
+  respond: MockRespond, refs: MockReportSeedRefs,
+): { reports: ReportsGateway; dashboard: DashboardGateway } {
   const reports = seedReports(refs);
   let logCounter = 0;
   /** Teams assigned in this session, per report. Seeded reports have none recorded. */
@@ -452,7 +463,54 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     return { data: rows.map(toSummary) };
   }
 
-  return {
+  const isDuplicate = (r: StoredReport) => r.status === "DITOLAK" && r.rejectionReason === "DUPLIKAT";
+  const countBy = <K extends string>(rows: readonly StoredReport[], key: (r: StoredReport) => K) =>
+    rows.reduce<Record<string, number>>((acc, r) => ({ ...acc, [key(r)]: (acc[key(r)] ?? 0) + 1 }), {});
+
+  /** Plays the part of the backend aggregation; the admin UI itself never counts. */
+  function stats(query: DashboardStatsQuery, empty: boolean): ApiData<DashboardStats> {
+    assertQueryKeys(query, ["categoryId", "locationId", "from", "to"]);
+    const [from, to] = [query.from, query.to].map((value) => (value === undefined ? undefined : Date.parse(value)));
+    if (Number.isNaN(from) || Number.isNaN(to)) throw badQuery("Parameter from atau to bukan waktu ISO 8601.");
+    const rows = empty ? [] : reports
+      .filter((r) => !query.categoryId || r.categoryId === query.categoryId)
+      .filter((r) => !query.locationId || r.parkingLocationId === query.locationId)
+      .filter((r) => from === undefined || Date.parse(r.createdAt) >= from)
+      .filter((r) => to === undefined || Date.parse(r.createdAt) <= to);
+    const perLocation = countBy(rows.filter((r) => r.parkingLocationId && !isDuplicate(r)), (r) => r.parkingLocationId!);
+    return {
+      data: {
+        total: rows.length,
+        byStatus: countBy(rows, (r) => r.status),
+        byCategory: countBy(rows, (r) => r.categoryId),
+        duplicateRejected: rows.filter(isDuplicate).length,
+        repeatLocationCount: Object.values(perLocation).filter((n) => n >= 2).length,
+      },
+    };
+  }
+
+  function repeatLocations(query: RepeatLocationsQuery, empty: boolean): ApiData<RepeatLocation[]> {
+    assertQueryKeys(query, ["windowDays", "locationId"]);
+    const windowDays = query.windowDays ?? 90;
+    if (!Number.isInteger(windowDays) || windowDays < 1 || windowDays > 365) {
+      throw badQuery('Parameter "windowDays" harus bernilai antara 1 dan 365.');
+    }
+    const cutoff = Date.now() - windowDays * 86_400_000;
+    const rows = empty ? [] : reports.filter((r) => r.parkingLocationId && !isDuplicate(r)
+      && (!query.locationId || r.parkingLocationId === query.locationId) && Date.parse(r.occurredAt) >= cutoff);
+    const counts = countBy(rows, (r) => r.parkingLocationId!);
+    return {
+      data: Object.entries(counts).filter(([, n]) => n >= 2).map(([locationId, reportCount]) => ({
+        locationId,
+        name: refs.locations.find((l) => l.id === locationId)?.name ?? locationId,
+        reportCount,
+        lastIncidentAt: rows.filter((r) => r.parkingLocationId === locationId).map((r) => r.occurredAt).reduce((a, b) => (a > b ? a : b)),
+        isSuspectedRepeat: true,
+      })),
+    };
+  }
+
+  const reportsGateway: ReportsGateway = {
     list: (query, opts) => respond("read", opts, (empty) => list(query, empty)),
     get: (id, opts) => respond("read", opts, () => ({ data: toDetail(find(id)) })),
     logs: (id, opts) => respond("read", opts, (empty) => ({ data: empty ? [] : structuredClone(find(id).logs) })),
@@ -464,4 +522,9 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
     start: (id, body, opts) => respond("write", opts, () => start(id, body)),
     resolve: (id, fields, opts) => respond("write", opts, () => resolve(id, fields)),
   };
+  const dashboard: DashboardGateway = {
+    stats: (query, opts) => respond("read", opts, (empty) => stats(query, empty)),
+    repeatLocations: (query, opts) => respond("read", opts, (empty) => repeatLocations(query, empty)),
+  };
+  return { reports: reportsGateway, dashboard };
 }

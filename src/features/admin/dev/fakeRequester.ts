@@ -34,6 +34,11 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
     onRequest({ method, path, ...(query ? { query } : {}), ...(described ? { form: described } : body ? { body } : {}) });
 
     const [, resource, id, action] = path.split("/");
+    if (resource === "dashboard" && method === "GET") {
+      // Query values arrive as given; the mock checks the parameter names.
+      return id === "stats" ? backend.dashboard.stats((query ?? {}) as never, { signal })
+        : backend.dashboard.repeatLocations((query ?? {}) as never, { signal });
+    }
     if (resource === "reports") return handleReport(method, id && decodeURIComponent(id), action, query, body, signal);
     const target = resource === "report-categories" ? backend.categories
       : resource === "teams" ? backend.teams

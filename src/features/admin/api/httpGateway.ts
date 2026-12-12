@@ -7,8 +7,8 @@
 import { ApiRequestError, type apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, ParkingLocation, PrivateStatusLog, PublicationRequest,
-  PublicReportSummary, ResolveReportFields, Team,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, DashboardStats, ParkingLocation, PrivateStatusLog,
+  PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
 import type { AdminGateway } from "./gateway";
@@ -122,6 +122,21 @@ function resolveForm(fields: ResolveReportFields): FormData {
 
 export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
   return {
+    dashboard: {
+      stats: async (query, options) => expectItem(await request<ApiData<DashboardStats>>(
+        API_ENDPOINTS.dashboardStats,
+        {
+          method: "GET",
+          query: { categoryId: query.categoryId, locationId: query.locationId, from: query.from, to: query.to },
+          signal: options?.signal,
+        },
+      )),
+      repeatLocations: async (query, options) => expectArray(await request<ApiData<RepeatLocation[]>>(
+        API_ENDPOINTS.repeatLocations,
+        { method: "GET", query: { windowDays: query.windowDays, locationId: query.locationId }, signal: options?.signal },
+      )),
+    },
+
     categories: {
       list: async (options) => expectArray(await request<ApiData<Category[]>>(
         API_ENDPOINTS.categories, { method: "GET", signal: options?.signal },

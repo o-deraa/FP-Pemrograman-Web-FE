@@ -118,6 +118,25 @@ export interface ReviewReportBody {
 }
 
 /**
+ * GET /dashboard/stats (ADMIN). The date bounds apply to when a report was created
+ * (`createdAt`), not when the incident happened.
+ * TODO(Mamet): no query types for the dashboard in src/types/api.ts yet.
+ */
+export interface DashboardStatsQuery {
+  categoryId?: Id;
+  locationId?: Id;
+  /** ISO 8601 with offset, inclusive. */
+  from?: string;
+  to?: string;
+}
+
+/** GET /dashboard/repeat-locations (ADMIN). `windowDays` is 1–365, server default 90. */
+export interface RepeatLocationsQuery {
+  windowDays?: number;
+  locationId?: Id;
+}
+
+/**
  * POST /reports/{id}/start. Optional note, 1–1000 characters after trimming.
  * TODO(Mamet): no request type for this in src/types/api.ts yet.
  */

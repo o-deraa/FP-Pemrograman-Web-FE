@@ -92,6 +92,7 @@ const API_SCENARIOS: Record<MockScenario, string> = {
   "409-kapasitas": "409 tim penuh",
   "409-penugasan": "409 sudah ditugaskan",
   "413": "413 berkas terlalu besar",
+  "429": "429 terlalu banyak",
   "422": "422",
   "503": "503",
   network: "Jaringan putus",

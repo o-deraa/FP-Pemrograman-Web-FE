@@ -1,9 +1,10 @@
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, Id, ParkingLocation, PrivateStatusLog, PublicationRequest,
-  PublicReportSummary, ResolveReportFields, Team,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, DashboardStats, Id, ParkingLocation, PrivateStatusLog,
+  PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
 import type {
-  CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListAdminReportsQuery, ListLocationsQuery,
+  CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, DashboardStatsQuery, ListAdminReportsQuery,
+  ListLocationsQuery, RepeatLocationsQuery,
   ReportDecisionBody, ReviewReportBody, StartReportBody, UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
 } from "./types";
 
@@ -102,7 +103,16 @@ export interface ReportsGateway {
   resolve(id: Id, fields: ResolveReportFields, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
 }
 
+/** D6. Read only; all numbers come from the server and are not recomputed. */
+export interface DashboardGateway {
+  /** GET /dashboard/stats. `byStatus` and `byCategory` only hold keys with a count above 0. */
+  stats(query: DashboardStatsQuery, options?: RequestOptions): Promise<ApiData<DashboardStats>>;
+  /** GET /dashboard/repeat-locations. Counted over `windowDays`; duplicates are left out. */
+  repeatLocations(query: RepeatLocationsQuery, options?: RequestOptions): Promise<ApiData<RepeatLocation[]>>;
+}
+
 export interface AdminGateway {
+  dashboard: DashboardGateway;
   categories: CategoriesGateway;
   locations: LocationsGateway;
   teams: TeamsGateway;
