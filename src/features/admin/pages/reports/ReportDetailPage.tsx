@@ -211,7 +211,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
 
 /** Actions handled by ReportActionDialog; the others have their own dialog. */
 const isDialogAction = (action: ReportAction | null): action is DialogAction =>
-  action === "review" || action === "accept" || action === "reject" || action === "reject-duplicate";
+  action === "review" || action === "accept" || action === "reject" || action === "reject-duplicate" || action === "start";
 
 function ActionsSection({ report, disabled, onAction }: {
   report: AdminReportDetail; disabled: boolean; onAction: (action: ReportAction) => void;
@@ -224,6 +224,9 @@ function ActionsSection({ report, disabled, onAction }: {
           <div className="flex flex-wrap gap-2">
             {actions.includes("assign") && (
               <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("assign")}>Tugaskan tim</button>
+            )}
+            {actions.includes("start") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("start")}>Mulai tindak lanjut</button>
             )}
             {actions.includes("review") && (
               <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("review")}>Mulai tinjau</button>
