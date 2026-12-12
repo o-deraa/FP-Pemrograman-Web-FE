@@ -39,6 +39,14 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
       return id === "stats" ? backend.dashboard.stats((query ?? {}) as never, { signal })
         : backend.dashboard.repeatLocations((query ?? {}) as never, { signal });
     }
+    if (resource === "map" && id === "reports" && action === "admin" && method === "GET") {
+      const { status, includeHistory, ...rest } = query ?? {};
+      return backend.map.markers({
+        ...rest,
+        ...(typeof status === "string" ? { status: status.split(",") } : {}),
+        ...(includeHistory === "true" ? { includeHistory: true } : {}),
+      } as never, { signal });
+    }
     if (resource === "reports") return handleReport(method, id && decodeURIComponent(id), action, query, body, signal);
     const target = resource === "report-categories" ? backend.categories
       : resource === "teams" ? backend.teams

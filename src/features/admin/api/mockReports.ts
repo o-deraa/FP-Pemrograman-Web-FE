@@ -4,17 +4,18 @@ import type {
   AdminReportDetail, ApiData, ApiList, AssignRequest, DashboardStats, Id, PrivateStatusLog, PublicationRequest,
   PublicReportSummary, RepeatLocation, ReportEvidence, ResolveReportFields, Team,
 } from "../../../types/api";
-import type { DashboardGateway, ReportsGateway, RequestOptions } from "./gateway";
+import type { DashboardGateway, MapGateway, ReportsGateway, RequestOptions } from "./gateway";
 import type {
-  DashboardStatsQuery, ListAdminReportsQuery, RepeatLocationsQuery, ReportDecisionBody, ReviewReportBody, StartReportBody,
+  AdminMapQuery, AdminReportMarker, DashboardStatsQuery, ListAdminReportsQuery, RepeatLocationsQuery, ReportDecisionBody, ReviewReportBody, StartReportBody,
 } from "./types";
 
 /**
- * In-memory reports for the dev preview. All data is fictional (SIMULASI). The rules
+ * In-memory reports for the dev preview. All data is fictional (SIMULASI), and the
+ * coordinates are generated from the report number, not taken from real places. The rules
  * follow the backend (`src/modules/reports` in the BE repo, read only): list filters
  * and order, the DIAJUKAN → DITINJAU → TERVERIFIKASI/DITOLAK transitions, canonical
  * report checks, duplicate candidates, publication settings, team assignment with
- * capacity, and resolution with one evidence photo. Body validation is stricter where the
+ * capacity, resolution with one evidence photo, and the admin map markers. Body validation is stricter where the
  * admin UI must never send something (publication fields on TERIMA, empty text).
  */
 
@@ -233,7 +234,7 @@ function toDetail(report: StoredReport): AdminReportDetail {
 
 export function createMockReports(
   respond: MockRespond, refs: MockReportSeedRefs,
-): { reports: ReportsGateway; dashboard: DashboardGateway } {
+): { reports: ReportsGateway; dashboard: DashboardGateway; map: MapGateway } {
   const reports = seedReports(refs);
   let logCounter = 0;
   /** Teams assigned in this session, per report. Seeded reports have none recorded. */
@@ -510,6 +511,51 @@ export function createMockReports(
     };
   }
 
+  /** Team shown on the map: the one assigned in this session, else a fictional seed one. */
+  function markerTeam(report: StoredReport): Id | null {
+    if (report.status !== "DITUGASKAN" && report.status !== "DITINDAKLANJUTI") return null;
+    return assignments.get(report.id)?.[0] ?? refs.teams[reports.indexOf(report) % 3]?.id ?? null;
+  }
+
+  function markers(query: AdminMapQuery, empty: boolean): ApiList<AdminReportMarker> {
+    assertQueryKeys(query, ["status", "includeHistory", "categoryId", "locationId", "page", "limit"]);
+    const { page, limit } = query;
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 500) {
+      throw badQuery("Parameter page atau limit tidak valid.");
+    }
+    if (query.status && (query.status.length === 0 || query.status.some((s) => !REPORT_STATUSES.includes(s)))) {
+      throw badQuery("Parameter status tidak valid.");
+    }
+    if (query.status && !query.includeHistory && query.status.some((s) => s === "SELESAI" || s === "DITOLAK")) {
+      throw badQuery('Status historis "SELESAI" atau "DITOLAK" memerlukan includeHistory=true.');
+    }
+    const statuses: readonly ReportStatus[] = query.status
+      ?? (query.includeHistory ? REPORT_STATUSES : REPORT_STATUSES.filter((s) => s !== "SELESAI" && s !== "DITOLAK"));
+    const matches = empty ? [] : reports
+      .filter((r) => statuses.includes(r.status))
+      .filter((r) => !query.categoryId || r.categoryId === query.categoryId)
+      .filter((r) => !query.locationId || r.parkingLocationId === query.locationId)
+      // Backend default: occurredAt desc, then id asc.
+      .sort((a, b) => (a.occurredAt === b.occurredAt ? (a.id < b.id ? -1 : 1) : a.occurredAt < b.occurredAt ? 1 : -1));
+    const offset = (page - 1) * limit;
+    return {
+      data: matches.slice(offset, offset + limit).map((r): AdminReportMarker => ({
+        id: r.id,
+        publicCode: r.publicCode,
+        title: r.title,
+        status: r.status,
+        categoryId: r.categoryId,
+        occurredAt: r.occurredAt,
+        createdAt: r.createdAt,
+        location: { latitude: r.latitude, longitude: r.longitude },
+        publishLocation: r.publishLocation,
+        locationApproved: r.publicLocationApprovedAt !== null,
+        teamId: markerTeam(r),
+      })),
+      meta: { pagination: { page, limit, total: matches.length, totalPages: Math.ceil(matches.length / limit) } },
+    };
+  }
+
   const reportsGateway: ReportsGateway = {
     list: (query, opts) => respond("read", opts, (empty) => list(query, empty)),
     get: (id, opts) => respond("read", opts, () => ({ data: toDetail(find(id)) })),
@@ -526,5 +572,8 @@ export function createMockReports(
     stats: (query, opts) => respond("read", opts, (empty) => stats(query, empty)),
     repeatLocations: (query, opts) => respond("read", opts, (empty) => repeatLocations(query, empty)),
   };
-  return { reports: reportsGateway, dashboard };
+  const map: MapGateway = {
+    markers: (query, opts) => respond("read", opts, (empty) => markers(query, empty)),
+  };
+  return { reports: reportsGateway, dashboard, map };
 }

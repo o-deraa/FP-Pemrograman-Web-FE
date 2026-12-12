@@ -225,6 +225,7 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
 
   return {
     dashboard: reportModule.dashboard,
+    map: reportModule.map,
     attendants: attendantModule,
 
     categories: {

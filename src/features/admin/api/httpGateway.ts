@@ -13,7 +13,7 @@ import type {
 } from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
 import type { AdminGateway } from "./gateway";
-import type { ReportDecisionBody, ReviewReportBody, StartReportBody } from "./types";
+import type { AdminReportMarker, ReportDecisionBody, ReviewReportBody, StartReportBody } from "./types";
 
 /** Same shape as the shared `apiFetch`: `(path, options) => Promise<T>`. */
 export type AdminRequest = typeof apiFetch;
@@ -45,6 +45,18 @@ function expectPage<T>(response: ApiList<T>): ApiList<T> {
   if (!isObject(response) || !Array.isArray(response.data) || !isObject(response.meta?.pagination)) {
     throw invalidResponse();
   }
+  return response;
+}
+
+/**
+ * A point that is not a pair of numbers would make Leaflet throw with the values in the
+ * message, so it is rejected here with a message that holds no coordinates.
+ */
+function expectMarkers(response: ApiList<AdminReportMarker>): ApiList<AdminReportMarker> {
+  expectPage(response);
+  const valid = response.data.every((marker) => isObject(marker) && isObject(marker.location)
+    && Number.isFinite(marker.location.latitude) && Number.isFinite(marker.location.longitude));
+  if (!valid) throw invalidResponse();
   return response;
 }
 
@@ -135,6 +147,25 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
       repeatLocations: async (query, options) => expectArray(await request<ApiData<RepeatLocation[]>>(
         API_ENDPOINTS.repeatLocations,
         { method: "GET", query: { windowDays: query.windowDays, locationId: query.locationId }, signal: options?.signal },
+      )),
+    },
+
+    map: {
+      markers: async (query, options) => expectMarkers(await request<ApiList<AdminReportMarker>>(
+        API_ENDPOINTS.mapReportsAdmin,
+        {
+          method: "GET",
+          // Listed one by one: no bbox, sortBy, or order.
+          query: {
+            status: query.status && query.status.length > 0 ? query.status.join(",") : undefined,
+            includeHistory: query.includeHistory ? "true" : undefined,
+            categoryId: query.categoryId,
+            locationId: query.locationId,
+            page: query.page,
+            limit: query.limit,
+          },
+          signal: options?.signal,
+        },
       )),
     },
 

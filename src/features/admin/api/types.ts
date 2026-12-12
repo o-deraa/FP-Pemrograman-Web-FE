@@ -182,6 +182,42 @@ export interface UpdateAttendantBody {
   isActive?: boolean;
 }
 
+/**
+ * One point of GET /map/reports/admin (`AdminReportMarker`). `location` is the precise
+ * incident point: ADMIN only, never log it or put it in a URL or storage.
+ * TODO(Mamet): move to src/types/api.ts.
+ */
+export interface AdminReportMarker {
+  id: Id;
+  publicCode: string;
+  title: string;
+  status: ReportStatus;
+  categoryId: Id;
+  occurredAt: string;
+  createdAt: string;
+  location: { latitude: number; longitude: number };
+  publishLocation: boolean;
+  /** Whether `publicLocationApprovedAt` is stored. */
+  locationApproved: boolean;
+  /** Team of one active assignment, or `null`. A report may have more than one. */
+  teamId: Id | null;
+}
+
+/**
+ * Query of GET /map/reports/admin. Without `status` the server sends the five active
+ * statuses, or all seven with `includeHistory`. SELESAI and DITOLAK in `status` also
+ * need `includeHistory`. The admin UI sends no bbox, `sortBy`, or `order`.
+ */
+export interface AdminMapQuery {
+  status?: ReportStatus[];
+  includeHistory?: boolean;
+  categoryId?: Id;
+  locationId?: Id;
+  page: number;
+  /** Server default 200, maximum 500. */
+  limit: number;
+}
+
 /** POST /attendants/{id}/cards (ADMIN). Dates are calendar days (`yyyy-mm-dd`). */
 export interface CreateCardBody {
   cardNumber: string;

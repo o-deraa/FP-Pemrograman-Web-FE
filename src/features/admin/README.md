@@ -1,6 +1,6 @@
 # Konsol Admin
 
-Dashboard, laporan (antrean, detail, moderasi, publikasi, penugasan, penyelesaian), kategori, tim, dan lokasi parkir memanggil API lewat HTTP gateway. **Juru parkir** (`/admin/jukir`) dan **Peta laporan** (`/admin/peta`) masih placeholder ("Modul sedang dikembangkan").
+Dashboard, laporan (antrean, detail, moderasi, publikasi, penugasan, penyelesaian), peta laporan, kategori, tim, lokasi parkir, dan juru parkir memanggil API lewat HTTP gateway.
 
 **Belum pernah diuji ke backend nyata**; sejauh ini hanya dengan data dan respons palsu.
 
@@ -235,6 +235,32 @@ Tombol di detail hanya muncul untuk status yang sah (`pages/reports/reportAction
 1. `from`/`to` di stats menyaring `createdAt`, sedangkan antrean menyaring waktu kejadian. OpenAPI tidak menyebutnya.
 2. `byStatus` hanya memuat status yang jumlahnya di atas 0; tidak tertulis di OpenAPI.
 3. `repeatLocationCount` (semua waktu, mengikuti filter) bisa berbeda dari daftar lokasi berulang (per jendela hari). Daftar itu juga menghitung laporan yang ditolak selain duplikat, dan urutannya tidak ditentukan.
+
+## D8: peta laporan
+
+`/admin/peta` memakai `GET /map/reports/admin` (hanya GET) dengan Leaflet dan `react-leaflet` yang sudah ada di `package.json`. Belum diuji ke backend nyata.
+
+- Filter status (tujuh kotak centang, lima status aktif di awal), kategori, dan lokasi, disimpan di URL. `includeHistory=true` dikirim bila `SELESAI` atau `DITOLAK` dipilih. Tidak ada `sortBy`, `order`, maupun kotak wilayah (bbox).
+- `limit=500` (maksimum server); lebih dari itu dibagi halaman.
+- Marker memakai `divIcon` berwarna dengan singkatan dua huruf dan legenda, tanpa berkas gambar. Klik atau Enter membuka popup berisi tautan ke detail laporan; Escape menutupnya.
+- Daftar titik di bawah peta memuat data yang sama, termasuk untuk titik yang bertumpuk (tidak ada clustering).
+- Animasi zoom dimatikan: Leaflet melempar error bila halaman ditinggalkan saat animasi masih berjalan.
+- Tidak ada penyegaran otomatis, hanya tombol "Muat ulang".
+- Peta dasar dari tile OpenStreetMap, dengan atribusi. Server tile dapat mengetahui wilayah yang sedang dilihat; data laporan tidak ikut terkirim.
+
+### Privasi koordinat
+
+Titik di peta adalah koordinat presisi yang hanya boleh dilihat admin (DEC-014).
+
+- Jangan tulis koordinat ke console, pesan error, URL, atau storage (`localStorage`, `sessionStorage`, dan sejenisnya), dan jangan pakai di halaman publik.
+- Gateway menolak titik yang bukan angka dengan pesan umum, supaya Leaflet tidak melempar error yang memuat nilainya.
+- Data mock memakai koordinat karangan yang dihitung dari nomor laporan, bukan lokasi kejadian nyata.
+
+### Pertanyaan terbuka untuk Ode
+
+- `teamId` hanya satu tim dari penugasan aktif, padahal penugasan menerima beberapa tim; popup menulis "Salah satu tim". Setelah laporan selesai nilainya `null`.
+- Peta tidak punya filter tanggal.
+- Marker tidak memuat lokasi parkir, jadi nama lokasi tidak bisa ditampilkan per titik.
 
 ## Kebutuhan dari file bersama
 
