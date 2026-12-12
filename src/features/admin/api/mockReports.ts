@@ -239,7 +239,7 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
   }
 
   function list(query: ListAdminReportsQuery, empty: boolean): ApiList<PublicReportSummary> {
-    const unknown = Object.keys(query).filter((k) => !["search", "status", "categoryId", "locationId", "page", "limit"].includes(k));
+    const unknown = Object.keys(query).filter((k) => !["search", "status", "categoryId", "locationId", "occurredFrom", "occurredTo", "page", "limit"].includes(k));
     if (unknown.length > 0) throw badQuery(`Parameter tidak dikenal: ${unknown.join(", ")}.`);
     const { page, limit } = query;
     if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
@@ -250,10 +250,20 @@ export function createMockReports(respond: MockRespond, refs: MockReportSeedRefs
       throw badQuery("Parameter status tidak valid.");
     }
     const search = (query.search ?? "").trim().toLowerCase();
+    const [from, to] = [query.occurredFrom, query.occurredTo].map((value) => {
+      if (value === undefined) return undefined;
+      const time = Date.parse(value);
+      if (Number.isNaN(time)) throw badQuery("Parameter occurredFrom atau occurredTo bukan waktu ISO 8601.");
+      return time;
+    });
+    if (from !== undefined && to !== undefined && from > to) throw badQuery("occurredFrom tidak boleh sesudah occurredTo.");
     const matches = empty ? [] : reports
       .filter((r) => statuses.length === 0 || statuses.includes(r.status))
       .filter((r) => !query.categoryId || r.categoryId === query.categoryId)
       .filter((r) => !query.locationId || r.parkingLocationId === query.locationId)
+      // Both bounds are inclusive, as in the backend.
+      .filter((r) => from === undefined || Date.parse(r.occurredAt) >= from)
+      .filter((r) => to === undefined || Date.parse(r.occurredAt) <= to)
       .filter((r) => !search || [r.title, r.publicCode, r.publicDescription ?? ""].some((t) => t.toLowerCase().includes(search)))
       // Same order as the backend default: createdAt desc, then id asc.
       .sort((a, b) => (a.createdAt === b.createdAt ? (a.id < b.id ? -1 : 1) : a.createdAt < b.createdAt ? 1 : -1));
