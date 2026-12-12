@@ -7,7 +7,8 @@
 import { ApiRequestError, type apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, DashboardStats, ParkingLocation, PrivateStatusLog,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Attendant, AttendantCard, AttendantPlacement, Category,
+  DashboardStats, ParkingLocation, PrivateStatusLog,
   PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
@@ -225,6 +226,67 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
       )),
       resolve: async (id, fields, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
         API_ENDPOINTS.resolve(id), { method: "POST", body: resolveForm(fields), signal: options?.signal },
+      )),
+    },
+
+    attendants: {
+      list: async (query, options) => expectPage(await request<ApiList<Attendant>>(
+        API_ENDPOINTS.attendants,
+        {
+          method: "GET",
+          query: {
+            code: query.code,
+            name: query.name,
+            locationId: query.locationId,
+            page: query.page,
+            limit: query.limit,
+          },
+          signal: options?.signal,
+        },
+      )),
+      get: async (id, options) => expectItem(await request<ApiData<Attendant>>(
+        API_ENDPOINTS.attendant(id), { method: "GET", signal: options?.signal },
+      )),
+      create: async (body, options) => expectItem(await request<ApiData<Attendant>>(
+        API_ENDPOINTS.attendants,
+        {
+          method: "POST",
+          // No sourceType: the backend always stores SIMULASI.
+          body: defined({ code: body.code, name: body.name }),
+          signal: options?.signal,
+        },
+      )),
+      update: async (id, body, options) => expectItem(await request<ApiData<Attendant>>(
+        API_ENDPOINTS.attendant(id),
+        { method: "PATCH", body: defined({ name: body.name, isActive: body.isActive }), signal: options?.signal },
+      )),
+      cards: async (id, options) => expectArray(await request<ApiData<AttendantCard[]>>(
+        API_ENDPOINTS.attendantCards(id), { method: "GET", signal: options?.signal },
+      )),
+      createCard: async (id, body, options) => expectItem(await request<ApiData<AttendantCard>>(
+        API_ENDPOINTS.attendantCards(id),
+        {
+          method: "POST",
+          body: defined({
+            cardNumber: body.cardNumber, validFrom: body.validFrom, validUntil: body.validUntil, status: body.status,
+          }),
+          signal: options?.signal,
+        },
+      )),
+      updateCard: async (id, cardId, body, options) => expectItem(await request<ApiData<AttendantCard>>(
+        API_ENDPOINTS.attendantCard(id, cardId),
+        { method: "PATCH", body: defined({ status: body.status, validUntil: body.validUntil }), signal: options?.signal },
+      )),
+      placements: async (id, options) => expectArray(await request<ApiData<AttendantPlacement[]>>(
+        API_ENDPOINTS.attendantPlacements(id), { method: "GET", signal: options?.signal },
+      )),
+      createPlacement: async (id, body, options) => expectItem(await request<ApiData<AttendantPlacement>>(
+        API_ENDPOINTS.attendantPlacements(id),
+        { method: "POST", body: defined({ locationId: body.locationId, startAt: body.startAt }), signal: options?.signal },
+      )),
+      endPlacement: async (id, placementId, body, options) => expectItem(await request<ApiData<AttendantPlacement>>(
+        API_ENDPOINTS.attendantPlacementEnd(id, placementId),
+        { method: "POST", body: { endAt: body.endAt }, signal: options?.signal },
       )),
     },
 

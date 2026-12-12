@@ -106,6 +106,21 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 - **`activeAssignmentCount`** akan dijadikan wajib di OpenAPI. Sampai kontraknya berubah, UI tetap menangani kasus field ini tidak ada.
 - **`addressNote`**: tidak dikirim saat POST. Pada PATCH, tidak dikirim = tidak berubah, `null` = dikosongkan, dan `""` tidak boleh dikirim. OpenAPI akan diperbaiki Ode.
 
+## D2 lanjutan: juru parkir, KTA, penempatan
+
+| Modul | Halaman | Sumber data |
+|---|---|---|
+| Juru parkir | `/admin/jukir`, `/admin/jukir/{id}` | HTTP (belum diuji ke backend nyata) |
+
+- Daftar memakai `GET /attendants` (publik, DTO tersanitasi) dengan filter `code`, `name`, `locationId` dan pagination server. Filter tersimpan di URL.
+- Detail memakai `GET /attendants/{id}`; KTA dan penempatan memakai endpoint ADMIN `GET /attendants/{id}/cards` dan `/placements`, yang memuat nomor KTA lengkap (hanya di konsol admin; endpoint verifikasi publik tetap bertopeng).
+- Tambah jukir: `POST /attendants` hanya `code`, `name`; `sourceType` tidak dikirim karena selalu SIMULASI. Kode unik, duplikat 409.
+- Ubah profil: `PATCH /attendants/{id}` hanya `name` dan/atau `isActive`. Kode tidak dapat diubah, dan tidak ada DELETE di kontrak, jadi jukir hanya dinonaktifkan.
+- KTA: `POST /attendants/{id}/cards` (`cardNumber`, `validFrom`, `validUntil`, `status`) dan `PATCH /attendants/{id}/cards/{cardId}` (`status` dan/atau `validUntil`; nomor dan tanggal mulai tidak dapat diubah). Tanggal adalah hari kalender; akhir tidak boleh mendahului mulai. Nomor duplikat 409.
+- Penempatan: `POST /attendants/{id}/placements` (`locationId`, `startAt`) membuat penempatan terbuka, dan `POST /attendants/{id}/placements/{placementId}/end` (`endAt`) menutupnya tanpa menghapus riwayat. Server yang memeriksa jukir aktif, lokasi RESMI_AKTIF, KTA aktif pada tanggal mulai, dan tumpang tindih interval; 409 tampil di dialog konfirmasi dan isian tidak hilang. Satu penempatan berjalan pada satu waktu ditampilkan sebagai pembatas di UI.
+- Tanggal-waktu penempatan dimasukkan dan ditampilkan dalam WIB (`datetime-local` + offset `+07:00`), sama dengan waktu di tabel lain.
+- Semua mutasi lewat `useConfirmAction` (konfirmasi, sekali jalan, pesan sukses hanya setelah respons sukses).
+
 ## D3: laporan
 
 Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `ReportsGateway` (mock dan HTTP). Belum diuji ke backend nyata.
@@ -156,6 +171,7 @@ Mengatur titik lokasi publik dan teks publik dari detail laporan lewat `PATCH /r
 - Teks publik terisi teks publik saat ini, tidak pernah uraian asli. Mengosongkannya menarik teks (`publicDescription: null`).
 - Alasan perubahan wajib, 1–1000 karakter setelah di-trim; dicatat di audit log.
 - Hanya field yang berubah yang dikirim, dan `""` tidak pernah dikirim. Tanpa perubahan, tombol simpan nonaktif.
+- **Pratinjau publik** di dalam dialog memperlihatkan apa yang akan tampil ke publik setelah disimpan: judul, kode laporan, teks publik yang akan dipakai, dan keterangan apakah titik persis ditampilkan. Pratinjau diberi label jelas ("Pratinjau perubahan, belum disimpan" atau "Sama dengan data tersimpan") dan hanya memakai field publik; uraian asli, identitas pelapor, bukti foto, dan kunci storage tidak pernah masuk pratinjau.
 - Pengingat privasi mengikuti dokumen backend (uraian asli tidak disalin; tanpa identitas pelapor, NIK, alamat rumah, nomor pribadi, atau riwayat tuduhan personal). Tidak ada deteksi otomatis.
 
 Dialog Verifikasi (D3) tidak berubah: verifikasi tidak menerbitkan apa pun.
