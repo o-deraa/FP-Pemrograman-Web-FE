@@ -179,6 +179,20 @@ Tombol di detail hanya muncul untuk status yang sah (`pages/reports/reportAction
 1. `AdminReportDetail` tidak memuat penugasan atau hasil tindak lanjut, jadi konsol tidak bisa menampilkan tim yang ditugaskan. Jejaknya hanya catatan di riwayat.
 2. Tim nonaktif dijawab 409 `CONFLICT`, yang tidak tertulis di OpenAPI untuk assign.
 
+## D6: dashboard
+
+`/admin` menampilkan angka dari `GET /dashboard/stats` dan daftar dari `GET /dashboard/repeat-locations`, persis seperti dikirim server; tidak ada persentase atau hitung ulang di browser. Belum diuji ke backend nyata.
+
+- **Filter:** kategori, lokasi, dan tanggal **laporan dibuat** (`from`/`to`, hari WIB). Jendela 30/90/180/365 hari (bawaan 90) hanya untuk lokasi berulang, yang juga hanya mengikuti filter lokasi.
+- **Status:** ketujuh status selalu ditampilkan; yang tidak dikirim server ditulis 0. Kategori tanpa laporan tidak ditampilkan.
+- **Penyegaran** (`hooks/usePolling.ts`, hanya GET): tiap 30 detik saat tab aktif. Request berikutnya dijadwalkan setelah yang sebelumnya selesai. Tab tersembunyi: tidak ada request. 401/403: berhenti dan angka disembunyikan. 429: menunggu `Retry-After`; tanpa header itu berhenti. Error lain: angka terakhir tetap tampil dengan peringatan dan dicoba lagi.
+
+### Pertanyaan terbuka untuk Ode
+
+1. `from`/`to` di stats menyaring `createdAt`, sedangkan antrean menyaring waktu kejadian. OpenAPI tidak menyebutnya.
+2. `byStatus` hanya memuat status yang jumlahnya di atas 0; tidak tertulis di OpenAPI.
+3. `repeatLocationCount` (semua waktu, mengikuti filter) bisa berbeda dari daftar lokasi berulang (per jendela hari). Daftar itu juga menghitung laporan yang ditolak selain duplikat, dan urutannya tidak ditentukan.
+
 ## Kebutuhan dari file bersama
 
 Route dan endpoint yang masih kurang ada di komentar TODO pada [`paths.ts`](./paths.ts).

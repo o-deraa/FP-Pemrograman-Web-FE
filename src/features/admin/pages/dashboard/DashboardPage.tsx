@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
+import { ApiRequestError } from "../../../../api/client";
+import { describeAdminError } from "../../api/errors";
 import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
@@ -7,7 +9,8 @@ import { SelectField, TextField } from "../../components/fields";
 import { ApiErrorState, GatewayMissingState, LoadingState } from "../../components/states";
 import { buttonClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { wibDayEnd, wibDayStart } from "../../utils/format";
+import { POLL_INTERVAL_MS, usePolling, type PollPause } from "../../hooks/usePolling";
+import { formatDateTime, wibDayEnd, wibDayStart } from "../../utils/format";
 import { REPORT_DISCLAIMER } from "../reports/reportText";
 import { loadDashboard } from "./dashboardData";
 import { RepeatLocationsSection, StatsSections } from "./DashboardSections";
@@ -30,6 +33,15 @@ export function DashboardPage() {
     );
   }
   return <DashboardContent gateway={gateway} />;
+}
+
+function pauseText(paused: PollPause, error: unknown): string {
+  if (paused === "stopped") return "Pembaruan otomatis dihentikan.";
+  if (paused === "waiting") {
+    const seconds = error instanceof ApiRequestError ? error.retryAfter : undefined;
+    return `Server meminta jeda${seconds ? ` ${seconds} detik` : ""}; pembaruan otomatis dilanjutkan sesudahnya.`;
+  }
+  return `Diperbarui otomatis tiap ${POLL_INTERVAL_MS / 1000} detik saat tab aktif.`;
 }
 
 /** Filters kept in the URL; anything malformed there is ignored. */
@@ -78,7 +90,8 @@ function DashboardContent({ gateway }: { gateway: AdminGateway }) {
     { signal },
   ), [gateway, categoryId, locationId, from, to, windowDays]);
   // A reversed range sends nothing until the dates are fixed.
-  const dashboard = useAsyncData(rangeError ? null : loader);
+  const dashboard = usePolling(rangeError ? null : loader);
+  const waiting = dashboard.paused === "waiting";
 
   return (
     <>
@@ -105,13 +118,28 @@ function DashboardContent({ gateway }: { gateway: AdminGateway }) {
 
       {dashboard.status === "idle" && <p role="status" className="text-sm text-slate-700">Perbaiki rentang tanggal untuk memuat angka.</p>}
       {dashboard.status === "loading" && <LoadingState label="Memuat dashboard…" />}
-      {dashboard.status === "error" && <ApiErrorState error={dashboard.error} onRetry={dashboard.reload} />}
+      {dashboard.status === "error" && (
+        <div className="space-y-3">
+          {/* While the server asks to wait, a retry button would do nothing. */}
+          <ApiErrorState error={dashboard.error} onRetry={waiting ? undefined : dashboard.reload} />
+          {dashboard.paused && <p role="status" className="text-center text-sm text-slate-700">{pauseText(dashboard.paused, dashboard.error)}</p>}
+        </div>
+      )}
       {dashboard.status === "success" && dashboard.data && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={buttonClass.secondary} onClick={dashboard.reload} disabled={dashboard.refreshing}>Muat ulang</button>
-            {dashboard.refreshing && <p role="status" className="text-sm text-slate-600">Memperbarui angka…</p>}
+            <button type="button" className={buttonClass.secondary} onClick={dashboard.reload} disabled={dashboard.running || waiting}>Muat ulang</button>
+            <p className="text-sm text-slate-600">
+              {dashboard.updatedAt && <>Terakhir diperbarui {formatDateTime(new Date(dashboard.updatedAt).toISOString())}. </>}
+              {pauseText(dashboard.paused, dashboard.error)}
+            </p>
+            {dashboard.running && <p role="status" className="text-sm text-slate-600">Memperbarui angka…</p>}
           </div>
+          {dashboard.error !== undefined && (
+            <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm wrap-anywhere text-amber-950">
+              Gagal memperbarui angka: {describeAdminError(dashboard.error).message} Angka di bawah adalah hasil terakhir.
+            </p>
+          )}
           <StatsSections stats={dashboard.data.stats} categories={categories.data?.data ?? []} />
           <RepeatLocationsSection rows={dashboard.data.repeatLocations} windowDays={Number(windowDays)} />
         </div>
