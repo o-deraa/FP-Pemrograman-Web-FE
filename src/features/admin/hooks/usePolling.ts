@@ -22,8 +22,13 @@ interface PollState<T> {
   paused: PollPause;
 }
 
+export interface PollOptions {
+  /** Time between two finished and started requests. Defaults to `POLL_INTERVAL_MS`. */
+  intervalMs?: number;
+}
+
 /**
- * Loads read-only (GET) data now and again every `POLL_INTERVAL_MS`.
+ * Loads read-only (GET) data now and again every `intervalMs` (default `POLL_INTERVAL_MS`).
  *
  * - The next request is scheduled only after the previous one finished, so requests
  *   never stack up.
@@ -31,7 +36,11 @@ interface PollState<T> {
  * - 401/403 stop refreshing and drop the data. 429 waits for Retry-After, and stops
  *   when there is none. Other errors keep the last data and try again later.
  */
-export function usePolling<T>(loader: ((signal: AbortSignal) => Promise<T>) | null) {
+export function usePolling<T>(
+  loader: ((signal: AbortSignal) => Promise<T>) | null,
+  options: PollOptions = {},
+) {
+  const intervalMs = options.intervalMs ?? POLL_INTERVAL_MS;
   const [state, setState] = useState<PollState<T>>({ loader, running: false, paused: null });
   // Outlives a loader change, so changing a filter cannot bypass Retry-After.
   const blockedRef = useRef<{ until: number; error: unknown }>({ until: 0, error: null });
@@ -69,14 +78,14 @@ export function usePolling<T>(loader: ((signal: AbortSignal) => Promise<T>) | nu
       try {
         const data = await loader(controller.signal);
         if (controller.signal.aborted) return;
-        nextAt = Date.now() + POLL_INTERVAL_MS;
+        nextAt = Date.now() + intervalMs;
         setState({ loader, data, updatedAt: Date.now(), running: false, paused: null });
       } catch (error) {
         if (controller.signal.aborted) return;
         const status = error instanceof ApiRequestError ? error.status : undefined;
         const retryAfter = error instanceof ApiRequestError ? error.retryAfter : undefined;
         let paused: PollPause = null;
-        nextAt = Date.now() + POLL_INTERVAL_MS;
+        nextAt = Date.now() + intervalMs;
         if (status === 429 && retryAfter) {
           paused = "waiting";
           blockedRef.current = { until: Date.now() + retryAfter * 1000, error };
@@ -111,7 +120,7 @@ export function usePolling<T>(loader: ((signal: AbortSignal) => Promise<T>) | nu
       document.removeEventListener("visibilitychange", onVisibility);
       reloadRef.current = () => {};
     };
-  }, [loader]);
+  }, [loader, intervalMs]);
 
   const reload = useCallback(() => reloadRef.current(), []);
   const current: PollState<T> = state.loader === loader ? state : { loader, running: false, paused: null };

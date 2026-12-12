@@ -243,9 +243,11 @@ Tombol di detail hanya muncul untuk status yang sah (`pages/reports/reportAction
 - Filter status (tujuh kotak centang, lima status aktif di awal), kategori, dan lokasi, disimpan di URL. `includeHistory=true` dikirim bila `SELESAI` atau `DITOLAK` dipilih. Tidak ada `sortBy`, `order`, maupun kotak wilayah (bbox).
 - `limit=500` (maksimum server); lebih dari itu dibagi halaman.
 - Marker memakai `divIcon` berwarna dengan singkatan dua huruf dan legenda, tanpa berkas gambar. Klik atau Enter membuka popup berisi tautan ke detail laporan; Escape menutupnya.
-- Daftar titik di bawah peta memuat data yang sama, termasuk untuk titik yang bertumpuk (tidak ada clustering).
+- Laporan pada koordinat yang sama digambar sebagai satu marker bertanda jumlah (`pages/map/markerGroups.ts`). Klik atau Enter memisahkannya menjadi lingkaran marker, dan tiap marker tetap membuka popupnya. Pemisahan memakai geseran layar pada `iconAnchor`, jadi koordinat yang dikirim ke Leaflet tidak pernah diubah. Marker bertumpuk tetap bisa ditutup dengan Escape atau klik peta.
+- Daftar titik di bawah peta memuat data yang sama, termasuk semua laporan yang bertumpuk, sehingga keyboard dan pembaca layar selalu punya jalan ke tiap laporan tanpa memisahkan marker.
 - Animasi zoom dimatikan: Leaflet melempar error bila halaman ditinggalkan saat animasi masih berjalan.
-- Tidak ada penyegaran otomatis, hanya tombol "Muat ulang".
+- Penyegaran otomatis tiap 30 detik (`MAP_REFRESH_INTERVAL_MS` di `pages/map/AdminMapPage.tsx`) memakai `hooks/usePolling.ts`: satu request pada satu waktu, berhenti saat tab disembunyikan, langsung menyegarkan saat tab aktif lagi, dan tidak menampilkan jawaban request lama. Tombol "Muat ulang" tetap ada. 401/403 menyembunyikan titik, 429 menunggu `Retry-After`.
+- `npm test` (Vitest) menguji `filterQuery.ts`, `markerGroups.ts`, dan `usePolling.ts`.
 - Peta dasar dari tile OpenStreetMap, dengan atribusi. Server tile dapat mengetahui wilayah yang sedang dilihat; data laporan tidak ikut terkirim.
 
 ### Privasi koordinat
