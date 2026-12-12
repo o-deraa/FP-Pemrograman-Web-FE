@@ -153,8 +153,8 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
         )}
       />
 
-      <fieldset className="mb-4 rounded-xl border border-slate-200 bg-white p-4">
-        <legend className="px-1 text-sm font-medium text-slate-800">Waktu kejadian</legend>
+      <fieldset className="mb-4 rounded-card border border-kapur-200 bg-kapur-0 p-4">
+        <legend className="px-1 text-sm font-medium text-kapur-900">Waktu kejadian</legend>
         <div className="grid gap-3 md:grid-cols-2">
           <TextField
             label="Dari tanggal"
@@ -191,7 +191,7 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
 
       {list.status === "loading" && <LoadingState label="Memuat antrean laporan…" />}
       {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}
-      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
+      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-kapur-500">Memperbarui daftar…</p>}
       {hasData && pagination && pagination.total === 0 && (
         !narrowed && allStatuses ? (
           <EmptyState title="Belum ada laporan">Belum ada laporan dari masyarakat.</EmptyState>
@@ -221,12 +221,12 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
       )}
       {hasData && pagination && items.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-kapur-200 text-sm">
               <caption className="sr-only">
                 Antrean laporan dugaan pelanggaran, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-slate-50 text-left text-slate-700">
+              <thead className="bg-kapur-25 text-left text-kapur-700">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Laporan</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Status</th>
@@ -235,19 +235,19 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                   <th scope="col" className="px-4 py-3 font-semibold">Diterima</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-kapur-200">
                 {items.map((report) => (
                   <tr key={report.id}>
                     <th scope="row" className="min-w-56 px-4 py-3 text-left font-normal">
-                      <Link to={ADMIN_PATHS.reportDetail(report.id)} state={linkState} className="font-medium text-teal-800 underline">
+                      <Link to={ADMIN_PATHS.reportDetail(report.id)} state={linkState} className="font-medium text-laut-700 underline">
                         {report.title}
                       </Link>
-                      <span className="mt-0.5 block text-xs text-slate-600">{report.publicCode}</span>
+                      <span className="mt-0.5 block text-xs text-kapur-500">{report.publicCode}</span>
                     </th>
                     <td className="px-4 py-3">
                       <ReportStatusBadge status={report.status} />
                       {report.rejectionReason && (
-                        <span className="mt-1 block text-xs text-slate-600">{REJECTION_REASON_LABELS[report.rejectionReason]}</span>
+                        <span className="mt-1 block text-xs text-kapur-500">{REJECTION_REASON_LABELS[report.rejectionReason]}</span>
                       )}
                     </td>
                     <td className="px-4 py-3">{categoryNames.get(report.categoryId) ?? "Kategori tidak dikenal"}</td>

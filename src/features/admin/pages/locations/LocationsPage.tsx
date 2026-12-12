@@ -171,7 +171,7 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
 
       {list.status === "loading" && <LoadingState label="Memuat lokasi…" />}
       {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}
-      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
+      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-kapur-500">Memperbarui daftar…</p>}
       {hasData && pagination && pagination.total === 0 && !filtered && (
         <EmptyState title="Belum ada lokasi">Tambahkan lokasi pertama dengan tombol "Tambah lokasi".</EmptyState>
       )}
@@ -193,12 +193,12 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
       )}
       {hasData && pagination && items.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-kapur-200 text-sm">
               <caption className="sr-only">
                 Daftar lokasi parkir simulasi, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-slate-50 text-left text-slate-700">
+              <thead className="bg-kapur-25 text-left text-kapur-700">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Kode</th>
@@ -208,16 +208,16 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
                   <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-kapur-200">
                 {items.map((location) => (
                   <tr key={location.id}>
-                    <th scope="row" className="min-w-48 px-4 py-3 text-left font-medium text-slate-900">
+                    <th scope="row" className="min-w-48 px-4 py-3 text-left font-medium text-kapur-900">
                       {location.name}
                     </th>
                     <td className="whitespace-nowrap px-4 py-3">{location.code}</td>
                     <td className="px-4 py-3"><LocationStatusBadge status={location.status} /></td>
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums">{location.latitude}, {location.longitude}</td>
-                    <td className="px-4 py-3 text-xs font-semibold text-amber-900">{location.sourceType}</td>
+                    <td className="px-4 py-3 text-xs font-semibold text-st-ditinjau-fg">{location.sourceType}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
                         <button

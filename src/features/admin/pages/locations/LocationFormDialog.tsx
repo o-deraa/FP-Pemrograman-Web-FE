@@ -115,7 +115,7 @@ function CreateForm({ onClose, onSubmit }: { onClose: () => void; onSubmit: (bod
         />
       </div>
       <SelectField label="Status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={setStatus} hint={<LocationStatusHelp />} />
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-kapur-500">
         Koordinat tidak dapat diubah setelah disimpan. Sumber data ditetapkan server sebagai SIMULASI.
         Catatan alamat dapat ditambahkan lewat "Ubah" setelah lokasi tersimpan.
       </p>
@@ -155,12 +155,12 @@ function EditForm({ location, onClose, onSubmit }: EditFormProps) {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <dl className="grid gap-x-4 gap-y-2 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-2">
-        <div><dt className="text-slate-600">Kode</dt><dd className="font-medium break-all">{location.code}</dd></div>
-        <div><dt className="text-slate-600">Sumber data</dt><dd className="font-medium">{location.sourceType}</dd></div>
-        <div><dt className="text-slate-600">Latitude</dt><dd className="font-medium tabular-nums">{location.latitude}</dd></div>
-        <div><dt className="text-slate-600">Longitude</dt><dd className="font-medium tabular-nums">{location.longitude}</dd></div>
-        <p className="text-xs text-slate-600 sm:col-span-2">Kode dan koordinat tidak dapat diubah.</p>
+      <dl className="grid gap-x-4 gap-y-2 rounded-control bg-kapur-25 p-3 text-sm sm:grid-cols-2">
+        <div><dt className="text-kapur-500">Kode</dt><dd className="font-medium break-all">{location.code}</dd></div>
+        <div><dt className="text-kapur-500">Sumber data</dt><dd className="font-medium">{location.sourceType}</dd></div>
+        <div><dt className="text-kapur-500">Latitude</dt><dd className="font-medium tabular-nums">{location.latitude}</dd></div>
+        <div><dt className="text-kapur-500">Longitude</dt><dd className="font-medium tabular-nums">{location.longitude}</dd></div>
+        <p className="text-xs text-kapur-500 sm:col-span-2">Kode dan koordinat tidak dapat diubah.</p>
       </dl>
       <TextField
         label="Nama lokasi" required value={name} autoComplete="off" error={errors.name}
@@ -180,11 +180,11 @@ function EditForm({ location, onClose, onSubmit }: EditFormProps) {
         hint={`Maksimal ${LIMITS.addressNote} karakter. Kosongkan kolom ini untuk menghapus catatan alamat.`}
       />
       {noteEmptied && (
-        <p role="status" className="text-sm font-medium text-amber-800">
+        <p role="status" className="text-sm font-medium text-st-ditinjau-fg">
           Catatan alamat akan dihapus setelah disimpan.
         </p>
       )}
-      {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}
+      {unchanged && <p className="text-sm text-kapur-700">Belum ada perubahan untuk disimpan.</p>}
       <FormButtons onClose={onClose} submitLabel="Tinjau perubahan" disabled={unchanged} />
     </form>
   );

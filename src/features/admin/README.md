@@ -4,6 +4,14 @@ Dashboard, laporan (antrean, detail, moderasi, publikasi, penugasan, penyelesaia
 
 **Belum pernah diuji ke backend nyata**; sejauh ini hanya dengan data dan respons palsu.
 
+## Sistem desain (jaga-parkir-admin-uiux-spec.md)
+
+Token warna, radius, elevasi, dan font ada di `@theme` pada `src/index.css` (`kapur-*`, `laut-*`, `st-*-fg/-bg`). Semuanya hanya dipakai di dalam `.admin-shell`, sehingga halaman warga tidak berubah. Tipografi: Inter untuk isi, Plus Jakarta Sans untuk judul. Komponen bersama: `components/ui.ts` (tombol, tautan), `badges.tsx` (chip status dengan ikon), `fields.tsx`, `states.tsx`, `icons.tsx` (set ikon gambar tangan, tanpa dependensi).
+
+Shell mengikuti spesifikasi 3.1: header 60 px dengan breadcrumb, chip "Mode simulasi", nama dan chip ADMIN; sidebar 248 px yang bisa diciutkan ke rail 72 px (pilihan disimpan di `localStorage`); strip simulasi di footer; navigasi bawah 4 tombol di bawah 768 px. Halaman peta mengikuti 4.4: panel filter 280 px, sakelar Peta/Daftar di URL (`view`), hitungan "N titik bertumpuk", keterangan "Diperbarui … otomatis setiap 30 detik", tombol "Coba lagi" untuk tile yang gagal, dan titik sentuh marker 44 px.
+
+Belum dikerjakan dari spesifikasi: drawer untuk formulir master data, panel tiga kolom di tab Publikasi, stepper di tab Penugasan, dan state sesi A2 sampai A4 (butuh endpoint perpanjangan sesi yang belum ada di backend).
+
 ## Pemasangan
 
 Sudah dipasang di `src/App.tsx` (komponen `AdminApp`), yang mengubah nilai `useAuth()` menjadi `AdminSession` lalu merender `<AdminRoutes session={session} headerActions={...} />`. Tidak ada yang perlu ditambahkan di sana.

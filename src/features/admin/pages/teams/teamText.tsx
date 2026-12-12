@@ -8,7 +8,7 @@ import type { Team } from "../../../../types/api";
 export function TeamDeactivationNote({ team }: { team: Team }) {
   const active = team.activeAssignmentCount;
   return (
-    <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+    <div className="mt-3 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-st-ditinjau-fg">
       {active !== undefined && active > 0 ? (
         <p>
           Tim ini masih memiliki <strong>{active} penugasan aktif</strong>. Menonaktifkan tetap
@@ -44,7 +44,7 @@ export function TeamLoad({ team }: { team: Team }) {
           : `${active} penugasan aktif dari kapasitas ${team.maxActiveAssignments}`}
       </span>
       {full && (
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Penuh</span>
+        <span className="rounded-full bg-st-ditinjau-bg px-2 py-0.5 text-xs font-semibold text-st-ditinjau-fg">Penuh</span>
       )}
     </span>
   );

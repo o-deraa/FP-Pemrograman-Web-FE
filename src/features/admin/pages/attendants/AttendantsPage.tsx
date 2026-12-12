@@ -102,16 +102,16 @@ function AttendantsContent({ gateway }: { gateway: AdminGateway }) {
     return (
       <tr key={attendant.id}>
         <th scope="row" className="px-4 py-3 text-left font-normal">
-          <Link to={ADMIN_PATHS.attendantDetail(attendant.id)} state={{ queueSearch: "" }} className="font-medium text-teal-800 underline">
+          <Link to={ADMIN_PATHS.attendantDetail(attendant.id)} state={{ queueSearch: "" }} className="font-medium text-laut-700 underline">
             {attendant.name}
           </Link>
-          <span className="mt-0.5 block text-xs text-slate-600">{attendant.code}</span>
+          <span className="mt-0.5 block text-xs text-kapur-500">{attendant.code}</span>
         </th>
         <td className="px-4 py-3"><ActiveBadge isActive={attendant.isActive} /></td>
         <td className="px-4 py-3">{cardStatusLabel(attendant.cardStatus)}</td>
         <td className="px-4 py-3">
           {attendant.currentLocations.length === 0
-            ? <span className="text-slate-600">Tidak ada penempatan berjalan</span>
+            ? <span className="text-kapur-500">Tidak ada penempatan berjalan</span>
             : attendant.currentLocations.map((location) => location.name).join(", ")}
         </td>
       </tr>
@@ -134,28 +134,28 @@ function AttendantsContent({ gateway }: { gateway: AdminGateway }) {
       <form
         role="search"
         aria-label="Cari juru parkir"
-        className="mb-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-2 lg:grid-cols-4 lg:items-end"
+        className="mb-4 grid gap-3 rounded-card border border-kapur-200 bg-kapur-0 p-4 md:grid-cols-2 lg:grid-cols-4 lg:items-end"
         onSubmit={(event) => { event.preventDefault(); }}
       >
         <div>
-          <label htmlFor={codeId} className="block text-sm font-medium text-slate-800">Kode jukir</label>
+          <label htmlFor={codeId} className="block text-sm font-medium text-kapur-900">Kode jukir</label>
           <input
             id={codeId}
             value={code}
             maxLength={CODE_MAX}
             placeholder="Contoh JKR-001"
             onChange={(event) => setExtra("code", event.target.value)}
-            className={`mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm ${focusRing}`}
+            className={`mt-1 block w-full rounded-control border border-kapur-300 bg-kapur-0 px-3 py-2 text-sm ${focusRing}`}
           />
         </div>
         <div>
-          <label htmlFor={nameId} className="block text-sm font-medium text-slate-800">Nama</label>
+          <label htmlFor={nameId} className="block text-sm font-medium text-kapur-900">Nama</label>
           <input
             id={nameId}
             value={q}
             placeholder="Sebagian nama"
             onChange={(event) => setSearch(event.target.value)}
-            className={`mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm ${focusRing}`}
+            className={`mt-1 block w-full rounded-control border border-kapur-300 bg-kapur-0 px-3 py-2 text-sm ${focusRing}`}
           />
         </div>
         <SelectField
@@ -176,11 +176,11 @@ function AttendantsContent({ gateway }: { gateway: AdminGateway }) {
         </div>
       </form>
 
-      <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{ATTENDANT_DISCLAIMER}</p>
+      <p className="mb-4 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">{ATTENDANT_DISCLAIMER}</p>
 
       {list.status === "loading" && <LoadingState label="Memuat jukir…" />}
       {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}
-      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
+      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-kapur-500">Memperbarui daftar…</p>}
       {hasData && pagination && pagination.total === 0 && (
         narrowed
           ? (
@@ -203,12 +203,12 @@ function AttendantsContent({ gateway }: { gateway: AdminGateway }) {
       )}
       {hasData && pagination && items.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-kapur-200 text-sm">
               <caption className="sr-only">
                 Daftar juru parkir, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-slate-50 text-left text-slate-700">
+              <thead className="bg-kapur-25 text-left text-kapur-700">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Jukir</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Profil</th>
@@ -216,7 +216,7 @@ function AttendantsContent({ gateway }: { gateway: AdminGateway }) {
                   <th scope="col" className="px-4 py-3 font-semibold">Penempatan berjalan</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">{items.map(renderCard)}</tbody>
+              <tbody className="divide-y divide-kapur-200">{items.map(renderCard)}</tbody>
             </table>
           </div>
           <Pagination label="Halaman daftar jukir" pagination={pagination} onPageChange={setPage} />

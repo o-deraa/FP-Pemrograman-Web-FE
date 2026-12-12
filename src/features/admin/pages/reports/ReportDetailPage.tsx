@@ -49,7 +49,7 @@ export function ReportDetailPage() {
       <>
         <AdminPageHeader title="Detail laporan" description={REPORT_DISCLAIMER} />
         {!gateway ? <GatewayMissingState /> : (
-          <StatePanel title="ID laporan tidak valid" icon="?" actions={<BackLink />}>
+          <StatePanel title="ID laporan tidak valid" icon="search" actions={<BackLink />}>
             Alamat ini tidak memuat ID laporan yang benar. Buka laporan dari antrean.
           </StatePanel>
         )}
@@ -90,7 +90,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
       <>
         <AdminPageHeader title="Detail laporan" description={REPORT_DISCLAIMER} />
         {notFound ? (
-          <StatePanel title="Laporan tidak ditemukan" icon="?" actions={<BackLink />}>
+          <StatePanel title="Laporan tidak ditemukan" icon="search" actions={<BackLink />}>
             Laporan ini tidak ada atau sudah diarsipkan oleh pelapor.
           </StatePanel>
         ) : <ApiErrorState error={detail.error} onRetry={detail.reload} />}
@@ -103,17 +103,17 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
     <>
       <div className="mb-3"><BackLink /></div>
       <AdminPageHeader title={report.title} description={`${report.publicCode} · Dugaan pelanggaran. ${REPORT_DISCLAIMER}`} />
-      {detail.refreshing && <p role="status" className="mb-3 text-sm text-slate-600">Memperbarui laporan…</p>}
+      {detail.refreshing && <p role="status" className="mb-3 text-sm text-kapur-500">Memperbarui laporan…</p>}
       <FlashMessage message={flash} onDismiss={() => setFlash(null)} />
       {staleMessage && (
-        <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+        <div role="alert" className="mb-4 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">
           <p className="font-semibold">Status laporan sudah berubah (409)</p>
           <p className="mt-1">{staleMessage}</p>
           <p className="mt-1">Data laporan sudah dimuat ulang. Periksa status terbaru sebelum mengambil tindakan.</p>
         </div>
       )}
       {publicationConflict && (
-        <div role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm wrap-anywhere text-amber-950">
+        <div role="alert" className="mb-4 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm wrap-anywhere text-st-ditinjau-fg">
           {publicationConflict}
         </div>
       )}
@@ -132,8 +132,8 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           <SummarySection gateway={gateway} report={report} />
           {report.status === "DITOLAK" && <RejectionSection report={report} />}
           <Section id="uraian" title="Uraian pelapor">
-            <p className="whitespace-pre-wrap wrap-anywhere text-sm text-slate-800">{report.description}</p>
-            <p className="mt-2 text-xs text-slate-600">Uraian asli ini privat dan tidak ditampilkan ke publik.</p>
+            <p className="whitespace-pre-wrap wrap-anywhere text-sm text-kapur-900">{report.description}</p>
+            <p className="mt-2 text-xs text-kapur-500">Uraian asli ini privat dan tidak ditampilkan ke publik.</p>
           </Section>
           <Section id="bukti" title="Bukti foto">
             <EvidenceGallery evidence={report.evidence ?? []} onReload={detail.reload} reloading={detail.refreshing} />
@@ -236,7 +236,7 @@ function ActionsSection({ report, disabled, onAction }: {
   const actions = availableActions(report.status);
   return (
     <Section id="tindakan" title="Tindakan">
-      {actions.length === 0 ? <p className="text-sm text-slate-700">{NO_ACTION_TEXT[report.status]}</p> : (
+      {actions.length === 0 ? <p className="text-sm text-kapur-700">{NO_ACTION_TEXT[report.status]}</p> : (
         <>
           <div className="flex flex-wrap gap-2">
             {actions.includes("assign") && (
@@ -261,7 +261,7 @@ function ActionsSection({ report, disabled, onAction }: {
               <button type="button" className={buttonClass.secondary} disabled={disabled} onClick={() => onAction("reject-duplicate")}>Tolak sebagai duplikat</button>
             )}
           </div>
-          <p className="mt-2 text-xs text-slate-600">
+          <p className="mt-2 text-xs text-kapur-500">
             Hanya tindakan yang sah untuk status {REPORT_LABELS[report.status]} yang ditampilkan. Server tetap memeriksa setiap perubahan status.
           </p>
         </>
@@ -273,8 +273,8 @@ function ActionsSection({ report, disabled, onAction }: {
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const headingId = `laporan-${id}`;
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <h2 id={headingId} className="mb-3 text-base font-semibold text-slate-900">{title}</h2>
+    <section aria-labelledby={headingId} className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
+      <h2 id={headingId} className="mb-3 text-base font-semibold text-kapur-900">{title}</h2>
       {children}
     </section>
   );
@@ -283,8 +283,8 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-slate-600">{label}</dt>
-      <dd className="mt-0.5 wrap-anywhere text-sm text-slate-900">{children}</dd>
+      <dt className="text-xs font-medium text-kapur-500">{label}</dt>
+      <dd className="mt-0.5 wrap-anywhere text-sm text-kapur-900">{children}</dd>
     </div>
   );
 }
@@ -334,7 +334,7 @@ function RejectionSection({ report }: { report: AdminReportDetail }) {
           </Field>
         )}
       </dl>
-      <p className="mt-3 text-xs text-slate-600">
+      <p className="mt-3 text-xs text-kapur-500">
         Ditolak berarti laporan tidak diproses lebih lanjut, bukan bahwa juru parkir dinyatakan bersalah atau tidak.
       </p>
     </Section>
@@ -364,7 +364,7 @@ function LocationSection({ gateway, report }: { gateway: AdminGateway; report: A
         <Field label="Konfirmasi pelapor">{report.locationConfirmed ? "Titik sudah dikonfirmasi pelapor" : "Belum dikonfirmasi"}</Field>
         <Field label="Catatan lokasi">{report.locationNote ?? "Tidak ada"}</Field>
       </dl>
-      <p className="mt-3 text-xs text-slate-600">Koordinat ini privat. Publik hanya melihat titik bila publikasinya disetujui.</p>
+      <p className="mt-3 text-xs text-kapur-500">Koordinat ini privat. Publik hanya melihat titik bila publikasinya disetujui.</p>
     </Section>
   );
 }

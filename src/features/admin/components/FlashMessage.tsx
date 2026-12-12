@@ -8,7 +8,7 @@ export function FlashMessage({ message, onDismiss }: { message: string | null; o
   return (
     <div role="status" aria-live="polite">
       {message && (
-        <div className="mb-4 flex items-start justify-between gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
+        <div className="mb-4 flex items-start justify-between gap-3 rounded-control border border-st-selesai-fg bg-st-selesai-bg p-3 text-sm text-st-selesai-fg">
           <p><strong className="font-semibold">Berhasil.</strong> {message}</p>
           <button type="button" className={buttonClass.ghost} onClick={onDismiss}>
             Tutup<span className="sr-only"> pesan</span>

@@ -2,16 +2,19 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../../constants/routes";
 import { describeAdminError } from "../api/errors";
+import { Icon, type IconName } from "./icons";
 import { buttonClass } from "./ui";
 
 type Tone = "neutral" | "warning" | "danger";
 type HeadingLevel = 1 | 2 | 3;
 
 const TONE_CLASS: Record<Tone, string> = {
-  neutral: "border-slate-200 bg-white",
-  warning: "border-amber-300 bg-amber-50",
-  danger: "border-red-300 bg-red-50",
+  neutral: "border-kapur-200 bg-kapur-0",
+  warning: "border-kapur-300 bg-kapur-0",
+  danger: "border-st-invalid-fg/30 bg-st-invalid-bg",
 };
+
+const TONE_ICON: Record<Tone, IconName> = { neutral: "inbox", warning: "clock", danger: "alert" };
 
 interface StatePanelProps {
   title: string;
@@ -20,7 +23,7 @@ interface StatePanelProps {
   /** `status` for polite announcements (loading/empty), `alert` for failures. */
   role?: "status" | "alert";
   busy?: boolean;
-  icon?: ReactNode;
+  icon?: IconName;
   actions?: ReactNode;
   headingLevel?: HeadingLevel;
 }
@@ -34,30 +37,41 @@ export function StatePanel({
       role={role}
       aria-live={role === "status" ? "polite" : undefined}
       aria-busy={busy || undefined}
-      className={`rounded-xl border p-6 text-center ${TONE_CLASS[tone]}`}
+      className={`rounded-card border p-6 text-center ${TONE_CLASS[tone]}`}
     >
-      {icon && <div aria-hidden="true" className="mx-auto mb-3 flex justify-center text-3xl">{icon}</div>}
-      <Heading className="text-lg font-semibold text-slate-900">{title}</Heading>
-      {children && <div className="mx-auto mt-2 max-w-prose text-sm text-slate-700">{children}</div>}
+      {icon && (
+        <div aria-hidden="true" className="mb-3 flex justify-center text-kapur-500">
+          <Icon name={icon} size={24} />
+        </div>
+      )}
+      <Heading className="text-lg font-semibold text-kapur-900">{title}</Heading>
+      {children && <div className="mx-auto mt-2 max-w-prose text-sm text-kapur-700">{children}</div>}
       {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
     </section>
   );
 }
 
+/** Bars that stand in for the rows about to arrive. */
+function SkeletonLines() {
+  return (
+    <div aria-hidden="true" className="mx-auto mt-4 w-full max-w-md space-y-2">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="h-3 rounded-full bg-kapur-100" style={{ width: `${100 - row * 18}%` }} />
+      ))}
+    </div>
+  );
+}
+
 export function LoadingState({ label = "Memuat data…", headingLevel }: { label?: string; headingLevel?: HeadingLevel }) {
   return (
-    <StatePanel
-      role="status"
-      busy
-      title={label}
-      headingLevel={headingLevel}
-      icon={<span className="block h-8 w-8 rounded-full border-4 border-slate-200 border-t-teal-700 motion-safe:animate-spin" />}
-    />
+    <StatePanel role="status" busy title={label} headingLevel={headingLevel}>
+      <SkeletonLines />
+    </StatePanel>
   );
 }
 
 export function EmptyState({ title = "Belum ada data", children, actions }: { title?: string; children?: ReactNode; actions?: ReactNode }) {
-  return <StatePanel role="status" title={title} icon="∅" actions={actions}>{children}</StatePanel>;
+  return <StatePanel role="status" title={title} actions={actions}>{children}</StatePanel>;
 }
 
 interface ErrorStateProps {
@@ -74,7 +88,7 @@ export function ErrorState({ title = "Gagal memuat data", message, onRetry, retr
       role="alert"
       tone="danger"
       title={title}
-      icon="!"
+      icon="alert"
       headingLevel={headingLevel}
       actions={onRetry && (
         <button type="button" className={buttonClass.primary} onClick={onRetry} disabled={retrying}>
@@ -92,12 +106,12 @@ export function ForbiddenState({ headingLevel, homePath = ROUTES.home, message }
     <StatePanel
       role="alert"
       tone="warning"
-      title="Akses ditolak (403)"
-      icon="⛔"
+      title="Akses khusus admin"
+      icon="lock"
       headingLevel={headingLevel}
       actions={<Link to={homePath} className={buttonClass.secondary}>Kembali ke beranda</Link>}
     >
-      {message ?? "Halaman ini hanya dapat dibuka oleh akun dengan peran ADMIN. Jika Anda merasa ini keliru, hubungi pengelola sistem."}
+      {message ?? "Akun Anda tidak memiliki izin untuk membuka halaman ini."}
     </StatePanel>
   );
 }
@@ -108,7 +122,7 @@ export function UnauthenticatedState({ headingLevel, loginPath = ROUTES.login, m
       role="alert"
       tone="warning"
       title="Perlu masuk sebagai admin"
-      icon="🔒"
+      icon="lock"
       headingLevel={headingLevel}
       actions={<Link to={loginPath} className={buttonClass.primary}>Masuk</Link>}
     >
@@ -120,12 +134,12 @@ export function UnauthenticatedState({ headingLevel, loginPath = ROUTES.login, m
 export function NotFoundState({ backPath, headingLevel }: { backPath: string; headingLevel?: HeadingLevel }) {
   return (
     <StatePanel
-      title="Halaman tidak ditemukan"
-      icon="?"
+      title="Data tidak ditemukan"
+      icon="search"
       headingLevel={headingLevel}
-      actions={<Link to={backPath} className={buttonClass.secondary}>Ke dashboard admin</Link>}
+      actions={<Link to={backPath} className={buttonClass.secondary}>Kembali ke dasbor</Link>}
     >
-      Alamat yang Anda buka tidak tersedia di konsol admin.
+      Alamat yang Anda buka tidak tersedia di konsol admin, atau datanya sudah tidak ada.
     </StatePanel>
   );
 }
@@ -133,7 +147,7 @@ export function NotFoundState({ backPath, headingLevel }: { backPath: string; he
 /** Shown when <AdminRoutes/> received no data gateway. Never falls back to mock data. */
 export function GatewayMissingState() {
   return (
-    <StatePanel role="status" tone="warning" title="Adapter API belum tersedia" icon="🔌">
+    <StatePanel role="status" tone="warning" title="Adapter API belum tersedia" icon="alert">
       Halaman ini belum disambungkan ke sumber data. Adapter API asli menunggu dukungan
       token CSRF di client bersama; data tidak ditampilkan agar tidak tertukar dengan data contoh.
     </StatePanel>

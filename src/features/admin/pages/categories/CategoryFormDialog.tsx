@@ -96,9 +96,9 @@ function CategoryForm({
           hint="Menonaktifkan tidak menghapus kategori dan tidak memutus laporan lama. Kategori nonaktif tidak ditawarkan di form laporan masyarakat."
         />
       ) : (
-        <p className="text-xs text-slate-600">Status awal kategori baru ditentukan oleh server.</p>
+        <p className="text-xs text-kapur-500">Status awal kategori baru ditentukan oleh server.</p>
       )}
-      {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}
+      {unchanged && <p className="text-sm text-kapur-700">Belum ada perubahan untuk disimpan.</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" className={buttonClass.secondary} onClick={onClose}>Batal</button>
         <button type="submit" className={buttonClass.primary} disabled={unchanged}>

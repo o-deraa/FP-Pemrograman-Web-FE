@@ -45,11 +45,11 @@ export function AdminDialog({ open, title, onClose, dismissible = true, children
         event.preventDefault();
         if (dismissible) onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-xl bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-card bg-kapur-0 p-0 text-kapur-900 shadow-xl backdrop:bg-kapur-900/40/50"
     >
       {open && (
         <div className="p-5 sm:p-6">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">{title}</h2>
+          <h2 id={titleId} className="text-lg font-semibold text-kapur-900">{title}</h2>
           <div className="mt-3 break-words">{children}</div>
         </div>
       )}

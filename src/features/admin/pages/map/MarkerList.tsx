@@ -15,12 +15,12 @@ export function MarkerList({ markers, names, headingRef }: {
 }) {
   return (
     <section aria-labelledby="map-list-title" className="mt-6">
-      <h2 id="map-list-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-slate-900">
+      <h2 id="map-list-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-kapur-900">
         Daftar titik
       </h2>
-      <ul className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      <ul className="mt-2 divide-y divide-kapur-200 rounded-card border border-kapur-200 bg-kapur-0">
         {markers.map((marker) => (
-          <li key={marker.id} className="space-y-1 p-3 text-sm text-slate-700">
+          <li key={marker.id} className="space-y-1 p-3 text-sm text-kapur-700">
             <p className="flex flex-wrap items-center gap-2">
               <ReportStatusBadge status={marker.status} />
               <Link className={`${linkClass} min-w-0 wrap-anywhere`} to={ADMIN_PATHS.reportDetail(marker.id)}>
@@ -30,7 +30,7 @@ export function MarkerList({ markers, names, headingRef }: {
             <p className="wrap-anywhere">
               {categoryText(marker, names)} · Kejadian {formatDateTime(marker.occurredAt)}
             </p>
-            <p className="wrap-anywhere text-slate-600">{teamText(marker, names)} · {visibilityText(marker)}</p>
+            <p className="wrap-anywhere text-kapur-500">{teamText(marker, names)} · {visibilityText(marker)}</p>
           </li>
         ))}
       </ul>

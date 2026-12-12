@@ -1,4 +1,5 @@
-import { REPORT_LABELS, type LocationSource, type RejectionReason, type ReportStatus } from "../../../../constants/domain";
+import type { LocationSource, RejectionReason, ReportStatus } from "../../../../constants/domain";
+import { StatusChip } from "../../components/badges";
 
 /** TODO(Mamet): rejection reason labels belong in src/constants next to REPORT_LABELS. */
 export const REJECTION_REASON_LABELS: Record<RejectionReason, string> = {
@@ -9,23 +10,9 @@ export const REJECTION_REASON_LABELS: Record<RejectionReason, string> = {
   LAINNYA: "Lainnya",
 };
 
-const BADGE_CLASS: Record<ReportStatus, string> = {
-  DIAJUKAN: "bg-sky-100 text-sky-900",
-  DITINJAU: "bg-amber-100 text-amber-900",
-  TERVERIFIKASI: "bg-emerald-100 text-emerald-900",
-  DITUGASKAN: "bg-indigo-100 text-indigo-900",
-  DITINDAKLANJUTI: "bg-violet-100 text-violet-900",
-  SELESAI: "bg-slate-200 text-slate-800",
-  DITOLAK: "bg-rose-100 text-rose-900",
-};
-
-/** Handling stage of a report, as text plus colour. Not a finding of guilt. */
+/** Handling stage of a report, as icon, label, and colour. Not a finding of guilt. */
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {
-  return (
-    <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE_CLASS[status]}`}>
-      {REPORT_LABELS[status]}
-    </span>
-  );
+  return <StatusChip status={status} />;
 }
 
 /** Shown wherever reports are listed or opened. */

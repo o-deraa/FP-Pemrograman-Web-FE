@@ -122,9 +122,9 @@ function TeamForm({
           hint="Tim nonaktif tidak menerima penugasan baru. Menonaktifkan tetap boleh walau tim masih memiliki penugasan aktif; penugasan itu tetap dapat diselesaikan."
         />
       ) : (
-        <p className="text-xs text-slate-600">Status awal tim baru ditentukan oleh server.</p>
+        <p className="text-xs text-kapur-500">Status awal tim baru ditentukan oleh server.</p>
       )}
-      {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}
+      {unchanged && <p className="text-sm text-kapur-700">Belum ada perubahan untuk disimpan.</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" className={buttonClass.secondary} onClick={onClose}>Batal</button>
         <button type="submit" className={buttonClass.primary} disabled={unchanged}>

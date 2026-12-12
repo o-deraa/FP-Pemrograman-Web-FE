@@ -1,7 +1,7 @@
 import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain";
 import { SelectField } from "../../components/fields";
+import { Icon } from "../../components/icons";
 import { buttonClass, focusRing } from "../../components/ui";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
 
 interface Option {
   value: string;
@@ -19,48 +19,64 @@ interface MapFiltersProps {
   locationOptions: readonly Option[];
   locationHint?: string;
   onReset: () => void;
+  /** `panel` is the 280 px desktop column; `disclosure` folds on small screens. */
+  variant: "panel" | "disclosure";
 }
 
 export function MapFilters({
   statuses, onStatusesChange, categoryId, onCategoryChange, categoryOptions,
-  locationId, onLocationChange, locationOptions, locationHint, onReset,
+  locationId, onLocationChange, locationOptions, locationHint, onReset, variant,
 }: MapFiltersProps) {
-  // Folded on phones, so the map is not pushed off the first screen.
-  const wide = useMediaQuery("(min-width: 640px)");
-  return (
-    <details open={wide} className="mb-4 rounded-xl border border-slate-200 bg-white">
-      <summary className={`cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 ${focusRing}`}>
-        Filter ({statuses.length} status dipilih)
-      </summary>
-      <form aria-label="Filter peta" className="space-y-3 px-4 pb-4" onSubmit={(e) => e.preventDefault()}>
-        <fieldset>
-          <legend className="text-sm font-medium text-slate-800">Status</legend>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
-            {REPORT_STATUSES.map((status) => {
-              const checked = statuses.includes(status);
-              return (
-                <label key={status} className="flex items-center gap-2 text-sm text-slate-800">
-                  <input
-                    type="checkbox"
-                    className={`h-4 w-4 accent-teal-700 ${focusRing}`}
-                    checked={checked}
-                    // At least one status: the contract does not accept an empty list.
-                    disabled={checked && statuses.length === 1}
-                    onChange={() => onStatusesChange(checked ? statuses.filter((s) => s !== status) : [...statuses, status])}
-                  />
-                  {REPORT_LABELS[status]}
-                </label>
-              );
-            })}
-          </div>
-          <p className="mt-1 text-xs text-slate-600">Minimal satu status harus dipilih.</p>
-        </fieldset>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-start">
-          <SelectField label="Kategori" value={categoryId} onChange={onCategoryChange} options={categoryOptions} />
-          <SelectField label="Lokasi parkir" value={locationId} onChange={onLocationChange} options={locationOptions} hint={locationHint} />
-          <button type="button" className={`${buttonClass.secondary} lg:mt-6`} onClick={onReset}>Atur ulang filter</button>
+  const form = (
+    <form aria-label="Filter peta" className="space-y-4" onSubmit={(event) => event.preventDefault()}>
+      <fieldset>
+        <legend className="text-sm font-medium text-kapur-900">Status</legend>
+        <div className="mt-2 space-y-2">
+          {REPORT_STATUSES.map((status) => {
+            const checked = statuses.includes(status);
+            return (
+              <label key={status} className="flex items-center gap-2 text-sm text-kapur-700">
+                <input
+                  type="checkbox"
+                  className={`h-4 w-4 accent-laut-600 ${focusRing}`}
+                  checked={checked}
+                  disabled={checked && statuses.length === 1}
+                  onChange={() => onStatusesChange(checked ? statuses.filter((s) => s !== status) : [...statuses, status])}
+                />
+                {REPORT_LABELS[status]}
+              </label>
+            );
+          })}
         </div>
-      </form>
+        <p className="mt-1 text-xs text-kapur-500">Minimal satu status harus dipilih.</p>
+      </fieldset>
+
+      <SelectField label="Kategori" value={categoryId} onChange={onCategoryChange} options={categoryOptions} />
+      <SelectField label="Lokasi parkir" value={locationId} onChange={onLocationChange} options={locationOptions} hint={locationHint} />
+
+      <button type="button" className={`${buttonClass.secondary} w-full`} onClick={onReset}>
+        <Icon name="refresh" />
+        Atur ulang filter
+      </button>
+    </form>
+  );
+
+  if (variant === "panel") {
+    return (
+      <div className="rounded-card border border-kapur-200 bg-kapur-0 p-4">
+        <h2 className="mb-3 font-display text-sm font-semibold text-kapur-900">Filter</h2>
+        {form}
+      </div>
+    );
+  }
+
+  return (
+    <details className="mb-4 rounded-card border border-kapur-200 bg-kapur-0">
+      <summary className={`flex cursor-pointer list-none items-center justify-between rounded-card px-4 py-3 text-sm font-semibold text-kapur-900 [&::-webkit-details-marker]:hidden ${focusRing}`}>
+        <span>Filter ({statuses.length} status dipilih)</span>
+        <Icon name="filter" />
+      </summary>
+      <div className="px-4 pb-4">{form}</div>
     </details>
   );
 }

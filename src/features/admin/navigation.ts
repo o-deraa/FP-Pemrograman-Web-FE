@@ -1,7 +1,8 @@
 import { matchPath } from "react-router-dom";
+import type { IconName } from "./components/icons";
 import { ADMIN_PATHS, ADMIN_PATTERNS } from "./paths";
 
-export type AdminNavGroup = "Ringkasan" | "Laporan" | "Master data";
+export type AdminNavGroup = "Operasional" | "Data master";
 export type AdminNavId =
   | "dashboard" | "reports" | "map"
   | "categories" | "locations" | "attendants" | "teams";
@@ -10,19 +11,21 @@ export interface AdminNavItem {
   id: AdminNavId;
   label: string;
   path: string;
-  group: AdminNavGroup;
+  /** `null` for a top-level item, rendered above the grouped sections. */
+  group: AdminNavGroup | null;
+  icon: IconName;
 }
 
-export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = ["Ringkasan", "Laporan", "Master data"];
+export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = ["Operasional", "Data master"];
 
 export const ADMIN_NAV: readonly AdminNavItem[] = [
-  { id: "dashboard", label: "Dashboard", path: ADMIN_PATHS.dashboard, group: "Ringkasan" },
-  { id: "reports", label: "Antrean laporan", path: ADMIN_PATHS.reports, group: "Laporan" },
-  { id: "map", label: "Peta laporan", path: ADMIN_PATHS.map, group: "Laporan" },
-  { id: "categories", label: "Kategori laporan", path: ADMIN_PATHS.categories, group: "Master data" },
-  { id: "locations", label: "Lokasi parkir", path: ADMIN_PATHS.locations, group: "Master data" },
-  { id: "attendants", label: "Juru parkir", path: ADMIN_PATHS.attendants, group: "Master data" },
-  { id: "teams", label: "Tim lapangan", path: ADMIN_PATHS.teams, group: "Master data" },
+  { id: "dashboard", label: "Dasbor", path: ADMIN_PATHS.dashboard, group: null, icon: "grid" },
+  { id: "reports", label: "Antrean laporan", path: ADMIN_PATHS.reports, group: "Operasional", icon: "list" },
+  { id: "map", label: "Peta laporan", path: ADMIN_PATHS.map, group: "Operasional", icon: "pin" },
+  { id: "categories", label: "Kategori laporan", path: ADMIN_PATHS.categories, group: "Data master", icon: "tag" },
+  { id: "locations", label: "Lokasi parkir", path: ADMIN_PATHS.locations, group: "Data master", icon: "store" },
+  { id: "attendants", label: "Juru parkir", path: ADMIN_PATHS.attendants, group: "Data master", icon: "users" },
+  { id: "teams", label: "Tim lapangan", path: ADMIN_PATHS.teams, group: "Data master", icon: "shield" },
 ];
 
 export const ADMIN_ROOT_LABEL = "Konsol Admin";

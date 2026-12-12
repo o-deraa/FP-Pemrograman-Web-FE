@@ -7,7 +7,7 @@ import { describeAdminError } from "../api/errors";
 export function InlineAlert({ error }: { error: unknown }) {
   const info = describeAdminError(error);
   return (
-    <div role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+    <div role="alert" className="mt-4 rounded-control border border-st-invalid-fg bg-st-invalid-bg p-3 text-sm text-st-invalid-fg">
       <p className="font-semibold">
         {info.title}
         {info.status !== undefined && <span className="font-normal"> ({info.status})</span>}
