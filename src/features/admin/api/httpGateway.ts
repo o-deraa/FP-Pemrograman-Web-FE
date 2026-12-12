@@ -4,11 +4,14 @@
  * session cookie and `X-CSRF-Token`. Errors thrown by that function are passed
  * through untouched, so pages map them with `describeAdminError`.
  */
-import type { apiFetch } from "../../../api/client";
+import { ApiRequestError, type apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
-import type { ApiData, ApiList, Category, ParkingLocation, Team } from "../../../types/api";
+import type {
+  AdminReportDetail, ApiData, ApiList, Category, ParkingLocation, PrivateStatusLog, PublicReportSummary, Team,
+} from "../../../types/api";
 import { toLocationPatch } from "./addressNote";
 import type { AdminGateway } from "./gateway";
+import type { ReportDecisionBody, ReviewReportBody } from "./types";
 
 /** Same shape as the shared `apiFetch`: `(path, options) => Promise<T>`. */
 export type AdminRequest = typeof apiFetch;
@@ -43,6 +46,51 @@ function expectPage<T>(response: ApiList<T>): ApiList<T> {
   return response;
 }
 
+/**
+ * GET /reports/{id} and /logs also answer visitors without a session, with the PUBLIC
+ * view. For the admin console that means the session is gone, so it is reported as
+ * 401 (shown as "Sesi berakhir") instead of rendering a stripped-down report.
+ */
+function notAdminView(): ApiRequestError {
+  return new ApiRequestError(401, "ADMIN_VIEW_REQUIRED",
+    "Server tidak mengirim data admin. Sesi Anda mungkin sudah berakhir; silakan masuk kembali.");
+}
+
+function expectAdminReport(response: ApiData<AdminReportDetail>): ApiData<AdminReportDetail> {
+  expectItem(response);
+  if (response.data.view !== "ADMIN") throw notAdminView();
+  return response;
+}
+
+function expectPrivateLogs(response: ApiData<PrivateStatusLog[]>): ApiData<PrivateStatusLog[]> {
+  expectArray(response);
+  if (response.data.some((log) => !isObject(log) || log.view !== "PRIVATE")) throw notAdminView();
+  return response;
+}
+
+/** Trimmed text, or `undefined` when empty, so `""` is never sent. */
+function optionalText(value: string | undefined): string | undefined {
+  const text = value?.trim();
+  return text ? text : undefined;
+}
+
+/** Builds the decision body field by field, so nothing outside the D3 contract is sent. */
+function decisionBody(body: ReportDecisionBody): Record<string, unknown> {
+  if (body.decision === "TERIMA") return { decision: "TERIMA" };
+  return defined({
+    decision: "TOLAK",
+    rejectionReason: body.rejectionReason,
+    rejectionNote: optionalText(body.rejectionNote),
+    duplicateOfReportId: body.rejectionReason === "DUPLIKAT" ? body.duplicateOfReportId : undefined,
+  });
+}
+
+function reviewBody(body: ReviewReportBody): Record<string, unknown> | undefined {
+  const note = optionalText(body.note);
+  // The body is optional; without a note nothing is sent.
+  return note ? { note } : undefined;
+}
+
 export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
   return {
     categories: {
@@ -68,6 +116,9 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
           signal: options?.signal,
         },
       )),
+      get: async (id, options) => expectItem(await request<ApiData<ParkingLocation>>(
+        API_ENDPOINTS.location(id), { method: "GET", signal: options?.signal },
+      )),
       create: async (body, options) => expectItem(await request<ApiData<ParkingLocation>>(
         API_ENDPOINTS.locations,
         {
@@ -82,6 +133,40 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
       update: async (id, body, options) => expectItem(await request<ApiData<ParkingLocation>>(
         API_ENDPOINTS.location(id),
         { method: "PATCH", body: { ...toLocationPatch(body) }, signal: options?.signal },
+      )),
+    },
+
+    reports: {
+      list: async (query, options) => expectPage(await request<ApiList<PublicReportSummary>>(
+        API_ENDPOINTS.reports,
+        {
+          method: "GET",
+          // No sortBy/order (server default) and no mine (MASYARAKAT only).
+          query: {
+            search: query.search,
+            status: query.status && query.status.length > 0 ? query.status.join(",") : undefined,
+            categoryId: query.categoryId,
+            locationId: query.locationId,
+            page: query.page,
+            limit: query.limit,
+          },
+          signal: options?.signal,
+        },
+      )),
+      get: async (id, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.report(id), { method: "GET", signal: options?.signal },
+      )),
+      logs: async (id, options) => expectPrivateLogs(await request<ApiData<PrivateStatusLog[]>>(
+        API_ENDPOINTS.logs(id), { method: "GET", signal: options?.signal },
+      )),
+      duplicateCandidates: async (reportId, options) => expectArray(await request<ApiData<PublicReportSummary[]>>(
+        API_ENDPOINTS.duplicateCandidates, { method: "GET", query: { reportId }, signal: options?.signal },
+      )),
+      review: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.review(id), { method: "POST", body: reviewBody(body), signal: options?.signal },
+      )),
+      decide: async (id, body, options) => expectAdminReport(await request<ApiData<AdminReportDetail>>(
+        API_ENDPOINTS.decision(id), { method: "POST", body: decisionBody(body), signal: options?.signal },
       )),
     },
 

@@ -25,7 +25,8 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
     const body = options.body ?? undefined;
     onRequest({ method, path, ...(query ? { query } : {}), ...(body ? { body } : {}) });
 
-    const [, resource, id] = path.split("/");
+    const [, resource, id, action] = path.split("/");
+    if (resource === "reports") return handleReport(method, id && decodeURIComponent(id), action, query, body, signal);
     const target = resource === "report-categories" ? backend.categories
       : resource === "teams" ? backend.teams
         : resource === "parking-locations" ? backend.locations
@@ -35,9 +36,28 @@ export function createFakeRequest(backend: AdminGateway, onRequest: (entry: Logg
         ? backend.locations.list(query as never, { signal })
         : (target as AdminGateway["categories"]).list({ signal });
     }
+    if (resource === "parking-locations" && method === "GET" && id) return backend.locations.get(decodeURIComponent(id), { signal });
     if (target && method === "POST" && !id) return target.create(body as never, { signal });
     if (target && method === "PATCH" && id) return target.update(decodeURIComponent(id), body as never, { signal });
     throw new ApiRequestError(404, "NOT_FOUND", `Route tidak dikenal: ${method} ${path}`);
+  }
+
+  function handleReport(
+    method: string, id: string | undefined, action: string | undefined,
+    query: Record<string, unknown> | undefined, body: unknown, signal: AbortSignal | undefined,
+  ): Promise<unknown> {
+    const reports = backend.reports;
+    if (method === "GET" && !id) {
+      // The HTTP gateway sends status comma-separated, like the real request.
+      const { status, ...rest } = query ?? {};
+      return reports.list({ ...rest, ...(typeof status === "string" ? { status: status.split(",") } : {}) } as never, { signal });
+    }
+    if (method === "GET" && id === "duplicate-candidates" && !action) return reports.duplicateCandidates(String(query?.reportId), { signal });
+    if (method === "GET" && id && !action) return reports.get(id, { signal });
+    if (method === "GET" && id && action === "logs") return reports.logs(id, { signal });
+    if (method === "POST" && id && action === "review") return reports.review(id, body as never, { signal });
+    if (method === "POST" && id && action === "decision") return reports.decide(id, body as never, { signal });
+    throw new ApiRequestError(404, "NOT_FOUND", `Route tidak dikenal: ${method} /reports/${id ?? ""}`);
   }
 
   return <T>(path: string, options: ApiOptions = {}) => handle(path, options) as Promise<T>;

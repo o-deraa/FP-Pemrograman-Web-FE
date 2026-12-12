@@ -101,25 +101,37 @@ interface SelectFieldProps<V extends string> {
   options: readonly ChoiceOption<V>[];
   onChange: (value: V) => void;
   hint?: ReactNode;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
   className?: string;
 }
 
-export function SelectField<V extends string>({ label, value, options, onChange, hint, className }: SelectFieldProps<V>) {
+export function SelectField<V extends string>({
+  label, value, options, onChange, hint, error, required, disabled, className,
+}: SelectFieldProps<V>) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-800">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-slate-800">
+        {label}
+        {required && <span className="text-red-700" aria-hidden="true"> *</span>}
+      </label>
       <select
         id={id}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value as V)}
-        aria-describedby={describedBy(hint !== undefined && hintId)}
-        className={`${inputClass} border-slate-300`}
+        aria-required={required || undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(hint !== undefined && hintId, error && errorId)}
+        className={`${inputClass} ${error ? "border-red-500" : "border-slate-300"}`}
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
-      {hint && <p id={hintId} className="mt-1 text-xs text-slate-600">{hint}</p>}
+      <FieldMessages hintId={hintId} hint={hint} errorId={errorId} error={error} />
     </div>
   );
 }
@@ -131,9 +143,10 @@ interface TextAreaFieldProps {
   hint?: ReactNode;
   error?: string;
   rows?: number;
+  disabled?: boolean;
 }
 
-export function TextAreaField({ label, value, onChange, hint, error, rows = 3 }: TextAreaFieldProps) {
+export function TextAreaField({ label, value, onChange, hint, error, rows = 3, disabled }: TextAreaFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -144,6 +157,7 @@ export function TextAreaField({ label, value, onChange, hint, error, rows = 3 }:
         id={id}
         rows={rows}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint !== undefined && hintId, error && errorId)}

@@ -2,6 +2,7 @@ import { ApiRequestError } from "../../../api/client";
 import type { ApiData, ApiList, Category, Id, LocationStatus, ParkingLocation, Team } from "../../../types/api";
 import { ADDRESS_NOTE_CLEAR_ENABLED } from "./addressNote";
 import type { AdminGateway, RequestOptions } from "./gateway";
+import { createMockReports } from "./mockReports";
 import type {
   CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListLocationsQuery,
   UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
@@ -14,7 +15,7 @@ import type {
  * can be told to fail on purpose.
  */
 
-export type MockScenario = "normal" | "empty" | "401" | "403" | "409" | "422" | "503" | "network";
+export type MockScenario = "normal" | "empty" | "401" | "403" | "409" | "409-kanonis" | "422" | "503" | "network";
 /** Which requests a failure scenario applies to. `empty` always applies to reads only. */
 export type MockScope = "read" | "write";
 
@@ -33,6 +34,7 @@ const FORCED_ERRORS: Partial<Record<MockScenario, [number, string, string]>> = {
   "401": [401, "UNAUTHENTICATED", "Sesi tidak valid (simulasi)."],
   "403": [403, "FORBIDDEN", "Hanya ADMIN (simulasi)."],
   "409": [409, "CONFLICT", "Data bentrok dengan data lain (simulasi)."],
+  "409-kanonis": [409, "INVALID_CANONICAL_REPORT", "Laporan rujukan kanonis tidak valid atau belum terverifikasi. (simulasi)"],
   "422": [422, "VALIDATION_ERROR", "Isian ditolak server (simulasi)."],
   "503": [503, "DATABASE_UNAVAILABLE", "Database tidak tersedia (simulasi)."],
 };
@@ -238,6 +240,12 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
     locations: {
       list: (query, opts) => respond("read", opts, (empty) => listLocationPage(query, empty)),
 
+      get: (id: Id, opts) => respond("read", opts, () => {
+        const found = locations.find((l) => l.id === id);
+        if (!found) throw new ApiRequestError(404, "NOT_FOUND", "Lokasi parkir tidak ditemukan.");
+        return { data: { ...found } };
+      }),
+
       create: (body: CreateParkingLocationBody, opts) => respond("write", opts, () => {
         assertKnownKeys(body, ["code", "name", "latitude", "longitude", "status"], true);
         const code = requireText(body.code, "Kode", 64);
@@ -270,6 +278,11 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
         return { data: { ...target } };
       }),
     },
+
+    reports: createMockReports(respond, {
+      categoryIds: SEED_CATEGORIES.map((c) => c.id),
+      locationIds: SEED_LOCATIONS.map((l) => l.id),
+    }),
 
     teams: {
       list: (opts) => respond("read", opts, (empty): ApiData<Team[]> => ({

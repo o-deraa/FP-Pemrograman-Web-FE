@@ -2,6 +2,15 @@ import { useId, useState, type ReactNode } from "react";
 import { SelectField } from "./fields";
 import { buttonClass, focusRing } from "./ui";
 
+export interface ExtraFilter {
+  label: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  onChange: (value: string) => void;
+  /** Shown under the select, e.g. why its options are missing. */
+  hint?: ReactNode;
+}
+
 interface ListToolbarProps<F extends string> {
   searchLabel: string;
   searchPlaceholder?: string;
@@ -12,6 +21,8 @@ interface ListToolbarProps<F extends string> {
   filter: F;
   filterOptions: readonly { value: F; label: string }[];
   onFilterChange: (filter: F) => void;
+  /** More filters after the main one; leave out to keep the single-filter layout. */
+  extraFilters?: readonly ExtraFilter[];
   /** Short explanation under the controls, e.g. where filtering happens. */
   note?: ReactNode;
 }
@@ -25,7 +36,8 @@ export function ListToolbar<F extends string>(props: ListToolbarProps<F>) {
 }
 
 function ListToolbarInner<F extends string>({
-  searchLabel, searchPlaceholder, searchMaxLength, query, onSearch, filterLabel, filter, filterOptions, onFilterChange, note,
+  searchLabel, searchPlaceholder, searchMaxLength, query, onSearch, filterLabel, filter, filterOptions, onFilterChange,
+  extraFilters, note,
 }: ListToolbarProps<F>) {
   const [draft, setDraft] = useState(query);
   const searchId = useId();
@@ -34,13 +46,15 @@ function ListToolbarInner<F extends string>({
       <form
         role="search"
         aria-label={searchLabel}
-        className="flex flex-col gap-3 md:flex-row md:items-end"
+        className={extraFilters?.length
+          ? "grid gap-3 md:grid-cols-2 lg:grid-cols-4 lg:items-end"
+          : "flex flex-col gap-3 md:flex-row md:items-end"}
         onSubmit={(event) => {
           event.preventDefault();
           onSearch(draft);
         }}
       >
-        <div className="flex-1">
+        <div className={extraFilters?.length ? "md:col-span-2 lg:col-span-4" : "flex-1"}>
           <label htmlFor={searchId} className="block text-sm font-medium text-slate-800">{searchLabel}</label>
           <input
             id={searchId}
@@ -52,7 +66,10 @@ function ListToolbarInner<F extends string>({
             className={`mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm ${focusRing}`}
           />
         </div>
-        <SelectField className="md:w-48" label={filterLabel} value={filter} options={filterOptions} onChange={onFilterChange} />
+        <SelectField className={extraFilters?.length ? undefined : "md:w-48"} label={filterLabel} value={filter} options={filterOptions} onChange={onFilterChange} />
+        {extraFilters?.map((extra) => (
+          <SelectField key={extra.label} label={extra.label} value={extra.value} options={extra.options} onChange={extra.onChange} hint={extra.hint} />
+        ))}
         <div className="flex gap-2">
           <button type="submit" className={buttonClass.primary}>Cari</button>
           {query !== "" && (

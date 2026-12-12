@@ -1,0 +1,212 @@
+import { useCallback, useMemo } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain";
+import type { AdminGateway } from "../../api/gateway";
+import { useAdminGateway } from "../../api/GatewayContext";
+import type { ListAdminReportsQuery } from "../../api/types";
+import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { ListToolbar, type ExtraFilter } from "../../components/ListToolbar";
+import { Pagination } from "../../components/Pagination";
+import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
+import { buttonClass } from "../../components/ui";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { useListParams } from "../../hooks/useListParams";
+import { ADMIN_PATHS } from "../../paths";
+import { formatDateTime } from "../../utils/format";
+import type { QueueLinkState } from "./ReportDetailPage";
+import { REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge } from "./reportText";
+
+/** "perlu-ditindak" = DIAJUKAN and DITINJAU, sent as one comma-separated `status`. */
+type QueueFilter = "perlu-ditindak" | "semua" | ReportStatus;
+const ACTION_NEEDED: ReportStatus[] = ["DIAJUKAN", "DITINJAU"];
+const FILTERS: readonly QueueFilter[] = ["perlu-ditindak", "semua", ...REPORT_STATUSES];
+const FILTER_OPTIONS: readonly { value: QueueFilter; label: string }[] = [
+  { value: "perlu-ditindak", label: "Perlu ditindak" },
+  { value: "semua", label: "Semua status" },
+  ...REPORT_STATUSES.map((status) => ({ value: status, label: REPORT_LABELS[status] })),
+];
+const EXTRA_KEYS = ["categoryId", "locationId"] as const;
+
+const PAGE_SIZE = 10;
+/** The location filter offers at most one page of locations (the API maximum). */
+const LOCATION_OPTION_LIMIT = 100;
+const SEARCH_MAX = 100;
+/** Ids from the URL are only sent when they look like a UUID; otherwise the filter is ignored. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const PAGE_TITLE = "Antrean laporan";
+const PAGE_DESCRIPTION = "Laporan dugaan pelanggaran dari masyarakat. Buka laporan untuk meninjau, memverifikasi, atau menolak.";
+
+export function ReportsQueuePage() {
+  const gateway = useAdminGateway();
+  if (!gateway) {
+    return (
+      <>
+        <AdminPageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
+        <GatewayMissingState />
+      </>
+    );
+  }
+  return <QueueContent gateway={gateway} />;
+}
+
+function QueueContent({ gateway }: { gateway: AdminGateway }) {
+  const { q, filter, page, extras, setSearch, setFilter, setPage, setExtra, reset } =
+    useListParams<QueueFilter, (typeof EXTRA_KEYS)[number]>(FILTERS, "perlu-ditindak", { extraKeys: EXTRA_KEYS });
+  const search = q.slice(0, SEARCH_MAX);
+  // Passed to detail links, so "Kembali ke antrean" restores filters and page.
+  const linkState: QueueLinkState = { queueSearch: useLocation().search };
+  const categoryId = UUID.test(extras.categoryId) ? extras.categoryId : "";
+  const locationId = UUID.test(extras.locationId) ? extras.locationId : "";
+
+  // Names for filters and the table. Failing here does not block the queue.
+  const categories = useAsyncData(useCallback((signal: AbortSignal) => gateway.categories.list({ signal }), [gateway]));
+  const locations = useAsyncData(useCallback(
+    (signal: AbortSignal) => gateway.locations.list({ page: 1, limit: LOCATION_OPTION_LIMIT }, { signal }), [gateway],
+  ));
+  const categoryNames = useMemo(
+    () => new Map((categories.data?.data ?? []).map((c) => [c.id, c.name])), [categories.data],
+  );
+
+  const loader = useCallback(async (signal: AbortSignal) => {
+    const query: ListAdminReportsQuery = {
+      ...(search ? { search } : {}),
+      ...(filter === "perlu-ditindak" ? { status: ACTION_NEEDED } : filter === "semua" ? {} : { status: [filter] }),
+      ...(categoryId ? { categoryId } : {}),
+      ...(locationId ? { locationId } : {}),
+      page,
+      limit: PAGE_SIZE,
+    };
+    return { query, response: await gateway.reports.list(query, { signal }) };
+  }, [gateway, search, filter, categoryId, locationId, page]);
+  const list = useAsyncData(loader);
+
+  const hasData = list.status === "success" && list.data !== undefined;
+  const items = list.data?.response.data ?? [];
+  const pagination = list.data?.response.meta.pagination;
+  const shownQuery = list.data?.query;
+  const narrowed = Boolean(shownQuery?.search || shownQuery?.categoryId || shownQuery?.locationId);
+  const onlyActionNeeded = shownQuery?.status?.join(",") === ACTION_NEEDED.join(",");
+  const allStatuses = shownQuery !== undefined && shownQuery.status === undefined;
+
+  const extraFilters: ExtraFilter[] = [
+    {
+      label: "Kategori",
+      value: categoryId,
+      onChange: (value) => setExtra("categoryId", value),
+      options: [
+        { value: "", label: categories.status === "error" ? "Semua (daftar gagal dimuat)" : "Semua kategori" },
+        ...(categories.data?.data ?? []).map((c) => ({ value: c.id, label: c.isActive ? c.name : `${c.name} (nonaktif)` })),
+      ],
+    },
+    {
+      label: "Lokasi parkir",
+      value: locationId,
+      onChange: (value) => setExtra("locationId", value),
+      options: [
+        { value: "", label: locations.status === "error" ? "Semua (daftar gagal dimuat)" : "Semua lokasi" },
+        ...(locations.data?.data ?? []).map((l) => ({ value: l.id, label: `${l.name} (${l.code})` })),
+      ],
+      hint: (locations.data?.meta.pagination.total ?? 0) > LOCATION_OPTION_LIMIT
+        ? `Hanya ${LOCATION_OPTION_LIMIT} lokasi pertama yang bisa dipilih.`
+        : undefined,
+    },
+  ];
+
+  return (
+    <>
+      <AdminPageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
+      <ListToolbar
+        searchLabel="Cari laporan"
+        searchPlaceholder="Judul atau kode laporan"
+        searchMaxLength={SEARCH_MAX}
+        query={q}
+        onSearch={setSearch}
+        filterLabel="Status"
+        filter={filter}
+        filterOptions={FILTER_OPTIONS}
+        onFilterChange={setFilter}
+        extraFilters={extraFilters}
+        note={(
+          <>
+            {REPORT_DISCLAIMER} "Perlu ditindak" berarti berstatus Diajukan atau Ditinjau. Pencarian mencakup judul, kode laporan, dan teks publik (bukan uraian asli pelapor).
+            Pencarian, filter, dan halaman diproses di server; urutan mengikuti server (laporan terbaru lebih dulu).
+          </>
+        )}
+      />
+
+      {list.status === "loading" && <LoadingState label="Memuat antrean laporan…" />}
+      {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}
+      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
+      {hasData && pagination && pagination.total === 0 && (
+        !narrowed && allStatuses ? (
+          <EmptyState title="Belum ada laporan">Belum ada laporan dari masyarakat.</EmptyState>
+        ) : narrowed || !onlyActionNeeded ? (
+          <EmptyState
+            title="Tidak ada laporan yang cocok"
+            actions={<button type="button" className={buttonClass.secondary} onClick={reset}>Kembali ke "Perlu ditindak"</button>}
+          >
+            Tidak ada laporan yang sesuai dengan pencarian atau filter saat ini.
+          </EmptyState>
+        ) : (
+          <EmptyState
+            title="Tidak ada laporan yang perlu ditindak"
+            actions={<button type="button" className={buttonClass.secondary} onClick={() => setFilter("semua")}>Tampilkan semua status</button>}
+          >
+            Belum ada laporan berstatus Diajukan atau Ditinjau.
+          </EmptyState>
+        )
+      )}
+      {hasData && pagination && pagination.total > 0 && items.length === 0 && (
+        <EmptyState
+          title="Halaman ini kosong"
+          actions={<button type="button" className={buttonClass.secondary} onClick={() => setPage(1)}>Ke halaman 1</button>}
+        >
+          Tidak ada data di halaman {pagination.page}. Jumlah laporan mungkin sudah berubah.
+        </EmptyState>
+      )}
+      {hasData && pagination && items.length > 0 && (
+        <>
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <caption className="sr-only">
+                Antrean laporan dugaan pelanggaran, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
+              </caption>
+              <thead className="bg-slate-50 text-left text-slate-700">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Laporan</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Kategori</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Waktu kejadian</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Diterima</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {items.map((report) => (
+                  <tr key={report.id}>
+                    <th scope="row" className="min-w-56 px-4 py-3 text-left font-normal">
+                      <Link to={ADMIN_PATHS.reportDetail(report.id)} state={linkState} className="font-medium text-teal-800 underline">
+                        {report.title}
+                      </Link>
+                      <span className="mt-0.5 block text-xs text-slate-600">{report.publicCode}</span>
+                    </th>
+                    <td className="px-4 py-3">
+                      <ReportStatusBadge status={report.status} />
+                      {report.rejectionReason && (
+                        <span className="mt-1 block text-xs text-slate-600">{REJECTION_REASON_LABELS[report.rejectionReason]}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">{categoryNames.get(report.categoryId) ?? "Kategori tidak dikenal"}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{formatDateTime(report.occurredAt)}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{formatDateTime(report.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination label="Halaman antrean laporan" pagination={pagination} onPageChange={setPage} />
+        </>
+      )}
+    </>
+  );
+}

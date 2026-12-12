@@ -1,7 +1,9 @@
-import type { ApiData, ApiList, Category, Id, ParkingLocation, Team } from "../../../types/api";
 import type {
-  CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListLocationsQuery,
-  UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
+  AdminReportDetail, ApiData, ApiList, Category, Id, ParkingLocation, PrivateStatusLog, PublicReportSummary, Team,
+} from "../../../types/api";
+import type {
+  CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, ListAdminReportsQuery, ListLocationsQuery,
+  ReportDecisionBody, ReviewReportBody, UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
 } from "./types";
 
 /**
@@ -43,14 +45,43 @@ export interface TeamsGateway {
 export interface LocationsGateway {
   /** GET /parking-locations. Server-side search, status filter, and pagination. */
   list(query: ListLocationsQuery, options?: RequestOptions): Promise<ApiList<ParkingLocation>>;
+  /** GET /parking-locations/{id}. 404 when it does not exist. */
+  get(id: Id, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
   /** POST /parking-locations (ADMIN, X-CSRF-Token). 409 when the code already exists. */
   create(body: CreateParkingLocationBody, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
   /** PATCH /parking-locations/{id} (ADMIN, X-CSRF-Token). Deactivate with status NONAKTIF. */
   update(id: Id, body: UpdateParkingLocationBody, options?: RequestOptions): Promise<ApiData<ParkingLocation>>;
 }
 
+/**
+ * Report handling for D3. `get`, `logs`, `review`, and `decide` must return the ADMIN
+ * or PRIVATE view; the HTTP adapter rejects a public view (sent when the session has
+ * ended, because GET /reports/{id} also answers anonymous visitors).
+ */
+export interface ReportsGateway {
+  /** GET /reports. The public summary, also for admins. Server-side filter and paging. */
+  list(query: ListAdminReportsQuery, options?: RequestOptions): Promise<ApiList<PublicReportSummary>>;
+  /** GET /reports/{id} as ADMIN: raw description, private coordinates, evidence URLs. */
+  get(id: Id, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+  /** GET /reports/{id}/logs as ADMIN: status history with actorId and note. */
+  logs(id: Id, options?: RequestOptions): Promise<ApiData<PrivateStatusLog[]>>;
+  /**
+   * GET /reports/duplicate-candidates (ADMIN). Suggestions only: up to 20 reports that
+   * can be canonical (TERVERIFIKASI or later, not a duplicate) with the same category or location.
+   */
+  duplicateCandidates(reportId: Id, options?: RequestOptions): Promise<ApiData<PublicReportSummary[]>>;
+  /** POST /reports/{id}/review: DIAJUKAN → DITINJAU. Otherwise 409 INVALID_STATUS_TRANSITION. */
+  review(id: Id, body: ReviewReportBody, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+  /**
+   * POST /reports/{id}/decision: DITINJAU → TERVERIFIKASI or DITOLAK. Otherwise 409
+   * INVALID_STATUS_TRANSITION; an invalid canonical report gives 409 INVALID_CANONICAL_REPORT.
+   */
+  decide(id: Id, body: ReportDecisionBody, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
+}
+
 export interface AdminGateway {
   categories: CategoriesGateway;
   locations: LocationsGateway;
   teams: TeamsGateway;
+  reports: ReportsGateway;
 }

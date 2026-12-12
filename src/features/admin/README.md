@@ -67,7 +67,7 @@ Aturan lokasi parkir:
 - Pencarian, filter status, dan pagination diproses server (`search`, `status`, `page`, `limit`).
 - Form tambah hanya mengirim `code`, `name`, `latitude`, `longitude`, `status`. Koordinat divalidasi dari teks input (maksimal 7 desimal).
 - Form ubah hanya mengirim field yang berubah di antara `name`, `status`, `addressNote`.
-- Catatan alamat belum bisa dikosongkan: kolom kosong tidak dikirim (tidak `""`, tidak `null`). Jalur pengosongan dengan `null` sudah disiapkan tetapi dimatikan lewat `ADDRESS_NOTE_CLEAR_ENABLED` di `api/addressNote.ts`. Ubah menjadi `true` setelah Ode memperbarui OpenAPI. `""` tidak pernah dikirim.
+- Catatan alamat bisa dikosongkan lewat form ubah: kolom yang dikosongkan dikirim sebagai `addressNote: null`, mengikuti PR #12 (frontend) dan PR #18 (kontrak backend). `ADDRESS_NOTE_CLEAR_ENABLED` di `api/addressNote.ts` sudah `true`. `""` tidak pernah dikirim.
 - Menonaktifkan = `status: "NONAKTIF"`. Mengaktifkan kembali lewat form ubah dengan memilih status (disetujui Ode); perubahan status selalu lewat dialog konfirmasi.
 - Di bawah pilihan status ada penjelasan beda `RESMI_AKTIF` (bisa dipakai penempatan) dan `MENUNGGU_VERIFIKASI` (belum bisa).
 
@@ -78,6 +78,44 @@ Tidak ada aksi hapus karena backend tidak punya DELETE untuk master data. Tidak 
 - **Kategori dan tim: penyaringan di browser (disetujui).** `GET /report-categories` dan `GET /teams` mengembalikan daftar lengkap tanpa parameter pencarian atau halaman. Halaman admin memfilter dan membagi halaman atas daftar lengkap itu di browser, dengan urutan dari server. Keterangan ini tetap tertulis di UI.
 - **`activeAssignmentCount`** akan dijadikan wajib di OpenAPI. Sampai kontraknya berubah, UI tetap menangani kasus field ini tidak ada.
 - **`addressNote`**: tidak dikirim saat POST. Pada PATCH, tidak dikirim = tidak berubah, `null` = dikosongkan, dan `""` tidak boleh dikirim. OpenAPI akan diperbaiki Ode.
+
+## D3: laporan
+
+Antrean, detail, tinjau, verifikasi, tolak, dan tolak sebagai duplikat lewat `ReportsGateway` (mock dan HTTP). Belum diuji ke backend nyata.
+
+**Antrean (`/admin/laporan`):** pencarian (judul, kode laporan, teks publik), filter status, kategori, dan lokasi, serta halaman diproses server lewat `search`, `status`, `categoryId`, `locationId`, `page`, `limit`. Semua filter tersimpan di URL; mengubah filter apa pun kembali ke halaman 1. Pilihan lokasi memuat paling banyak 100 lokasi (batas `limit`). Id kategori atau lokasi di URL yang bukan UUID diabaikan.
+
+**Detail (`/admin/laporan/{id}`):** ringkasan, uraian asli (privat), lokasi dan koordinat privat, publikasi (hanya baca), bukti foto, dan riwayat status dari `GET /reports/{id}/logs` dalam urutan server. Nama lokasi diambil dari `GET /parking-locations/{id}`. Foto memakai `url` bertanda tangan dari server apa adanya: tidak disimpan dan tidak dibuat dari data lain. Jika foto gagal dimuat (biasanya tautan kedaluwarsa), tombol "Muat ulang bukti" meminta detail lagi untuk tautan baru. Log hanya memuat `actorId`, jadi pelaku ditampilkan sebagai "pelapor" (sama dengan `reporterId`) atau "admin". "Kembali ke antrean" mempertahankan filter dan halaman.
+
+**Tindakan di detail:** tombol hanya muncul untuk transisi yang sah menurut `pages/reports/reportActions.ts` (Diajukan: Mulai tinjau; Ditinjau: Verifikasi, Tolak, Tolak sebagai duplikat). Setiap tindakan lewat dialog yang menyebut status berikutnya dan bahwa alur tidak menyediakan jalan kembali (Ditolak adalah status akhir), sesuai `STATE_MACHINE.mmd`.
+
+- Mulai tinjau: catatan opsional (1–1000 karakter setelah di-trim); kosong berarti tanpa body.
+- Verifikasi: hanya `{decision:"TERIMA"}`.
+- Tolak: alasan wajib (tanpa Duplikat), catatan opsional; `""` tidak pernah dikirim.
+- Catatan tinjau dan catatan penolakan dapat dilihat admin serta pelapor (pelapor menerima `PrivateStatusLog` dan `rejectionNote`), tetapi tidak tampil ke publik.
+- Tolak sebagai duplikat: wajib memilih laporan kanonis; body hanya `{decision:"TOLAK", rejectionReason:"DUPLIKAT", duplicateOfReportId, rejectionNote?}`. Kandidat diambil dari `GET /reports/duplicate-candidates?reportId=` dan hanya saran. Cadangannya pencarian `GET /reports?search=…&status=TERVERIFIKASI,DITUGASKAN,DITINDAKLANJUTI,SELESAI`. Pilihan yang tidak sah menurut kontrak (laporan itu sendiri, status sebelum Terverifikasi, atau sudah duplikat) tidak bisa dipilih. Alasan kecocokan hanya "kategori sama", karena respons kandidat tidak memuat lokasi parkir. Jika server membalas 409 `INVALID_CANONICAL_REPORT`, pesannya tampil di dialog, laporan itu ditandai tidak bisa dipilih, dan admin bisa memilih yang lain tanpa menutup dialog.
+- Kirim ganda dikunci, dan Escape tidak menutup dialog selama request berjalan.
+- 409 `INVALID_STATUS_TRANSITION` (misalnya status diubah di tab lain) menutup dialog, menampilkan pesan server, lalu memuat ulang detail dan riwayat. Error lain tetap tampil di dialog.
+
+| Aksi | Endpoint | Status asal → tujuan |
+|---|---|---|
+| Mulai tinjau | `POST /reports/{id}/review` (catatan opsional) | DIAJUKAN → DITINJAU |
+| Verifikasi | `POST /reports/{id}/decision` `{decision:"TERIMA"}` | DITINJAU → TERVERIFIKASI |
+| Tolak | `{decision:"TOLAK", rejectionReason, rejectionNote?}` | DITINJAU → DITOLAK |
+| Tolak duplikat | `+ rejectionReason:"DUPLIKAT", duplicateOfReportId` | DITINJAU → DITOLAK |
+
+- Transisi tidak sah ditolak server dengan 409 `INVALID_STATUS_TRANSITION`; rujukan kanonis yang tidak sah dengan 409 `INVALID_CANONICAL_REPORT`.
+- `GET /reports/{id}` dan `/logs` juga menjawab pengunjung tanpa sesi (tampilan PUBLIC). Jika yang datang bukan tampilan ADMIN/PRIVATE, HTTP gateway menganggap sesi berakhir (401 `ADMIN_VIEW_REQUIRED`) dan tidak menampilkan data.
+
+### Keputusan sementara, menunggu Ode
+
+1. Antrean memakai `PublicReportSummary` dari `GET /reports` (tanpa pelapor dan deskripsi asli); detail memakai `AdminReportDetail`.
+2. Urutan antrean mengikuti bawaan server (`createdAt` terbaru dulu); `sortBy` dan `order` tidak dikirim.
+3. Filter bawaan "Perlu ditindak" = `status=DIAJUKAN,DITINJAU` (status ganda dipisah koma didukung OpenAPI), dengan pilihan satu status atau semua.
+4. Verifikasi hanya mengirim `{decision:"TERIMA"}`, jadi titik dan teks publik tidak disetujui saat verifikasi. Publikasi ditunda ke D4.
+5. `rejectionNote` opsional untuk semua alasan penolakan, mengikuti kontrak.
+6. Laporan kanonis dipilih dari kandidat `GET /reports/duplicate-candidates` dulu; pencarian manual sebagai cadangan.
+7. Riwayat status diambil dari `GET /reports/{id}/logs`.
 
 ## Kebutuhan dari file bersama
 

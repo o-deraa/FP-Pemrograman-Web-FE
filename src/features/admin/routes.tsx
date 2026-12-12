@@ -11,6 +11,8 @@ import { AdminLayout, type AdminDataMode } from "./layout/AdminLayout";
 import { CategoriesPage } from "./pages/categories/CategoriesPage";
 import { LocationsPage } from "./pages/locations/LocationsPage";
 import { ModulePlaceholderPage } from "./pages/ModulePlaceholderPage";
+import { ReportDetailPage } from "./pages/reports/ReportDetailPage";
+import { ReportsQueuePage } from "./pages/reports/ReportsQueuePage";
 import { TeamsPage } from "./pages/teams/TeamsPage";
 import { ADMIN_PATHS, ADMIN_PATTERNS, toAdminRelative } from "./paths";
 
@@ -55,8 +57,8 @@ export function AdminRoutes({
               {/* D6 */}
               <Route index element={<ModulePlaceholderPage title="Dashboard" description="Ringkasan laporan dari API agregasi." />} />
               {/* D3–D5 */}
-              <Route path={rel(ADMIN_PATHS.reports)} element={<ModulePlaceholderPage title="Antrean laporan" description="Tinjau, verifikasi, tolak, tugaskan, dan selesaikan laporan dugaan pelanggaran." />} />
-              <Route path={rel(ADMIN_PATTERNS.reportDetail)} element={<ModulePlaceholderPage title="Detail laporan" description="Detail laporan, riwayat status, publikasi, dan tindak lanjut." />} />
+              <Route path={rel(ADMIN_PATHS.reports)} element={<ReportsQueuePage />} />
+              <Route path={rel(ADMIN_PATTERNS.reportDetail)} element={<ReportDetailPage />} />
               {/* D8 */}
               <Route path={rel(ADMIN_PATHS.map)} element={<ModulePlaceholderPage title="Peta laporan" description="Peta titik laporan untuk admin dengan filter status dan kategori." />} />
               {/* D2 */}
