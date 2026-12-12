@@ -1,12 +1,39 @@
 # Konsol Admin
 
-Kategori, tim, dan lokasi parkir sudah memanggil API lewat HTTP gateway. Halaman lain masih placeholder ("Modul sedang dikembangkan").
+Dashboard, laporan (antrean, detail, moderasi, publikasi, penugasan, penyelesaian), kategori, tim, dan lokasi parkir memanggil API lewat HTTP gateway. **Juru parkir** (`/admin/jukir`) dan **Peta laporan** (`/admin/peta`) masih placeholder ("Modul sedang dikembangkan").
 
 **Belum pernah diuji ke backend nyata**; sejauh ini hanya dengan data dan respons palsu.
 
 ## Pemasangan
 
 Sudah dipasang di `src/App.tsx` (komponen `AdminApp`), yang mengubah nilai `useAuth()` menjadi `AdminSession` lalu merender `<AdminRoutes session={session} headerActions={...} />`. Tidak ada yang perlu ditambahkan di sana.
+
+## Serah terima (D7)
+
+Yang dipakai dari luar modul diekspor lewat `index.ts`; jangan mengimpor berkas di dalamnya secara langsung.
+
+| Ekspor | Kegunaan |
+|---|---|
+| `AdminRoutes`, `AdminRoutesProps` | Seluruh konsol, dipasang sekali di `/admin/*` |
+| `AdminSession`, `AdminDataMode` | Tipe nilai untuk props |
+| `AdminGuard`, `isAdminUser` | Guard peran yang sama (hanya UX) |
+| `ADMIN_PATHS` | Path halaman admin |
+| `createHttpAdminGateway`, `AdminRequest`, `AdminGateway` dan bagiannya | Hanya bila perlu menyuntikkan sumber data lain |
+
+| Prop `AdminRoutes` | Wajib | Bawaan |
+|---|---|---|
+| `session` | ya | — |
+| `headerActions` | tidak | kosong (aplikasi mengisi tombol "Keluar") |
+| `gateway` | tidak | HTTP gateway dengan `apiFetch` |
+| `dataMode` | tidak | `live` |
+| `loginPath`, `homePath` | tidak | `ROUTES.login`, `ROUTES.home` |
+
+Status pemasangan (`main` pada `84bcf82`): `AdminApp` di `src/App.tsx` sudah memasang `AdminRoutes` di `${ROUTES.adminDashboard}/*` dengan sesi dari `useAuth()` dan tombol "Keluar". Ini diperiksa dengan membuka aplikasi asli sambil mencegat semua request `/api/` di browser.
+
+Catatan untuk pemilik file bersama:
+
+- Setelah login, pengguna tidak diarahkan kembali ke `/admin`; admin memakai tautan "Admin" di menu.
+- Route, endpoint, dan tipe yang masih kurang ada di komentar TODO pada [`paths.ts`](./paths.ts). Pada `main` yang sama belum ada yang terpenuhi.
 
 ## Interface sesi
 
@@ -32,7 +59,7 @@ Guard ini hanya untuk UX. Otorisasi tetap ditegakkan backend.
 
 ## Sumber data (gateway)
 
-Halaman D2 mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
+Halaman admin mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan memanggil `apiFetch` langsung. Bentuk method dan envelope respons mengikuti `docs/openapi.yaml` backend.
 
 | Prop `gateway` | Sumber data |
 |---|---|

@@ -23,6 +23,11 @@ import { ROUTES } from "../../constants/routes";
  *   - request type for POST /reports/{id}/review ({ note? }); local ReviewReportBody.
  * TODO(Mamet) src/constants: labels for RejectionReason.
  *
+ * TODO(Mamet) src/types/api.ts (D5, D6):
+ *   - request type for POST /reports/{id}/start ({ note? }); local StartReportBody.
+ *   - query types for GET /dashboard/stats and /dashboard/repeat-locations;
+ *     local DashboardStatsQuery and RepeatLocationsQuery.
+ *
  * Follow-up in this module: src/types/api.ts now has request types for category,
  * team, and parking location, so the local copies in api/types.ts can be replaced.
  * Its `UpdateParkingLocationRequest.addressNote` does not allow `null` yet.
