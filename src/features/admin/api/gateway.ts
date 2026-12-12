@@ -1,11 +1,14 @@
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Category, DashboardStats, Id, ParkingLocation, PrivateStatusLog,
+  AdminReportDetail, ApiData, ApiList, AssignRequest, Attendant, AttendantCard, AttendantPlacement, Category,
+  DashboardStats, Id, ParkingLocation, PrivateStatusLog,
   PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
 import type {
-  CreateCategoryBody, CreateParkingLocationBody, CreateTeamBody, DashboardStatsQuery, ListAdminReportsQuery,
+  CreateAttendantBody, CreateCardBody, CreateCategoryBody, CreateParkingLocationBody, CreatePlacementBody,
+  CreateTeamBody, DashboardStatsQuery, EndPlacementBody, ListAdminReportsQuery, ListAttendantsQuery,
   ListLocationsQuery, RepeatLocationsQuery,
-  ReportDecisionBody, ReviewReportBody, StartReportBody, UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
+  ReportDecisionBody, ReviewReportBody, StartReportBody, UpdateAttendantBody, UpdateCardBody,
+  UpdateCategoryBody, UpdateParkingLocationBody, UpdateTeamBody,
 } from "./types";
 
 /**
@@ -111,10 +114,35 @@ export interface DashboardGateway {
   repeatLocations(query: RepeatLocationsQuery, options?: RequestOptions): Promise<ApiData<RepeatLocation[]>>;
 }
 
+/**
+ * Attendants, cards, and placements (D2). `list` and `get` are the PUBLIC sanitized
+ * views (no full card number, no PII); cards and placements are ADMIN-only and include
+ * the full card number. Writes require ADMIN and CSRF through the shared client.
+ */
+export interface AttendantsGateway {
+  list(query: ListAttendantsQuery, options?: RequestOptions): Promise<ApiList<Attendant>>;
+  get(id: Id, options?: RequestOptions): Promise<ApiData<Attendant>>;
+  create(body: CreateAttendantBody, options?: RequestOptions): Promise<ApiData<Attendant>>;
+  /** 409 CONFLICT when the code already exists. */
+  update(id: Id, body: UpdateAttendantBody, options?: RequestOptions): Promise<ApiData<Attendant>>;
+  /** GET /attendants/{id}/cards (ADMIN): every card, newest `validUntil` first. */
+  cards(id: Id, options?: RequestOptions): Promise<ApiData<AttendantCard[]>>;
+  /** 409 CONFLICT on a duplicate card number. */
+  createCard(id: Id, body: CreateCardBody, options?: RequestOptions): Promise<ApiData<AttendantCard>>;
+  updateCard(id: Id, cardId: Id, body: UpdateCardBody, options?: RequestOptions): Promise<ApiData<AttendantCard>>;
+  /** GET /attendants/{id}/placements (ADMIN): history, never deleted. */
+  placements(id: Id, options?: RequestOptions): Promise<ApiData<AttendantPlacement[]>>;
+  /** 409 CONFLICT when the attendant, location, card, or interval does not allow it. */
+  createPlacement(id: Id, body: CreatePlacementBody, options?: RequestOptions): Promise<ApiData<AttendantPlacement>>;
+  /** Idempotent for the same `endAt`; a different `endAt` on a closed placement is 409. */
+  endPlacement(id: Id, placementId: Id, body: EndPlacementBody, options?: RequestOptions): Promise<ApiData<AttendantPlacement>>;
+}
+
 export interface AdminGateway {
   dashboard: DashboardGateway;
   categories: CategoriesGateway;
   locations: LocationsGateway;
   teams: TeamsGateway;
   reports: ReportsGateway;
+  attendants: AttendantsGateway;
 }

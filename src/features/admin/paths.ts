@@ -11,8 +11,11 @@ import { ROUTES } from "../../constants/routes";
  *   - adminAttendantDetail: (id) => `/admin/jukir/${encodeURIComponent(id)}`
  *
  * TODO(Mamet) src/api/endpoints.ts (present in the backend OpenAPI):
- *   - attendantCard(id, cardId)         PATCH /attendants/{id}/cards/{cardId}    (D2 lanjutan)
- *   - endPlacement(id, placementId)     POST  /attendants/{id}/placements/{placementId}/end (D2 lanjutan)
+ *   - done here: attendantCard(id, cardId) and attendantPlacementEnd(id, placementId)
+ *     were added to the shared file for D2; review before merge.
+ *
+ * TODO(Mamet) src/types/api.ts (D2): request types for attendant create/update, card
+ * create/update, placement create, and placement end; local copies live in api/types.ts.
  *
  * TODO(Mamet) src/constants:
  *   - location status labels (pages/locations/locationText.tsx) belong there.

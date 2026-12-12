@@ -8,6 +8,8 @@ import { createHttpAdminGateway } from "./api/httpGateway";
 import { NotFoundState } from "./components/states";
 import { AdminGuard, type AdminSession } from "./guard/AdminGuard";
 import { AdminLayout, type AdminDataMode } from "./layout/AdminLayout";
+import { AttendantDetailPage } from "./pages/attendants/AttendantDetailPage";
+import { AttendantsPage } from "./pages/attendants/AttendantsPage";
 import { CategoriesPage } from "./pages/categories/CategoriesPage";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { LocationsPage } from "./pages/locations/LocationsPage";
@@ -65,8 +67,8 @@ export function AdminRoutes({
               {/* D2 */}
               <Route path={rel(ADMIN_PATHS.categories)} element={<CategoriesPage />} />
               <Route path={rel(ADMIN_PATHS.locations)} element={<LocationsPage />} />
-              <Route path={rel(ADMIN_PATHS.attendants)} element={<ModulePlaceholderPage title="Juru parkir" description="Kelola data juru parkir simulasi." />} />
-              <Route path={rel(ADMIN_PATTERNS.attendantDetail)} element={<ModulePlaceholderPage title="Detail juru parkir" description="Riwayat KTA dan penempatan juru parkir." />} />
+              <Route path={rel(ADMIN_PATHS.attendants)} element={<AttendantsPage />} />
+              <Route path={rel(ADMIN_PATTERNS.attendantDetail)} element={<AttendantDetailPage />} />
               <Route path={rel(ADMIN_PATHS.teams)} element={<TeamsPage />} />
               <Route path="*" element={<NotFoundState backPath={ADMIN_PATHS.dashboard} headingLevel={1} />} />
             </Route>

@@ -6,6 +6,7 @@ import { AdminDialog } from "../../components/AdminDialog";
 import { TextAreaField } from "../../components/fields";
 import { InlineAlert } from "../../components/InlineAlert";
 import { buttonClass, focusRing } from "../../components/ui";
+import { PublicationPreview } from "./PublicationPreview";
 import {
   initialPublicationForm, publicationChanges, PUBLIC_TEXT_MAX, REASON_MAX, type PublicationChanges,
 } from "./publicationRules";
@@ -176,6 +177,13 @@ function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone
           setReason(value);
           setErrors((e) => ({ ...e, reason: undefined }));
         }}
+      />
+
+      <PublicationPreview
+        report={report}
+        publishLocation={form.publishLocation}
+        publicDescription={changes.publicDescription !== undefined ? changes.publicDescription : (report.publicDescription ?? null)}
+        hasChanges={summary.length > 0}
       />
 
       <div role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
