@@ -96,6 +96,13 @@ export interface ListAdminReportsQuery {
   status?: ReportStatus[];
   categoryId?: Id;
   locationId?: Id;
+  /**
+   * Inclusive lower bound on `occurredAt`, ISO 8601 with offset. The queue builds it
+   * from a WIB calendar day, so the filter matches the times the page displays.
+   */
+  occurredFrom?: string;
+  /** Inclusive upper bound on `occurredAt`, ISO 8601 with offset. Same WIB day rule. */
+  occurredTo?: string;
   /** 1-based, minimum 1. */
   page: number;
   /** 1–100. */

@@ -160,6 +160,8 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
             status: query.status && query.status.length > 0 ? query.status.join(",") : undefined,
             categoryId: query.categoryId,
             locationId: query.locationId,
+            occurredFrom: query.occurredFrom,
+            occurredTo: query.occurredTo,
             page: query.page,
             limit: query.limit,
           },

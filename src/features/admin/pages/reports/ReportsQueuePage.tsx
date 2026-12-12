@@ -5,6 +5,7 @@ import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
 import type { ListAdminReportsQuery } from "../../api/types";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { TextField } from "../../components/fields";
 import { ListToolbar, type ExtraFilter } from "../../components/ListToolbar";
 import { Pagination } from "../../components/Pagination";
 import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
@@ -12,7 +13,7 @@ import { buttonClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useListParams } from "../../hooks/useListParams";
 import { ADMIN_PATHS } from "../../paths";
-import { formatDateTime } from "../../utils/format";
+import { formatDateTime, wibDayEnd, wibDayStart } from "../../utils/format";
 import type { QueueLinkState } from "./ReportDetailPage";
 import { REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge } from "./reportText";
 
@@ -25,7 +26,13 @@ const FILTER_OPTIONS: readonly { value: QueueFilter; label: string }[] = [
   { value: "semua", label: "Semua status" },
   ...REPORT_STATUSES.map((status) => ({ value: status, label: REPORT_LABELS[status] })),
 ];
-const EXTRA_KEYS = ["categoryId", "locationId"] as const;
+const EXTRA_KEYS = ["categoryId", "locationId", "occurredFrom", "occurredTo"] as const;
+
+/**
+ * The page shows times in WIB, so the date filters are WIB calendar days too. Both
+ * bounds are inclusive; the backend rejects a reversed range, which the page never sends.
+ */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const PAGE_SIZE = 10;
 /** The location filter offers at most one page of locations (the API maximum). */
@@ -58,6 +65,12 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
   const linkState: QueueLinkState = { queueSearch: useLocation().search };
   const categoryId = UUID.test(extras.categoryId) ? extras.categoryId : "";
   const locationId = UUID.test(extras.locationId) ? extras.locationId : "";
+  // Only real `yyyy-mm-dd` values reach the API; anything else in the URL is ignored.
+  const occurredFrom = DATE_ONLY.test(extras.occurredFrom) ? extras.occurredFrom : "";
+  const occurredTo = DATE_ONLY.test(extras.occurredTo) ? extras.occurredTo : "";
+  const rangeError = occurredFrom !== "" && occurredTo !== "" && occurredFrom > occurredTo
+    ? "Tanggal awal tidak boleh setelah tanggal akhir."
+    : "";
 
   // Names for filters and the table. Failing here does not block the queue.
   const categories = useAsyncData(useCallback((signal: AbortSignal) => gateway.categories.list({ signal }), [gateway]));
@@ -74,18 +87,23 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
       ...(filter === "perlu-ditindak" ? { status: ACTION_NEEDED } : filter === "semua" ? {} : { status: [filter] }),
       ...(categoryId ? { categoryId } : {}),
       ...(locationId ? { locationId } : {}),
+      ...(occurredFrom ? { occurredFrom: wibDayStart(occurredFrom) } : {}),
+      ...(occurredTo ? { occurredTo: wibDayEnd(occurredTo) } : {}),
       page,
       limit: PAGE_SIZE,
     };
     return { query, response: await gateway.reports.list(query, { signal }) };
-  }, [gateway, search, filter, categoryId, locationId, page]);
-  const list = useAsyncData(loader);
+  }, [gateway, search, filter, categoryId, locationId, occurredFrom, occurredTo, page]);
+  // A reversed range sends nothing: `null` keeps the list idle until the dates are fixed.
+  const list = useAsyncData(rangeError ? null : loader);
 
   const hasData = list.status === "success" && list.data !== undefined;
   const items = list.data?.response.data ?? [];
   const pagination = list.data?.response.meta.pagination;
   const shownQuery = list.data?.query;
-  const narrowed = Boolean(shownQuery?.search || shownQuery?.categoryId || shownQuery?.locationId);
+  const narrowed = Boolean(
+    shownQuery?.search || shownQuery?.categoryId || shownQuery?.locationId || shownQuery?.occurredFrom || shownQuery?.occurredTo,
+  );
   const onlyActionNeeded = shownQuery?.status?.join(",") === ACTION_NEEDED.join(",");
   const allStatuses = shownQuery !== undefined && shownQuery.status === undefined;
 
@@ -134,6 +152,42 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
           </>
         )}
       />
+
+      <fieldset className="mb-4 rounded-xl border border-slate-200 bg-white p-4">
+        <legend className="px-1 text-sm font-medium text-slate-800">Waktu kejadian</legend>
+        <div className="grid gap-3 md:grid-cols-2">
+          <TextField
+            label="Dari tanggal"
+            type="date"
+            value={occurredFrom}
+            max={occurredTo || undefined}
+            onChange={(value) => setExtra("occurredFrom", value)}
+            hint="WIB, batas awal inklusif."
+            error={rangeError || undefined}
+          />
+          <TextField
+            label="Sampai tanggal"
+            type="date"
+            value={occurredTo}
+            min={occurredFrom || undefined}
+            onChange={(value) => setExtra("occurredTo", value)}
+            hint="WIB, batas akhir inklusif."
+            error={rangeError || undefined}
+          />
+        </div>
+        {(occurredFrom || occurredTo) && (
+          <button
+            type="button"
+            className={`mt-3 ${buttonClass.secondary}`}
+            onClick={() => {
+              setExtra("occurredFrom", "");
+              setExtra("occurredTo", "");
+            }}
+          >
+            Hapus filter tanggal
+          </button>
+        )}
+      </fieldset>
 
       {list.status === "loading" && <LoadingState label="Memuat antrean laporan…" />}
       {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}

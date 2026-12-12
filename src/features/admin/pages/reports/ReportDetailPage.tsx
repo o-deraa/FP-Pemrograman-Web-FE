@@ -321,4 +321,3 @@ function LocationSection({ gateway, report }: { gateway: AdminGateway; report: A
     </Section>
   );
 }
-
