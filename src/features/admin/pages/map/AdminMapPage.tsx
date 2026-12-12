@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { AdminGateway } from "../../api/gateway";
 import { describeAdminError } from "../../api/errors";
 import { useAdminGateway } from "../../api/GatewayContext";
@@ -10,9 +10,11 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { useListParams } from "../../hooks/useListParams";
 import { REPORT_DISCLAIMER } from "../reports/reportText";
 import { MapFilters } from "./MapFilters";
+import { MapLegend } from "./MapLegend";
 import { ACTIVE_STATUSES, buildMapQuery, readStatuses, writeStatuses } from "./filterQuery";
 import { MarkerList } from "./MarkerList";
 import type { MarkerNames } from "./markerText";
+import { ReportMap } from "./ReportMap";
 
 const TITLE = "Peta laporan";
 const DESCRIPTION = `Titik kejadian laporan dugaan pelanggaran. Koordinat presisi hanya untuk admin. ${REPORT_DISCLAIMER}`;
@@ -74,6 +76,7 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
   const errorKind = result.status === "error" ? describeAdminError(result.error).kind : undefined;
   // Without a session or the role, nothing from the console stays on screen.
   const locked = errorKind === "unauthenticated" || errorKind === "forbidden";
+  const listHeading = useRef<HTMLHeadingElement>(null);
 
   return (
     <>
@@ -111,6 +114,18 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
             </p>
           </div>
 
+          {markers.length > 0 && (
+            <button
+              type="button"
+              className={`${buttonClass.secondary} sr-only mb-2 focus:not-sr-only`}
+              onClick={() => listHeading.current?.focus()}
+            >
+              Lewati peta ke daftar titik
+            </button>
+          )}
+          <ReportMap markers={markers} names={names} fitKey={response ? queryKey : null} />
+          <MapLegend />
+
           {response && markers.length === 0 && (
             (pagination?.total ?? 0) > 0 ? (
               <EmptyState
@@ -121,7 +136,7 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
               </EmptyState>
             ) : <EmptyState title="Tidak ada laporan untuk filter ini">Ubah atau atur ulang filter.</EmptyState>
           )}
-          {markers.length > 0 && <MarkerList markers={markers} names={names} />}
+          {markers.length > 0 && <MarkerList markers={markers} names={names} headingRef={listHeading} />}
           {pagination && <Pagination pagination={pagination} onPageChange={setPage} label="Halaman titik laporan" />}
         </>
       )}
