@@ -23,12 +23,12 @@ interface EvidenceGalleryProps {
 export function EvidenceGallery({ evidence, onReload, reloading }: EvidenceGalleryProps) {
   // Keyed by URL, so a reload that returns new URLs clears the failures by itself.
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
-  if (evidence.length === 0) return <p className="text-sm text-slate-600">Tidak ada bukti foto.</p>;
+  if (evidence.length === 0) return <p className="text-sm text-kapur-500">Tidak ada bukti foto.</p>;
   const anyFailed = evidence.some((item) => item.url && failed.has(item.url));
 
   return (
     <div>
-      <p className="mb-3 text-xs text-slate-600">
+      <p className="mb-3 text-xs text-kapur-500">
         Foto bukti bersifat privat dan hanya untuk peninjauan admin. Jangan unduh atau bagikan ke luar konsol.
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -36,22 +36,22 @@ export function EvidenceGallery({ evidence, onReload, reloading }: EvidenceGalle
           const label = `${KIND_LABELS[item.kind]} ${index + 1} dari ${evidence.length}`;
           const broken = item.url !== undefined && failed.has(item.url);
           return (
-            <li key={item.id} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <li key={item.id} className="overflow-hidden rounded-control border border-kapur-200 bg-kapur-0">
               {item.url && !broken ? (
                 <img
                   src={item.url}
                   alt={label}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="aspect-[4/3] w-full bg-slate-100 object-contain"
+                  className="aspect-[4/3] w-full bg-kapur-100 object-contain"
                   onError={() => setFailed((prev) => new Set(prev).add(item.url!))}
                 />
               ) : (
-                <div role="img" aria-label={`${label}: foto tidak dapat ditampilkan`} className="flex aspect-[4/3] items-center justify-center bg-slate-100 p-3 text-center text-sm text-slate-600">
+                <div role="img" aria-label={`${label}: foto tidak dapat ditampilkan`} className="flex aspect-[4/3] items-center justify-center bg-kapur-100 p-3 text-center text-sm text-kapur-500">
                   {broken ? "Foto gagal dimuat. Tautannya mungkin sudah kedaluwarsa." : "Tautan foto tidak tersedia untuk akun ini."}
                 </div>
               )}
-              <p className="px-3 py-2 text-xs text-slate-600">
+              <p className="px-3 py-2 text-xs text-kapur-500">
                 {KIND_LABELS[item.kind]} · <time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
               </p>
             </li>
@@ -59,7 +59,7 @@ export function EvidenceGallery({ evidence, onReload, reloading }: EvidenceGalle
         })}
       </ul>
       {anyFailed && (
-        <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+        <div role="alert" className="mt-3 flex flex-wrap items-center gap-3 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">
           <span>Sebagian foto gagal dimuat. Muat ulang untuk meminta tautan baru dari server.</span>
           <button type="button" className={buttonClass.secondary} onClick={onReload} disabled={reloading}>
             {reloading ? "Memuat ulang…" : "Muat ulang bukti"}

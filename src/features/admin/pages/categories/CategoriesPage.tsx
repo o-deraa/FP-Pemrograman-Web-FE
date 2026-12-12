@@ -152,23 +152,23 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
       )}
       {hasData && filtered.length > 0 && (
         <>
-          {list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+          {list.refreshing && <p role="status" className="mb-2 text-sm text-kapur-500">Memperbarui daftar…</p>}
+          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-kapur-200 text-sm">
               <caption className="sr-only">
                 Daftar kategori laporan, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-slate-50 text-left text-slate-700">
+              <thead className="bg-kapur-25 text-left text-kapur-700">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Status</th>
                   <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-kapur-200">
                 {items.map((category) => (
                   <tr key={category.id}>
-                    <th scope="row" className="px-4 py-3 font-medium text-slate-900">{category.name}</th>
+                    <th scope="row" className="px-4 py-3 font-medium text-kapur-900">{category.name}</th>
                     <td className="px-4 py-3"><ActiveBadge isActive={category.isActive} /></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">

@@ -211,7 +211,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className={`rounded-lg border p-3 text-sm ${rejecting ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
+      <div className={`rounded-control border p-3 text-sm ${rejecting ? "border-st-ditinjau-fg bg-st-ditinjau-bg text-st-ditinjau-fg" : "border-kapur-200 bg-kapur-25 text-kapur-900"}`}>
         {consequence[action]}
       </div>
       {action === "reject" && (
@@ -245,7 +245,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
               setErrors((e) => ({ ...e, canonical: undefined }));
             }}
           />
-          <p role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
+          <p role="status" className="rounded-control bg-kapur-25 p-3 text-sm text-kapur-900">
             {canonical
               ? <>Laporan kanonis terpilih: <strong>{canonical.publicCode}</strong> ({canonical.title})</>
               : "Belum ada laporan kanonis yang dipilih."}

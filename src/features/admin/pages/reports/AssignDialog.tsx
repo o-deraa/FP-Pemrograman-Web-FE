@@ -93,7 +93,7 @@ function AssignForm({ report, gateway, onPendingChange, onClose, onDone, onStale
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800">
+      <div className="rounded-control border border-kapur-200 bg-kapur-25 p-3 text-sm text-kapur-900">
         <p>
           Status laporan <strong>{report.publicCode}</strong> berubah dari {REPORT_LABELS[report.status]} menjadi{" "}
           <strong>{REPORT_LABELS.DITUGASKAN}</strong>.
@@ -105,25 +105,25 @@ function AssignForm({ report, gateway, onPendingChange, onClose, onDone, onStale
       </div>
 
       <fieldset aria-describedby={`${listId}-hint`}>
-        <legend className="text-sm font-medium text-slate-800">Tim lapangan<span className="text-red-700" aria-hidden="true"> *</span></legend>
-        <p id={`${listId}-hint`} className="mt-1 text-xs text-slate-600">
+        <legend className="text-sm font-medium text-kapur-900">Tim lapangan<span className="text-st-invalid-fg" aria-hidden="true"> *</span></legend>
+        <p id={`${listId}-hint`} className="mt-1 text-xs text-kapur-500">
           Pilih satu atau lebih. Tim nonaktif atau penuh tidak dapat dipilih; server memeriksa kapasitas saat disimpan.
         </p>
         {teams.status === "loading" && <LoadingState label="Memuat tim…" headingLevel={3} />}
         {teams.status === "error" && <ApiErrorState error={teams.error} onRetry={teams.reload} headingLevel={3} />}
-        {teams.status === "success" && list.length === 0 && <p className="mt-2 text-sm text-slate-700">Belum ada tim.</p>}
+        {teams.status === "success" && list.length === 0 && <p className="mt-2 text-sm text-kapur-700">Belum ada tim.</p>}
         {teams.status === "success" && list.length > 0 && (
           <>
-            {teams.refreshing && <p role="status" className="mt-2 text-xs text-slate-600">Memperbarui daftar tim…</p>}
+            {teams.refreshing && <p role="status" className="mt-2 text-xs text-kapur-500">Memperbarui daftar tim…</p>}
             <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto">
               {list.map((team) => {
                 const reason = unavailableReason(team);
                 return (
                   <li key={team.id}>
-                    <label className={`flex items-start gap-2 rounded-lg border p-2 text-sm ${reason ? "border-slate-200 bg-slate-50 text-slate-500" : "border-slate-200 bg-white text-slate-900"}`}>
+                    <label className={`flex items-start gap-2 rounded-control border p-2 text-sm ${reason ? "border-kapur-200 bg-kapur-25 text-kapur-500" : "border-kapur-200 bg-kapur-0 text-kapur-900"}`}>
                       <input
                         type="checkbox"
-                        className={`mt-0.5 h-4 w-4 shrink-0 accent-teal-700 ${focusRing}`}
+                        className={`mt-0.5 h-4 w-4 shrink-0 accent-laut-600 ${focusRing}`}
                         checked={reason === null && selected.has(team.id)}
                         disabled={pending || reason !== null}
                         onChange={(event) => {
@@ -153,7 +153,7 @@ function AssignForm({ report, gateway, onPendingChange, onClose, onDone, onStale
           </>
         )}
       </fieldset>
-      <p role="status" className="text-sm text-slate-700">
+      <p role="status" className="text-sm text-kapur-700">
         {chosen.length === 0 ? "Belum ada tim yang dipilih." : `${chosen.length} tim dipilih.`}
       </p>
 

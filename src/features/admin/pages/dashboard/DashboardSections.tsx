@@ -9,9 +9,9 @@ import { formatDateTime } from "../../utils/format";
 function Card({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   const headingId = `dashboard-${id}`;
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-      <h2 id={headingId} className="text-base font-semibold text-slate-900">{title}</h2>
-      {note && <p className="mt-1 text-xs text-slate-600">{note}</p>}
+    <section aria-labelledby={headingId} className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
+      <h2 id={headingId} className="text-base font-semibold text-kapur-900">{title}</h2>
+      {note && <p className="mt-1 text-xs text-kapur-500">{note}</p>}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -20,18 +20,18 @@ function Card({ id, title, note, children }: { id: string; title: string; note?:
 function Figure({ id, title, value, note }: { id: string; title: string; value: number | undefined; note: string }) {
   return (
     <Card id={id} title={title} note={note}>
-      <p className="text-3xl font-bold tabular-nums text-slate-900">{value ?? "Tidak tersedia"}</p>
+      <p className="text-3xl font-bold tabular-nums text-kapur-900">{value ?? "Tidak tersedia"}</p>
     </Card>
   );
 }
 
 function CountList({ rows }: { rows: readonly { key: string; label: string; value: number }[] }) {
   return (
-    <dl className="divide-y divide-slate-100 text-sm">
+    <dl className="divide-y divide-kapur-200 text-sm">
       {rows.map((row) => (
         <div key={row.key} className="flex items-start justify-between gap-3 py-1.5">
-          <dt className="min-w-0 wrap-anywhere text-slate-700">{row.label}</dt>
-          <dd className="font-semibold tabular-nums text-slate-900">{row.value}</dd>
+          <dt className="min-w-0 wrap-anywhere text-kapur-700">{row.label}</dt>
+          <dd className="font-semibold tabular-nums text-kapur-900">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -65,7 +65,7 @@ export function StatsSections({ stats, categories }: { stats: DashboardStats; ca
           />
         </Card>
         <Card id="kategori" title="Menurut kategori" note="Kategori tanpa laporan tidak dikirim server.">
-          {byCategory.length === 0 ? <p className="text-sm text-slate-700">Tidak ada laporan untuk filter ini.</p> : <CountList rows={byCategory} />}
+          {byCategory.length === 0 ? <p className="text-sm text-kapur-700">Tidak ada laporan untuk filter ini.</p> : <CountList rows={byCategory} />}
         </Card>
       </div>
     </>
@@ -79,12 +79,12 @@ export function RepeatLocationsSection({ rows, windowDays }: { rows: readonly Re
       title="Indikasi lokasi berulang"
       note={`Kejadian dalam ${windowDays} hari terakhir, tanpa duplikat. Hanya mengikuti filter lokasi, bukan kategori atau tanggal. Ini indikasi dari jumlah laporan, bukan kesimpulan pelanggaran.`}
     >
-      {rows.length === 0 ? <p className="text-sm text-slate-700">Tidak ada lokasi dengan laporan berulang pada rentang ini.</p> : (
-        <ul className="divide-y divide-slate-100">
+      {rows.length === 0 ? <p className="text-sm text-kapur-700">Tidak ada lokasi dengan laporan berulang pada rentang ini.</p> : (
+        <ul className="divide-y divide-kapur-200">
           {rows.map((row) => (
             <li key={row.locationId} className="py-2 text-sm">
-              <p className="font-medium wrap-anywhere text-slate-900">{row.name ?? "Lokasi tanpa nama"}</p>
-              <p className="text-slate-700">
+              <p className="font-medium wrap-anywhere text-kapur-900">{row.name ?? "Lokasi tanpa nama"}</p>
+              <p className="text-kapur-700">
                 <span className="font-semibold tabular-nums">{row.reportCount}</span> laporan dugaan pelanggaran · kejadian terakhir{" "}
                 <time dateTime={row.lastIncidentAt}>{formatDateTime(row.lastIncidentAt)}</time>
               </p>

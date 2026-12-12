@@ -42,7 +42,7 @@ function ListToolbarInner<F extends string>({
   const [draft, setDraft] = useState(query);
   const searchId = useId();
   return (
-    <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4">
+    <div className="mb-4 rounded-card border border-kapur-200 bg-kapur-0 p-4">
       <form
         role="search"
         aria-label={searchLabel}
@@ -55,7 +55,7 @@ function ListToolbarInner<F extends string>({
         }}
       >
         <div className={extraFilters?.length ? "md:col-span-2 lg:col-span-4" : "flex-1"}>
-          <label htmlFor={searchId} className="block text-sm font-medium text-slate-800">{searchLabel}</label>
+          <label htmlFor={searchId} className="block text-sm font-medium text-kapur-900">{searchLabel}</label>
           <input
             id={searchId}
             type="search"
@@ -63,7 +63,7 @@ function ListToolbarInner<F extends string>({
             placeholder={searchPlaceholder}
             maxLength={searchMaxLength}
             onChange={(event) => setDraft(event.target.value)}
-            className={`mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm ${focusRing}`}
+            className={`mt-1 block w-full rounded-control border border-kapur-300 bg-kapur-0 px-3 py-2 text-sm ${focusRing}`}
           />
         </div>
         <SelectField className={extraFilters?.length ? undefined : "md:w-48"} label={filterLabel} value={filter} options={filterOptions} onChange={onFilterChange} />
@@ -79,7 +79,7 @@ function ListToolbarInner<F extends string>({
           )}
         </div>
       </form>
-      {note && <p className="mt-3 text-xs text-slate-600">{note}</p>}
+      {note && <p className="mt-3 text-xs text-kapur-500">{note}</p>}
     </div>
   );
 }

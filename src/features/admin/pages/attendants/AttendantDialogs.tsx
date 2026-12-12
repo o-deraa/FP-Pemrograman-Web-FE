@@ -72,7 +72,7 @@ function ProfileForm({ target, onCancel, onCreate, onUpdate }: {
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       {editing && (
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-kapur-700">
           Kode <strong>{editing.code}</strong> tidak dapat diubah. KTA, penempatan, dan riwayat laporan tetap tersimpan saat profil dinonaktifkan.
         </p>
       )}
@@ -98,17 +98,17 @@ function ProfileForm({ target, onCancel, onCreate, onUpdate }: {
       />
       {editing && (
         <div>
-          <label htmlFor={activeId} className="flex items-start gap-2 text-sm font-medium text-slate-800">
+          <label htmlFor={activeId} className="flex items-start gap-2 text-sm font-medium text-kapur-900">
             <input
               id={activeId}
               type="checkbox"
               checked={isActive}
               onChange={(event) => setIsActive(event.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-laut-600"
             />
             Profil aktif
           </label>
-          <p className="mt-1 pl-6 text-xs text-slate-600">
+          <p className="mt-1 pl-6 text-xs text-kapur-500">
             Menonaktifkan profil tidak menghapus KTA, penempatan, maupun riwayat laporan. Jukir nonaktif tidak dapat ditempatkan baru.
           </p>
         </div>
@@ -180,7 +180,7 @@ function CardForm({ target, onCancel, onCreate, onUpdate }: {
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       {editing ? (
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-kapur-700">
           Nomor <strong>{editing.cardNumber}</strong> dan tanggal mulai tidak dapat diubah. Hanya status dan tanggal akhir yang dapat diperbarui.
         </p>
       ) : (
@@ -290,7 +290,7 @@ function PlacementForm({ target, onCancel, onCreate, onEnd }: {
     const ending = target;
     return (
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-kapur-700">
           Penempatan di <strong>{ending.locationName}</strong> sejak <strong>{formatDateTime(ending.placement.startAt)}</strong>{" "}
           akan ditutup. Riwayat tidak dihapus.
         </p>
@@ -314,7 +314,7 @@ function PlacementForm({ target, onCancel, onCreate, onEnd }: {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-kapur-700">
         Penempatan baru dibuat terbuka. Server memeriksa jukir aktif, lokasi RESMI AKTIF, KTA aktif pada tanggal mulai, dan rentang yang tidak bertumpang tindih.
       </p>
       <SelectField

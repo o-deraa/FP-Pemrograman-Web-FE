@@ -15,8 +15,8 @@ import { REPORT_DISCLAIMER } from "../reports/reportText";
 import { loadDashboard } from "./dashboardData";
 import { RepeatLocationsSection, StatsSections } from "./DashboardSections";
 
-const TITLE = "Dashboard";
-const DESCRIPTION = `Ringkasan laporan dugaan pelanggaran dari server. ${REPORT_DISCLAIMER}`;
+const TITLE = "Dasbor";
+const DESCRIPTION = `Ringkasan laporan dan operasional dari server. ${REPORT_DISCLAIMER}`;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const WINDOWS = ["30", "90", "180", "365"] as const;
@@ -112,31 +112,31 @@ function DashboardContent({ gateway }: { gateway: AdminGateway }) {
           options={WINDOWS.map((w) => ({ value: w, label: `${w} hari` }))}
         />
       </form>
-      <p className="mb-4 text-xs text-slate-600">
+      <p className="mb-4 text-xs text-kapur-500">
         Rentang tanggal mengikuti waktu laporan dibuat, bukan waktu kejadian. Jendela hari hanya untuk daftar lokasi berulang.
       </p>
 
-      {dashboard.status === "idle" && <p role="status" className="text-sm text-slate-700">Perbaiki rentang tanggal untuk memuat angka.</p>}
+      {dashboard.status === "idle" && <p role="status" className="text-sm text-kapur-700">Perbaiki rentang tanggal untuk memuat angka.</p>}
       {dashboard.status === "loading" && <LoadingState label="Memuat dashboard…" />}
       {dashboard.status === "error" && (
         <div className="space-y-3">
           {/* While the server asks to wait, a retry button would do nothing. */}
           <ApiErrorState error={dashboard.error} onRetry={waiting ? undefined : dashboard.reload} />
-          {dashboard.paused && <p role="status" className="text-center text-sm text-slate-700">{pauseText(dashboard.paused, dashboard.error)}</p>}
+          {dashboard.paused && <p role="status" className="text-center text-sm text-kapur-700">{pauseText(dashboard.paused, dashboard.error)}</p>}
         </div>
       )}
       {dashboard.status === "success" && dashboard.data && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className={buttonClass.secondary} onClick={dashboard.reload} disabled={dashboard.running || waiting}>Muat ulang</button>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-kapur-500">
               {dashboard.updatedAt && <>Terakhir diperbarui {formatDateTime(new Date(dashboard.updatedAt).toISOString())}. </>}
               {pauseText(dashboard.paused, dashboard.error)}
             </p>
-            {dashboard.running && <p role="status" className="text-sm text-slate-600">Memperbarui angka…</p>}
+            {dashboard.running && <p role="status" className="text-sm text-kapur-500">Memperbarui angka…</p>}
           </div>
           {dashboard.error !== undefined && (
-            <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm wrap-anywhere text-amber-950">
+            <p role="alert" className="rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm wrap-anywhere text-st-ditinjau-fg">
               Gagal memperbarui angka: {describeAdminError(dashboard.error).message} Angka di bawah adalah hasil terakhir.
             </p>
           )}

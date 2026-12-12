@@ -1,2 +1,88 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap");
 @import "tailwindcss";
-body { background:#f8fafc; color:#0f172a; font-family:system-ui, sans-serif; }
+
+/*
+ * Design tokens for the admin console (jaga-parkir-admin-uiux-spec.md 1.4 to 1.6).
+ * Only new names are added here; the citizen app keeps its own styles, and the base
+ * typography is scoped to `.admin-shell` further down.
+ */
+@theme {
+  /* Named apart from `--font-sans` on purpose: overriding that one would restyle the citizen app too. */
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+
+  --color-kapur-0: #ffffff;
+  --color-kapur-25: #fafaf8;
+  --color-kapur-100: #f0f1ee;
+  --color-kapur-200: #dee1dc;
+  --color-kapur-300: #c5cac4;
+  --color-kapur-500: #656e68;
+  --color-kapur-700: #3d4641;
+  --color-kapur-900: #1a211e;
+
+  --color-laut-50: #e8f3f3;
+  --color-laut-100: #cde6e7;
+  --color-laut-600: #0f5c63;
+  --color-laut-700: #0b4a50;
+
+  --color-st-diajukan-fg: #3f4f86;
+  --color-st-diajukan-bg: #e9ecf6;
+  --color-st-ditinjau-fg: #7a5200;
+  --color-st-ditinjau-bg: #fbf0d6;
+  --color-st-teverifikasi-fg: #0f5c63;
+  --color-st-teverifikasi-bg: #e1f1f1;
+  --color-st-ditugaskan-fg: #5a4790;
+  --color-st-ditugaskan-bg: #efebf8;
+  --color-st-ditindaklanjuti-fg: #8a3e16;
+  --color-st-ditindaklanjuti-bg: #fbe9dc;
+  --color-st-selesai-fg: #2d6a3a;
+  --color-st-selesai-bg: #e4f2e7;
+  --color-st-ditolak-fg: #4b524e;
+  --color-st-ditolak-bg: #e7e9e6;
+  --color-st-sky-fg: #1e5a88;
+  --color-st-sky-bg: #e6f0f8;
+  --color-st-invalid-fg: #9b2c2c;
+  --color-st-invalid-bg: #f8e5e5;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 14px;
+
+  --shadow-e1: 0 1px 2px rgba(17, 26, 24, 0.06);
+  --shadow-e2: 0 8px 24px rgba(17, 26, 24, 0.1);
+  --shadow-e3: 0 16px 48px rgba(17, 26, 24, 0.16);
+}
+
+@layer base {
+  /* The citizen app keeps its original look; only the admin shell opts into the new tokens. */
+  body {
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  .admin-shell {
+    font-family: var(--font-body);
+    background-color: var(--color-kapur-25);
+    color: var(--color-kapur-700);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-shell h1,
+  .admin-shell h2,
+  .admin-shell h3 {
+    font-family: var(--font-display);
+    color: var(--color-kapur-900);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *,
+  .admin-shell *::before,
+  .admin-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

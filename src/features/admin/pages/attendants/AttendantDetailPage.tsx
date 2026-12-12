@@ -209,37 +209,37 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
 
       {report && (
         <div className="space-y-6">
-          <section aria-labelledby="profil-jukir" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+          <section aria-labelledby="profil-jukir" className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 id="profil-jukir" className="text-base font-semibold text-slate-900">Profil</h2>
+              <h2 id="profil-jukir" className="text-base font-semibold text-kapur-900">Profil</h2>
               <button type="button" className={buttonClass.secondary} onClick={() => { setFlash(null); setProfileTarget({ mode: "edit", attendant: report }); }}>
                 Ubah profil
               </button>
             </div>
             <dl className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <dt className="text-xs font-medium text-slate-600">Kode jukir</dt>
-                <dd className="mt-0.5 text-sm text-slate-900">{report.code}</dd>
+                <dt className="text-xs font-medium text-kapur-500">Kode jukir</dt>
+                <dd className="mt-0.5 text-sm text-kapur-900">{report.code}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-600">Profil</dt>
+                <dt className="text-xs font-medium text-kapur-500">Profil</dt>
                 <dd className="mt-0.5"><ActiveBadge isActive={report.isActive} /></dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-600">KTA terbaru</dt>
-                <dd className="mt-0.5 text-sm text-slate-900">{cardStatusLabel(report.cardStatus)}</dd>
+                <dt className="text-xs font-medium text-kapur-500">KTA terbaru</dt>
+                <dd className="mt-0.5 text-sm text-kapur-900">{cardStatusLabel(report.cardStatus)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-600">Sumber data</dt>
-                <dd className="mt-0.5 text-sm text-slate-900">{report.sourceType}</dd>
+                <dt className="text-xs font-medium text-kapur-500">Sumber data</dt>
+                <dd className="mt-0.5 text-sm text-kapur-900">{report.sourceType}</dd>
               </div>
             </dl>
-            <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">{ATTENDANT_DISCLAIMER}</p>
+            <p className="mt-4 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">{ATTENDANT_DISCLAIMER}</p>
           </section>
 
-          <section aria-labelledby="kta-jukir" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+          <section aria-labelledby="kta-jukir" className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 id="kta-jukir" className="text-base font-semibold text-slate-900">KTA</h2>
+              <h2 id="kta-jukir" className="text-base font-semibold text-kapur-900">KTA</h2>
               <button
                 type="button"
                 className={buttonClass.secondary}
@@ -249,7 +249,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
                 Catat KTA
               </button>
             </div>
-            <p className="mt-2 text-xs text-slate-600">
+            <p className="mt-2 text-xs text-kapur-500">
               Nomor lengkap hanya terlihat di konsol admin. Endpoint verifikasi publik tetap memakai nomor bertopeng.
             </p>
             {cards.status === "loading" && <LoadingState label="Memuat KTA…" headingLevel={3} />}
@@ -259,9 +259,9 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             )}
             {cards.status === "success" && cardRows.length > 0 && (
               <div className="mt-3 overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <table className="min-w-full divide-y divide-kapur-200 text-sm">
                   <caption className="sr-only">Riwayat KTA jukir, terbaru lebih dulu</caption>
-                  <thead className="bg-slate-50 text-left text-slate-700">
+                  <thead className="bg-kapur-25 text-left text-kapur-700">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-semibold">Nomor</th>
                       <th scope="col" className="px-4 py-3 font-semibold">Status</th>
@@ -269,13 +269,13 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
                       <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-kapur-200">
                     {cardRows.map((card) => (
                       <tr key={card.id}>
-                        <th scope="row" className="px-4 py-3 text-left font-medium text-slate-900">{card.cardNumber}</th>
+                        <th scope="row" className="px-4 py-3 text-left font-medium text-kapur-900">{card.cardNumber}</th>
                         <td className="px-4 py-3">
                           {CARD_STATUS_LABELS[card.status]}
-                          <span className="mt-0.5 block text-xs text-slate-600">{CARD_STATUS_TEXT[card.status]}</span>
+                          <span className="mt-0.5 block text-xs text-kapur-500">{CARD_STATUS_TEXT[card.status]}</span>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">{formatDay(card.validFrom)} – {formatDay(card.validUntil)}</td>
                         <td className="px-4 py-3 text-right">
@@ -296,9 +296,9 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             )}
           </section>
 
-          <section aria-labelledby="penempatan-jukir" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+          <section aria-labelledby="penempatan-jukir" className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 id="penempatan-jukir" className="text-base font-semibold text-slate-900">Penempatan</h2>
+              <h2 id="penempatan-jukir" className="text-base font-semibold text-kapur-900">Penempatan</h2>
               <button
                 type="button"
                 className={buttonClass.secondary}
@@ -311,12 +311,12 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
                 Tempatkan
               </button>
             </div>
-            <p className="mt-2 text-xs text-slate-600">{PLACEMENT_RULES_TEXT}</p>
+            <p className="mt-2 text-xs text-kapur-500">{PLACEMENT_RULES_TEXT}</p>
             {report.isActive === false && (
-              <p className="mt-2 text-xs text-amber-900">Profil nonaktif, jadi penempatan baru tidak dapat dibuat sampai profil diaktifkan.</p>
+              <p className="mt-2 text-xs text-st-ditinjau-fg">Profil nonaktif, jadi penempatan baru tidak dapat dibuat sampai profil diaktifkan.</p>
             )}
             {openPlacement && (
-              <p className="mt-2 text-xs text-slate-600">
+              <p className="mt-2 text-xs text-kapur-500">
                 Satu penempatan masih berjalan. Akhiri dulu sebelum membuat penempatan baru.
               </p>
             )}
@@ -327,9 +327,9 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             )}
             {placements.status === "success" && placementRows.length > 0 && (
               <div className="mt-3 overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <table className="min-w-full divide-y divide-kapur-200 text-sm">
                   <caption className="sr-only">Riwayat penempatan jukir</caption>
-                  <thead className="bg-slate-50 text-left text-slate-700">
+                  <thead className="bg-kapur-25 text-left text-kapur-700">
                     <tr>
                       <th scope="col" className="px-4 py-3 font-semibold">Lokasi</th>
                       <th scope="col" className="px-4 py-3 font-semibold">Mulai</th>
@@ -337,16 +337,16 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
                       <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-kapur-200">
                     {placementRows.map((placement) => (
                       <tr key={placement.id}>
-                        <th scope="row" className="px-4 py-3 text-left font-medium text-slate-900">
+                        <th scope="row" className="px-4 py-3 text-left font-medium text-kapur-900">
                           {locationName(placement.locationId)}
                         </th>
                         <td className="whitespace-nowrap px-4 py-3">{formatDateTime(placement.startAt)}</td>
                         <td className="whitespace-nowrap px-4 py-3">
                           {placement.endAt ? formatDateTime(placement.endAt) : (
-                            <span className="font-medium text-emerald-800">Masih berjalan</span>
+                            <span className="font-medium text-st-selesai-fg">Masih berjalan</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">

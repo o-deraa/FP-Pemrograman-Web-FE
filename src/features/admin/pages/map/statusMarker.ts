@@ -6,13 +6,13 @@ import { REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain
  * written in full for Tailwind.
  */
 export const STATUS_MARKS: Record<ReportStatus, { code: string; className: string }> = {
-  DIAJUKAN: { code: "DA", className: "bg-sky-700" },
-  DITINJAU: { code: "DT", className: "bg-amber-700" },
-  TERVERIFIKASI: { code: "TV", className: "bg-emerald-700" },
-  DITUGASKAN: { code: "TG", className: "bg-indigo-700" },
-  DITINDAKLANJUTI: { code: "TL", className: "bg-violet-700" },
-  SELESAI: { code: "SL", className: "bg-slate-600" },
-  DITOLAK: { code: "TK", className: "bg-rose-700" },
+  DIAJUKAN: { code: "DA", className: "bg-st-diajukan-fg" },
+  DITINJAU: { code: "DT", className: "bg-st-ditinjau-fg" },
+  TERVERIFIKASI: { code: "TV", className: "bg-st-teverifikasi-fg" },
+  DITUGASKAN: { code: "TG", className: "bg-st-ditugaskan-fg" },
+  DITINDAKLANJUTI: { code: "TL", className: "bg-st-ditindaklanjuti-fg" },
+  SELESAI: { code: "SL", className: "bg-st-selesai-fg" },
+  DITOLAK: { code: "TK", className: "bg-st-ditolak-fg" },
 };
 
 export const MARK_CLASS =
@@ -20,13 +20,19 @@ export const MARK_CLASS =
 
 /** Marker of a stack of reports at one point: a count, because their statuses differ. */
 const STACK_CLASS =
-  "flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white bg-teal-800 px-1 text-[11px] font-bold leading-none text-white shadow-md";
+  "flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white bg-laut-700 px-1 text-[11px] font-bold leading-none text-white shadow-md";
 
-const ICON_SIZE: [number, number] = [28, 28];
+
+/**
+ * 44 px transparent hit area around the 28 px dot, so a finger can tap a marker at the
+ * minimum touch size (spec 4.4) without enlarging the dot itself.
+ */
+const HIT_CLASS = "flex h-11 w-11 items-center justify-center";
+const TAP_SIZE: [number, number] = [44, 44];
 
 /** The HTML holds constants only, never data from the server. */
 const statusHtml = (status: ReportStatus) =>
-  `<span aria-hidden="true" class="${MARK_CLASS} ${STATUS_MARKS[status].className}">${STATUS_MARKS[status].code}</span>`;
+  `<span aria-hidden="true" class="${HIT_CLASS}"><span class="${MARK_CLASS} ${STATUS_MARKS[status].className}">${STATUS_MARKS[status].code}</span></span>`;
 
 /**
  * One `divIcon` per status, built once. No image files, so there is nothing for Vite to
@@ -35,9 +41,9 @@ const statusHtml = (status: ReportStatus) =>
 export const STATUS_ICONS = Object.fromEntries(REPORT_STATUSES.map((status) => [status, divIcon({
   className: "",
   html: statusHtml(status),
-  iconSize: ICON_SIZE,
-  iconAnchor: [14, 14],
-  popupAnchor: [0, -14],
+  iconSize: TAP_SIZE,
+  iconAnchor: [22, 22],
+  popupAnchor: [0, -22],
 })])) as Record<ReportStatus, DivIcon>;
 
 const offsetIcons = new Map<string, DivIcon>();
@@ -54,9 +60,9 @@ export function statusIcon(status: ReportStatus, dx = 0, dy = 0): DivIcon {
   const icon = divIcon({
     className: "",
     html: statusHtml(status),
-    iconSize: ICON_SIZE,
-    iconAnchor: [14 - dx, 14 - dy],
-    popupAnchor: [0, -14],
+    iconSize: TAP_SIZE,
+    iconAnchor: [22 - dx, 22 - dy],
+    popupAnchor: [0, -22],
   });
   offsetIcons.set(key, icon);
   return icon;
@@ -65,8 +71,8 @@ export function statusIcon(status: ReportStatus, dx = 0, dy = 0): DivIcon {
 /** Marker for a stack; clicking it spreads its reports. */
 export const stackIcon = (count: number) => divIcon({
   className: "",
-  html: `<span aria-hidden="true" class="${STACK_CLASS}">${count}</span>`,
-  iconSize: ICON_SIZE,
-  iconAnchor: [14, 14],
-  popupAnchor: [0, -14],
+  html: `<span aria-hidden="true" class="${HIT_CLASS}"><span class="${STACK_CLASS}">${count}</span></span>`,
+  iconSize: TAP_SIZE,
+  iconAnchor: [22, 22],
+  popupAnchor: [0, -22],
 });

@@ -73,7 +73,7 @@ function StateGallery() {
       <UnauthenticatedState />
       {errors.map(([label, error]) => (
         <div key={label}>
-          <p className="mb-1 text-xs font-semibold text-slate-500">ApiErrorState · {label}</p>
+          <p className="mb-1 text-xs font-semibold text-kapur-500">ApiErrorState · {label}</p>
           <ApiErrorState error={error} onRetry={() => {}} />
         </div>
       ))}
@@ -123,26 +123,26 @@ function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onAp
       <strong>PREVIEW DEV · MOCK</strong>
       <label className="flex items-center gap-1">
         Skenario
-        <select className="rounded bg-white px-1 py-0.5 text-slate-900" value={scenario} onChange={(e) => onChange(e.target.value as Scenario)}>
+        <select className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={scenario} onChange={(e) => onChange(e.target.value as Scenario)}>
           {Object.entries(SCENARIOS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <label className="flex items-center gap-1">
         Simulasi API
-        <select className="rounded bg-white px-1 py-0.5 text-slate-900" value={api.scenario} onChange={(e) => onApiChange({ ...api, scenario: e.target.value as MockScenario })}>
+        <select className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={api.scenario} onChange={(e) => onApiChange({ ...api, scenario: e.target.value as MockScenario })}>
           {Object.entries(API_SCENARIOS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <label className="flex items-center gap-1">
         pada
-        <select className="rounded bg-white px-1 py-0.5 text-slate-900" value={api.scope} onChange={(e) => onApiChange({ ...api, scope: e.target.value as MockScope })}>
+        <select className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={api.scope} onChange={(e) => onApiChange({ ...api, scope: e.target.value as MockScope })}>
           <option value="read">baca (GET)</option>
           <option value="write">ubah (POST/PATCH)</option>
         </select>
       </label>
       <label className="flex items-center gap-1">
         Gateway
-        <select data-testid="gateway-choice" className="rounded bg-white px-1 py-0.5 text-slate-900" value={gatewayChoice} onChange={(e) => onGatewayChange(e.target.value as GatewayChoice)}>
+        <select data-testid="gateway-choice" className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={gatewayChoice} onChange={(e) => onGatewayChange(e.target.value as GatewayChoice)}>
           {Object.entries(GATEWAY_CHOICES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>

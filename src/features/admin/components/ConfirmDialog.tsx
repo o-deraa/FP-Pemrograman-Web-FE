@@ -22,7 +22,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <AdminDialog open={open} title={title} onClose={onCancel} dismissible={!pending}>
-      <div className="text-sm text-slate-700">{children}</div>
+      <div className="text-sm text-kapur-700">{children}</div>
       {error !== undefined && error !== null && <InlineAlert error={error} />}
       <div className="mt-6 flex flex-wrap justify-end gap-2">
         <button type="button" className={buttonClass.secondary} onClick={onCancel} disabled={pending}>
