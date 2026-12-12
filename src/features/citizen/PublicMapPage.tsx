@@ -1,7 +1,6 @@
-import "leaflet/dist/leaflet.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
+import { ItemsMap } from "../shared/map/MapView";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import type { ReportStatus } from "../../constants/domain";
 import type { ApiData, ApiList, Category } from "../../types/api";
@@ -31,14 +30,14 @@ export function PublicMapPage() {
         <label className="flex gap-2"><input type="checkbox" checked={filter.done} onChange={(e) => setFilter((f) => ({ ...f, done: e.target.checked, page: 1 }))} />Tampilkan yang selesai</label>
       </div>
       <Status {...list} />
-      <MapContainer center={[-7.2575, 112.7521]} zoom={12} className="z-0 h-[60vh] w-full rounded-lg">
-        <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {markers.map((m) => (
-          <CircleMarker key={m.id} center={[m.location.latitude, m.location.longitude]} radius={9}>
-            <Popup><Link to={`/laporan/${m.id}`}>{m.title}</Link><br />{STATUS_TEXT[m.status]} · Dugaan pelanggaran</Popup>
-          </CircleMarker>
-        ))}
-      </MapContainer>
+      <ItemsMap
+        label="Peta laporan publik"
+        items={markers.map((m) => ({
+          id: m.id,
+          point: { lat: m.location.latitude, lng: m.location.longitude },
+          popup: <><Link to={`/laporan/${m.id}`}>{m.title}</Link><br />{STATUS_TEXT[m.status]} · Dugaan pelanggaran</>,
+        }))}
+      />
       {list.data && markers.length === 0 && <p>Belum ada laporan publik untuk filter ini.</p>}
       {/* Daftar ini juga menjadi akses keyboard untuk isi peta. */}
       <ul className="space-y-1">

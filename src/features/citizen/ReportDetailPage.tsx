@@ -1,8 +1,7 @@
-import "leaflet/dist/leaflet.css";
 import { useParams } from "react-router-dom";
-import { CircleMarker, MapContainer, TileLayer } from "react-leaflet";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import type { ApiData, OwnerReportDetail, PrivateStatusLog, PublicReportDetail, PublicStatusLog } from "../../types/api";
+import { PointMap } from "../shared/map/MapView";
 import { formatDate, STATUS_TEXT } from "./reportLabels";
 import { Status, useApi } from "./useApi";
 
@@ -36,10 +35,7 @@ export function ReportDetailPage() {
             </>
           )}
           {point && (
-            <MapContainer key={point.join()} center={point} zoom={16} className="z-0 h-64 w-full rounded-lg">
-              <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              <CircleMarker center={point} radius={9} />
-            </MapContainer>
+            <PointMap point={{ lat: point[0], lng: point[1] }} />
           )}
           <section>
             <h2 className="font-semibold">Riwayat status</h2>
