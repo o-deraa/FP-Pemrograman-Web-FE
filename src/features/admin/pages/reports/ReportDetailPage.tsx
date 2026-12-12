@@ -12,11 +12,12 @@ import { buttonClass, linkClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
+import { AssignDialog } from "./AssignDialog";
 import { EvidenceGallery } from "./EvidenceGallery";
 import { PublicationDialog } from "./PublicationDialog";
 import { PublicationSection } from "./PublicationSection";
 import { ReportActionDialog, type DialogAction } from "./ReportActionDialog";
-import { availableActions, NO_ACTION_TEXT } from "./reportActions";
+import { availableActions, NO_ACTION_TEXT, type ReportAction } from "./reportActions";
 import {
   LOCATION_SOURCE_LABELS, REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge,
 } from "./reportText";
@@ -61,7 +62,7 @@ export function ReportDetailPage() {
 function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   const detail = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.get(id, { signal }), [gateway, id]));
   const logs = useAsyncData(useCallback((signal: AbortSignal) => gateway.reports.logs(id, { signal }), [gateway, id]));
-  const [action, setAction] = useState<DialogAction | null>(null);
+  const [action, setAction] = useState<ReportAction | null>(null);
   const [publicationOpen, setPublicationOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const [staleMessage, setStaleMessage] = useState<string | null>(null);
@@ -172,8 +173,24 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           refresh();
         }}
       />
+      <AssignDialog
+        open={action === "assign"}
+        report={report}
+        gateway={gateway}
+        onClose={() => setAction(null)}
+        onDone={(message) => {
+          setAction(null);
+          setFlash(message);
+          refresh();
+        }}
+        onStale={(message) => {
+          setAction(null);
+          setStaleMessage(message);
+          refresh();
+        }}
+      />
       <ReportActionDialog
-        action={action}
+        action={isDialogAction(action) ? action : null}
         report={report}
         gateway={gateway}
         onClose={() => setAction(null)}
@@ -192,8 +209,12 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   );
 }
 
+/** Actions handled by ReportActionDialog; the others have their own dialog. */
+const isDialogAction = (action: ReportAction | null): action is DialogAction =>
+  action === "review" || action === "accept" || action === "reject" || action === "reject-duplicate";
+
 function ActionsSection({ report, disabled, onAction }: {
-  report: AdminReportDetail; disabled: boolean; onAction: (action: DialogAction) => void;
+  report: AdminReportDetail; disabled: boolean; onAction: (action: ReportAction) => void;
 }) {
   const actions = availableActions(report.status);
   return (
@@ -201,6 +222,9 @@ function ActionsSection({ report, disabled, onAction }: {
       {actions.length === 0 ? <p className="text-sm text-slate-700">{NO_ACTION_TEXT[report.status]}</p> : (
         <>
           <div className="flex flex-wrap gap-2">
+            {actions.includes("assign") && (
+              <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("assign")}>Tugaskan tim</button>
+            )}
             {actions.includes("review") && (
               <button type="button" className={buttonClass.primary} disabled={disabled} onClick={() => onAction("review")}>Mulai tinjau</button>
             )}
