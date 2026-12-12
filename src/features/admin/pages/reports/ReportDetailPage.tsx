@@ -237,7 +237,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-xs font-medium text-slate-600">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm text-slate-900">{children}</dd>
+      <dd className="mt-0.5 wrap-anywhere text-sm text-slate-900">{children}</dd>
     </div>
   );
 }

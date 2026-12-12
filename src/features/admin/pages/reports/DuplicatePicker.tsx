@@ -86,7 +86,7 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
             onChange={() => onSelect(candidate)}
           />
           <label htmlFor={inputId} className="min-w-0 flex-1 text-sm">
-            <span className="block break-words font-medium text-slate-900">{candidate.title}</span>
+            <span className="block wrap-anywhere font-medium text-slate-900">{candidate.title}</span>
             <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
               <span>{candidate.publicCode}</span>
               <ReportStatusBadge status={candidate.status} />
