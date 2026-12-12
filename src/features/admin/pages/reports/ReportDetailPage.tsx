@@ -303,4 +303,3 @@ function PublicationSection({ report }: { report: AdminReportDetail }) {
     </Section>
   );
 }
-
