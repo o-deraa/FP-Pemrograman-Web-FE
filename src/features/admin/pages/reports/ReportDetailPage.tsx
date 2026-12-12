@@ -16,6 +16,7 @@ import { AssignDialog } from "./AssignDialog";
 import { EvidenceGallery } from "./EvidenceGallery";
 import { PublicationDialog } from "./PublicationDialog";
 import { PublicationSection } from "./PublicationSection";
+import { StatusStepper } from "./StatusStepper";
 import { ReportActionDialog, type DialogAction } from "./ReportActionDialog";
 import { availableActions, NO_ACTION_TEXT, type ReportAction } from "./reportActions";
 import { ResolveDialog } from "./ResolveDialog";
@@ -117,6 +118,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
           {publicationConflict}
         </div>
       )}
+      <StatusStepper status={report.status} logs={logs.data?.data} />
       <ActionsSection
         report={report}
         disabled={detail.refreshing}

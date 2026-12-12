@@ -31,7 +31,7 @@ export function diffTeam(team: Team, name: string, isActive: boolean, capacity: 
 export function TeamFormDialog({ target, existing, onClose, onSubmitCreate, onSubmitUpdate }: TeamFormDialogProps) {
   const title = target?.mode === "edit" ? "Ubah tim" : "Tambah tim";
   return (
-    <AdminDialog open={target !== null} title={title} onClose={onClose}>
+    <AdminDialog open={target !== null} title={title} onClose={onClose} variant="drawer">
       {target && (
         <TeamForm
           key={target.mode === "edit" ? target.team.id : "create"}

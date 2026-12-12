@@ -13,6 +13,7 @@ import { buttonClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useListParams } from "../../hooks/useListParams";
 import { ADMIN_PATHS } from "../../paths";
+import { focusRing } from "../../components/ui";
 import { formatDateTime, wibDayEnd, wibDayStart } from "../../utils/format";
 import type { QueueLinkState } from "./ReportDetailPage";
 import { REJECTION_REASON_LABELS, REPORT_DISCLAIMER, ReportStatusBadge } from "./reportText";
@@ -228,29 +229,44 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
               </caption>
               <thead className="bg-kapur-25 text-left text-kapur-700">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Laporan</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Kode</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Judul dan kategori</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Kategori</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Waktu kejadian</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Diterima</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Kejadian</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Diajukan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-kapur-200">
                 {items.map((report) => (
-                  <tr key={report.id}>
-                    <th scope="row" className="min-w-56 px-4 py-3 text-left font-normal">
-                      <Link to={ADMIN_PATHS.reportDetail(report.id)} state={linkState} className="font-medium text-laut-700 underline">
+                  <tr key={report.id} className="hover:bg-kapur-100">
+                    <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-normal">
+                      <Link
+                        to={ADMIN_PATHS.reportDetail(report.id)}
+                        state={linkState}
+                        className={`font-mono text-xs font-medium text-laut-700 underline underline-offset-2 ${focusRing}`}
+                      >
+                        {report.publicCode}
+                      </Link>
+                    </th>
+                    <td className="min-w-56 px-4 py-3">
+                      <Link to={ADMIN_PATHS.reportDetail(report.id)} state={linkState} className="font-medium text-kapur-900 hover:text-laut-700">
                         {report.title}
                       </Link>
-                      <span className="mt-0.5 block text-xs text-kapur-500">{report.publicCode}</span>
-                    </th>
+                      <span className="mt-0.5 block text-xs text-kapur-500">
+                        {categoryNames.get(report.categoryId) ?? "Kategori tidak dikenal"}
+                      </span>
+                      {report.duplicateOfReportId && (
+                        <span className="mt-1 inline-flex h-5 items-center rounded-full bg-st-ditolak-bg px-2 text-[11px] font-semibold text-st-ditolak-fg">
+                          Duplikat
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <ReportStatusBadge status={report.status} />
                       {report.rejectionReason && (
                         <span className="mt-1 block text-xs text-kapur-500">{REJECTION_REASON_LABELS[report.rejectionReason]}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3">{categoryNames.get(report.categoryId) ?? "Kategori tidak dikenal"}</td>
                     <td className="whitespace-nowrap px-4 py-3">{formatDateTime(report.occurredAt)}</td>
                     <td className="whitespace-nowrap px-4 py-3">{formatDateTime(report.createdAt)}</td>
                   </tr>

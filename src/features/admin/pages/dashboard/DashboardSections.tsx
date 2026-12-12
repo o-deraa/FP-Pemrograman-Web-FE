@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { REPORT_LABELS, REPORT_STATUSES } from "../../../../constants/domain";
 import type { Category, DashboardStats, RepeatLocation } from "../../../../types/api";
-import { linkClass } from "../../components/ui";
+import { focusRing, linkClass } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 
@@ -17,11 +17,29 @@ function Card({ id, title, note, children }: { id: string; title: string; note?:
   );
 }
 
-function Figure({ id, title, value, note }: { id: string; title: string; value: number | undefined; note: string }) {
+/**
+ * One status tile (spec 4.1): the count is the number an admin acts on, so it is the link
+ * into the queue with that status already filtered.
+ */
+function Tile({ id, label, value, note, href }: {
+  id: string;
+  label: string;
+  value: number | undefined;
+  note?: string;
+  href: string;
+}) {
   return (
-    <Card id={id} title={title} note={note}>
-      <p className="text-3xl font-bold tabular-nums text-kapur-900">{value ?? "Tidak tersedia"}</p>
-    </Card>
+    <Link
+      id={id}
+      to={href}
+      className={`block rounded-card border border-kapur-200 bg-kapur-0 p-4 transition-colors hover:border-laut-600 hover:bg-laut-50 motion-reduce:transition-none ${focusRing}`}
+    >
+      <span className="block text-sm font-medium text-kapur-700">{label}</span>
+      <span className="mt-1 block font-display text-[32px] font-bold leading-none tabular-nums text-kapur-900">
+        {value ?? "Tidak tersedia"}
+      </span>
+      {note && <span className="mt-1 block text-xs text-kapur-500">{note}</span>}
+    </Link>
   );
 }
 
@@ -50,14 +68,42 @@ export function StatsSections({ stats, categories }: { stats: DashboardStats; ca
   const byCategory = [...known, ...unknown];
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Figure id="total" title="Total laporan" value={stats.total} note="Laporan dugaan pelanggaran, semua status termasuk yang ditolak." />
-        <Figure id="duplikat" title="Ditolak sebagai duplikat" value={stats.duplicateRejected} note="Sudah termasuk dalam total." />
-        <Figure
-          id="berulang" title="Lokasi berindikasi berulang" value={stats.repeatLocationCount}
-          note="Lokasi dengan 2 laporan atau lebih menurut filter di atas, tanpa duplikat."
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Tile
+          id="menunggu-tinjauan"
+          label="Menunggu tinjauan"
+          value={(stats.byStatus.DIAJUKAN ?? 0) + (stats.byStatus.DITINJAU ?? 0)}
+          note={`Diajukan ${stats.byStatus.DIAJUKAN ?? 0} · Ditinjau ${stats.byStatus.DITINJAU ?? 0}`}
+          href={`${ADMIN_PATHS.reports}?status=perlu-ditindak`}
+        />
+        <Tile
+          id="menunggu-penugasan"
+          label="Menunggu penugasan"
+          value={stats.byStatus.TERVERIFIKASI ?? 0}
+          note="Terverifikasi, belum ditugaskan"
+          href={`${ADMIN_PATHS.reports}?status=TERVERIFIKASI`}
+        />
+        <Tile
+          id="dalam-penanganan"
+          label="Dalam penanganan"
+          value={(stats.byStatus.DITUGASKAN ?? 0) + (stats.byStatus.DITINDAKLANJUTI ?? 0)}
+          note={`Ditugaskan ${stats.byStatus.DITUGASKAN ?? 0} · Ditindaklanjuti ${stats.byStatus.DITINDAKLANJUTI ?? 0}`}
+          href={`${ADMIN_PATHS.reports}?status=DITUGASKAN`}
+        />
+        <Tile
+          id="selesai"
+          label="Selesai"
+          value={stats.byStatus.SELESAI ?? 0}
+          note="Penanganan selesai"
+          href={`${ADMIN_PATHS.reports}?status=SELESAI`}
         />
       </div>
+      <p className="text-sm text-kapur-700">
+        <Link to={`${ADMIN_PATHS.reports}?status=DITOLAK`} className={linkClass}>
+          Ditolak: {stats.byStatus.DITOLAK ?? 0} laporan
+        </Link>
+        <span className="text-kapur-500"> · termasuk duplikat ({stats.duplicateRejected ?? 0}) dan {stats.repeatLocationCount ?? 0} lokasi berindikasi berulang.</span>
+      </p>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card id="status" title="Menurut status penanganan">
           <CountList

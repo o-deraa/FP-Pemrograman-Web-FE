@@ -26,7 +26,7 @@ export function AttendantProfileDialog({ target, onClose, onCreate, onUpdate }: 
   onUpdate: (body: UpdateAttendantBody) => void;
 }) {
   return (
-    <AdminDialog open={target !== null} title={target?.mode === "edit" ? "Ubah profil jukir" : "Tambah jukir"} onClose={onClose}>
+    <AdminDialog open={target !== null} title={target?.mode === "edit" ? "Ubah profil jukir" : "Tambah jukir"} onClose={onClose} variant="drawer">
       {target && <ProfileForm target={target} onCancel={onClose} onCreate={onCreate} onUpdate={onUpdate} />}
     </AdminDialog>
   );
@@ -133,7 +133,7 @@ export function AttendantCardDialog({ target, onClose, onCreate, onUpdate }: {
   onUpdate: (body: UpdateCardBody) => void;
 }) {
   return (
-    <AdminDialog open={target !== null} title={target?.mode === "edit" ? "Ubah KTA" : "Catat KTA"} onClose={onClose}>
+    <AdminDialog open={target !== null} title={target?.mode === "edit" ? "Ubah KTA" : "Catat KTA"} onClose={onClose} variant="drawer">
       {target && <CardForm target={target} onCancel={onClose} onCreate={onCreate} onUpdate={onUpdate} />}
     </AdminDialog>
   );

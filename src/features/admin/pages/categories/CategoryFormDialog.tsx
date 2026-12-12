@@ -31,7 +31,7 @@ export function diffCategory(category: Category, name: string, isActive: boolean
 export function CategoryFormDialog({ target, existing, onClose, onSubmitCreate, onSubmitUpdate }: CategoryFormDialogProps) {
   const title = target?.mode === "edit" ? "Ubah kategori" : "Tambah kategori";
   return (
-    <AdminDialog open={target !== null} title={title} onClose={onClose}>
+    <AdminDialog open={target !== null} title={title} onClose={onClose} variant="drawer">
       {target && (
         <CategoryForm
           key={target.mode === "edit" ? target.category.id : "create"}

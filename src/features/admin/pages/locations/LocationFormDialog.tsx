@@ -40,7 +40,7 @@ export function diffLocation(
 export function LocationFormDialog({ target, onClose, onSubmitCreate, onSubmitUpdate }: LocationFormDialogProps) {
   const title = target?.mode === "edit" ? "Ubah lokasi parkir" : "Tambah lokasi parkir";
   return (
-    <AdminDialog open={target !== null} title={title} onClose={onClose}>
+    <AdminDialog open={target !== null} title={title} onClose={onClose} variant="drawer">
       {target?.mode === "create" && <CreateForm onClose={onClose} onSubmit={onSubmitCreate} />}
       {target?.mode === "edit" && (
         <EditForm key={target.location.id} location={target.location} onClose={onClose} onSubmit={onSubmitUpdate} />
