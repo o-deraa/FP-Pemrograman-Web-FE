@@ -64,6 +64,22 @@
 }
 
 @layer base {
+  /*
+   * Reserve the scrollbar gutter on every route, so a page that scrolls does not
+   * shift centred containers and the full-width header when navigating to a page
+   * that fits. `overflow-y: scroll` is the fallback for browsers without gutter support.
+   */
+  html {
+    overflow-y: scroll;
+  }
+
+  @supports (scrollbar-gutter: stable) {
+    html {
+      scrollbar-gutter: stable;
+      overflow-y: auto;
+    }
+  }
+
   body {
     background: var(--road-white);
     color: var(--ink);

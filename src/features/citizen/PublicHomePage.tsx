@@ -49,6 +49,7 @@ export function PublicHomePage() {
 
   // Peringkat dihitung dari lokasi kanonis tiap marker, bukan dari urutan tabel lokasi.
   const locationRanking = useMemo(() => rankLocations(markers), [markers]);
+  const topCount = Math.max(locationRanking[0]?.count ?? 1, 1);
 
   function toggleStatus(key: PublicReportStatus) {
     setSelectedStatuses((prev) =>
@@ -137,8 +138,9 @@ export function PublicHomePage() {
       <section className="grid gap-6 pt-2 md:grid-cols-2">
         <div className="rounded-card border border-rule bg-surface p-5 shadow-card">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-ink">
-              Lokasi dengan laporan tayang terbanyak
+            <h2 className="font-display text-xl font-bold text-ink">
+              <span className="border-b-2 border-dashed border-marka pb-0.5">Lokasi</span> dengan
+              laporan tayang terbanyak
             </h2>
             <Link
               to={ROUTES.locations}
@@ -148,16 +150,29 @@ export function PublicHomePage() {
             </Link>
           </div>
           {locationRanking.length > 0 ? (
-            <ul className="mt-3 divide-y divide-rule">
+            <ul className="mt-3 space-y-2.5">
               {locationRanking.map((loc) => (
-                <li key={loc.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <li
+                  key={loc.id}
+                  className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_2.25rem] items-center gap-3 text-sm"
+                >
                   <Link
                     to={`${ROUTES.locations}?search=${encodeURIComponent(loc.name)}`}
-                    className="min-w-0 font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
+                    className="truncate font-medium text-ink underline-offset-2 hover:underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+                    title={loc.name || "Lokasi tidak diketahui"}
                   >
                     {loc.name || "Lokasi tidak diketahui"}
                   </Link>
-                  <span className="shrink-0 text-xs text-ink-muted">{loc.count} laporan</span>
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-rule/60"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-asphalt"
+                      style={{ width: `${Math.max((loc.count / topCount) * 100, 6)}%` }}
+                    />
+                  </span>
+                  <span className="text-right text-xs tabular-nums text-ink-muted">{loc.count}</span>
                 </li>
               ))}
             </ul>
