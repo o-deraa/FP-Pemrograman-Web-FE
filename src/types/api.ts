@@ -28,6 +28,10 @@ export interface Attendant {
   cardStatus: CardStatus | null;
   currentLocations: AttendantLocationSummary[];
   sourceType: SourceType;
+  /** Nomor KTA penuh dari kartu terbaru; kontrak publik menyetujuinya tanpa masking. */
+  ktaNumber?: string | null;
+  validFrom?: string | null;
+  validUntil?: string | null;
 }
 export interface AttendantCard {
   id: Id; cardNumber: string; status: CardStatus;

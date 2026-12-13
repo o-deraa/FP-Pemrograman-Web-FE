@@ -76,7 +76,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
         className="mx-auto w-full max-w-sm rounded-card border border-rule bg-surface p-6 shadow-card"
       >
           <h1 id="auth-title" className="font-display text-2xl font-semibold tracking-tight text-ink">
-            {user ? "Akun" : isRegister ? "Daftar" : "Masuk"}
+            {user ? "Akun" : isRegister ? "Daftar" : "Masuk ke ruang admin"}
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
             {user ? "Anda sudah masuk." : isRegister ? "Buat akun masyarakat." : "Gunakan akun yang sudah terdaftar."}
@@ -134,13 +134,11 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                   {busy ? "Memproses…" : isRegister ? "Daftar" : "Masuk"}
                 </button>
               </form>
-              <p className="mt-4 text-center text-sm text-ink-muted">
-                {isRegister ? (
-                  <>Sudah punya akun? <Link to={ROUTES.login} className={linkClass}>Masuk</Link></>
-                ) : (
-                  <>Belum punya akun? <Link to={ROUTES.register} className={linkClass}>Daftar</Link></>
-                )}
-              </p>
+              {isRegister && (
+                <p className="mt-4 text-center text-sm text-ink-muted">
+                  Sudah punya akun? <Link to={ROUTES.login} className={linkClass}>Masuk</Link>
+                </p>
+              )}
             </>
           )}
         </section>
