@@ -164,7 +164,7 @@ export function AttendantDetailPage() {
           </section>
 
           <p className="rounded-control border border-rule bg-surface px-4 py-3 text-xs text-ink-muted">
-            Hasil ini berdasarkan data simulasi akademik dan tidak menggantikan pemeriksaan resmi.
+            Hasil ini tidak menggantikan pemeriksaan resmi.
           </p>
         </>
       )}

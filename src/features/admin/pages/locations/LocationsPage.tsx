@@ -231,7 +231,7 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
           <div className="hidden overflow-x-auto lg:block" aria-busy={list.refreshing || undefined}>
             <table className="min-w-full divide-y divide-rule text-sm">
               <caption className="sr-only">
-                Daftar lokasi parkir simulasi, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
+                Daftar lokasi parkir, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
               <thead>
                 <tr>

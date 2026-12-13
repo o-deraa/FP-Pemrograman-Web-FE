@@ -116,7 +116,7 @@ function CreateForm({ onClose, onSubmit }: { onClose: () => void; onSubmit: (bod
       </div>
       <SelectField label="Status" value={status} options={LOCATION_STATUS_OPTIONS} onChange={setStatus} hint={<LocationStatusHelp />} />
       <p className="text-xs text-ink-muted">
-        Koordinat tidak dapat diubah setelah disimpan. Sumber data ditetapkan server sebagai SIMULASI.
+        Koordinat tidak dapat diubah setelah disimpan.
         Catatan alamat dapat ditambahkan lewat "Ubah" setelah lokasi tersimpan.
       </p>
       <FormButtons onClose={onClose} submitLabel="Tinjau lokasi baru" />

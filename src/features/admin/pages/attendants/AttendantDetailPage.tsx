@@ -24,7 +24,7 @@ export function AttendantDetailPage() {
   if (!gateway) {
     return (
       <>
-        <AdminPageHeader title="Detail juru parkir" description="Profil, KTA, dan penempatan juru parkir simulasi." />
+        <AdminPageHeader title="Detail juru parkir" description="Profil, KTA, dan penempatan juru parkir." />
         <GatewayMissingState />
       </>
     );
@@ -195,7 +195,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
     <>
       <AdminPageHeader
         title={report ? report.name : "Detail juru parkir"}
-        description={report ? report.code : "Profil, KTA, dan penempatan juru parkir simulasi."}
+        description={report ? report.code : "Profil, KTA, dan penempatan juru parkir."}
         actions={<Link to={backTo} className={buttonClass.secondary}>Kembali ke daftar</Link>}
       />
       <FlashMessage message={flash} onDismiss={() => setFlash(null)} />

@@ -93,7 +93,7 @@ function ProfileForm({ target, onCancel, onCreate, onUpdate }: {
         value={name}
         maxLength={NAME_MAX}
         error={errors.name}
-        hint={`${NAME_MIN}–${NAME_MAX} karakter, sesuai data simulasi.`}
+        hint={`${NAME_MIN}–${NAME_MAX} karakter.`}
         onChange={(value) => { setName(value); setErrors((e) => ({ ...e, name: undefined })); }}
       />
       {editing && (
