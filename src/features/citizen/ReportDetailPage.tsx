@@ -110,7 +110,7 @@ export function ReportDetailPage() {
                 attribution="&copy; OpenStreetMap contributors"
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
-              <Marker position={point} icon={publicStatusIcon(pubStatus, report.publicCode)} />
+              <Marker position={point} icon={publicStatusIcon(pubStatus)} />
             </MapContainer>
           </div>
         )}

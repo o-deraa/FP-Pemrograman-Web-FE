@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
 import { SimulationFooter, SimulationPill } from "../admin/components/notices";
@@ -18,6 +18,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function Layout() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
   const primaryLinks: [string, string][] = [
@@ -29,14 +30,14 @@ export function Layout() {
   if (user?.role === "MASYARAKAT") {
     primaryLinks.push([ROUTES.createReport, "Buat Laporan"], [ROUTES.myReports, "Laporan Saya"]);
   }
-  if (user?.role === "ADMIN") {
-    primaryLinks.push([ROUTES.adminDashboard, "Admin"]);
-  }
+  // The admin console is a separate shell, so it is a labelled action, not a nav tab.
 
   async function handleLogout() {
     setError(null);
     try {
       await logout();
+      // Signing out leaves the console entirely, so land on the public home.
+      navigate(ROUTES.home, { replace: true });
     } catch {
       setError("Gagal keluar. Coba lagi.");
     }
@@ -62,6 +63,14 @@ export function Layout() {
                 {label}
               </NavLink>
             ))}
+            {user?.role === "ADMIN" && (
+              <NavLink
+                to={ROUTES.adminDashboard}
+                className={navLinkClass}
+              >
+                Konsol
+              </NavLink>
+            )}
             {!user ? (
               <NavLink
                 to={ROUTES.login}
