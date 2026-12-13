@@ -11,13 +11,13 @@ type HeadingLevel = 1 | 2 | 3;
 const TONE_CLASS: Record<Tone, string> = {
   neutral: "border-rule",
   warning: "border-marka",
-  danger: "border-bata",
+  danger: "border-marka",
 };
 
 const TONE_ICON_CLASS: Record<Tone, string> = {
   neutral: "bg-road-white text-ink-muted",
   warning: "bg-marka-tint text-asphalt",
-  danger: "bg-bata-tint text-ink",
+  danger: "bg-marka-tint text-asphalt",
 };
 
 const TONE_ICON: Record<Tone, IconName> = { neutral: "inbox", warning: "clock", danger: "alert" };

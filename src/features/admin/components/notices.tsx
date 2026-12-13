@@ -67,7 +67,7 @@ export function MockBadge() {
   return (
     <span
       title="Data mock lokal, bukan data server"
-      className="inline-flex items-center rounded-control border border-bata bg-bata-tint px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-ink uppercase"
+      className="inline-flex items-center rounded-control border border-marka bg-marka-tint px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-ink uppercase"
     >
       MOCK
     </span>

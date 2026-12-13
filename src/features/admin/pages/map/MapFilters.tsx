@@ -2,7 +2,7 @@ import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../c
 import { SelectField } from "../../components/fields";
 import { Icon } from "../../components/icons";
 import { buttonClass, focusRing } from "../../components/ui";
-import { STATUS_MARKS } from "./statusMarker";
+import { StatusIcon } from "../reports/statusStyle";
 
 interface Option {
   value: string;
@@ -51,15 +51,12 @@ export function MapFilters({
                 disabled={locked}
                 title={locked ? "Minimal satu status harus dipilih" : undefined}
                 onClick={() => onStatusesChange(checked ? statuses.filter((s) => s !== status) : [...statuses, status])}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed ${focusRing} ${
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border-[1.5px] px-2.5 text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed ${focusRing} ${
                   checked
-                    ? "border-asphalt bg-asphalt text-road-white"
-                    : "border-rule bg-surface text-ink-muted hover:border-concrete hover:text-ink"}`}
+                    ? "border-solid border-asphalt bg-road-white text-ink shadow-card"
+                    : "border-dashed border-concrete bg-road-white text-ink hover:border-asphalt"}`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${checked ? "bg-marka" : STATUS_MARKS[status].className.split(" ").filter((c) => c.startsWith("bg-")).join(" ") || "bg-concrete"}`}
-                />
+                <StatusIcon status={status} size={16} />
                 {REPORT_LABELS[status]}
               </button>
             );

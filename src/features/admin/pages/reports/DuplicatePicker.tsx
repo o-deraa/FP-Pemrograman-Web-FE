@@ -96,7 +96,7 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
               <span>Kejadian {formatDateTime(candidate.occurredAt)}</span>
             </span>
             {sameCategory && <span className="mt-1 block text-xs text-ink">Kecocokan: kategori sama</span>}
-            {problem && <span className="mt-1 block text-xs font-medium text-bata">Tidak dapat dipilih: {problem}</span>}
+            {problem && <span className="mt-1 block text-xs font-medium text-ink">Tidak dapat dipilih: {problem}</span>}
           </label>
         </div>
       </li>
@@ -108,14 +108,14 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="space-y-3">
       <legend className="text-sm font-medium text-ink">
-        Laporan kanonis <span className="text-bata" aria-hidden="true">*</span>
+        Laporan kanonis <span className="text-ink-muted" aria-hidden="true">*</span>
       </legend>
       <p className="text-xs text-ink-muted">
         Laporan kanonis adalah laporan pertama yang sudah diverifikasi untuk kejadian yang sama (status Terverifikasi,
         Ditugaskan, Ditindaklanjuti, atau Selesai, dan bukan duplikat). Kandidat di bawah hanya saran dari server; periksa
         bahwa kejadiannya memang sama. Kejadian baru di lokasi yang sama bukan duplikat.
       </p>
-      {error && <p id={errorId} className="text-sm font-medium text-bata">{error}</p>}
+      {error && <p id={errorId} className="text-sm font-medium text-ink">{error}</p>}
 
       <section aria-label="Kandidat dari server">
         <h3 className="mb-2 text-sm font-semibold text-ink">Kandidat dari server</h3>
@@ -150,7 +150,7 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
           <button type="button" className={buttonClass.secondary} disabled={disabled} onClick={submitSearch}>Cari</button>
         </div>
         <p className="mt-1 text-xs text-ink-muted">Hanya laporan berstatus Terverifikasi, Ditugaskan, Ditindaklanjuti, atau Selesai yang dicari.</p>
-        {searchError && <p className="mt-1 text-sm font-medium text-bata">{searchError}</p>}
+        {searchError && <p className="mt-1 text-sm font-medium text-ink">{searchError}</p>}
         {searchTerm !== null && (
           <div className="mt-2">
             {/* While a new search runs, the old results are hidden: they belong to the previous term. */}

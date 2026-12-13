@@ -95,7 +95,7 @@ function PointMarker({ marker, names, dx = 0, dy = 0 }: {
   return (
     <Marker
       position={[marker.location.latitude, marker.location.longitude]}
-      icon={statusIcon(marker.status, dx, dy)}
+      icon={statusIcon(marker.status, marker.publicCode, dx, dy)}
       title={`${REPORT_LABELS[marker.status]}: ${marker.publicCode}`}
       eventHandlers={{ popupclose: returnFocus }}
     >

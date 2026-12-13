@@ -94,6 +94,12 @@ Setelah tiap fase: `npm run typecheck`, `npm run test`, `npm run build`, lalu co
 - Font diambil dari Google Fonts lewat `@import` CSS (tanpa dependensi npm). Bila offline, jatuh ke `system-ui` dan `ui-monospace`.
 - `buttonClass.danger` tidak lagi merah (bata hanya untuk data tidak valid), tetapi tetap ada agar pemanggil tidak berubah.
 - Radius 6/10/14 px menjadi token `rounded-control`, `rounded-card`, `rounded-dialog`.
+- **Indikator status: ikon berwarna, bukan titik/bentuk.** Titik dan kode bentuk dihapus. Satu sumber: `pages/reports/statusStyle.tsx` (`label`, `icon`, `token`, `hex`, `markerFill`, `markerInk`, plus `StatusIcon` dan `StatusMarkerPreview`). Dipakai dasbor, chip antrean, stepper, legenda peta, dan marker Leaflet.
+- **DITOLAK digelapkan ke `#81868B`** (`--concrete-ink`). `#8A8F94` hanya mencapai 2,91:1 di atas road-white, gagal ambang 3:1; brief memerintahkan menggelapkan warna, bukan kembali ke titik. `--concrete` tetap untuk garis.
+- Token baru: `--marka-ink #A67C00` (DIAJUKAN, lebih gelap dari marka tombol), `--ochre-ink #B85C0A` (DITINJAU), `--concrete-ink #81868B` (DITOLAK). `--ochre` dan `--road-blue` tetap ada.
+- Chip status memakai latar road-white + garis rule, teks ink; ikon berwarna tidak pernah di atas latar berwarna. Chip filter peta: latar road-white, garis solid 1,5 px asphalt saat aktif, garis putus-putus saat tidak aktif.
+- Kode laporan tampil sebagai label kecil **di samping** disc marker, bukan di dalamnya, dan di-escape sebelum masuk markup Leaflet.
+- Marker: ikon SVG dirender lewat `renderToStaticMarkup` dari `Icon` yang sama, jadi tidak ada salinan path.
 
 ## 7. Pertanyaan terbuka
 
