@@ -7,6 +7,13 @@ export const API_ENDPOINTS = {
   csrf: "/auth/csrf",
   logout: "/auth/logout",
   me: "/auth/me",
+  /**
+   * TODO(backend contract pending): implemented on FP-Pemrograman-Web-BE branch `dewan`, migration
+   * not applied, not yet on origin/main. Until it merges, these paths 404 against the dev server.
+   * See AUTH_CONTRACT.md and src/api/passwordReset.ts.
+   */
+  passwordForgot: "/auth/password/forgot",
+  passwordReset: "/auth/password/reset",
   categories: "/report-categories",
   category: (id: string) => `/report-categories/${encoded(id)}`,
   publicMap: "/map/reports",

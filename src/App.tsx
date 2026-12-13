@@ -1,9 +1,14 @@
 import { useState } from "react";
-import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "./constants/routes";
 import { AdminRoutes, type AdminSession } from "./features/admin";
 import { useAuth } from "./features/auth/AuthProvider";
 import { AuthPage } from "./features/auth/AuthPage";
+import { ForgotPasswordPage } from "./features/auth/ForgotPasswordPage";
+import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
+import { PrivacyPage } from "./features/auth/PrivacyPage";
+import { SessionExpiryWarning } from "./features/auth/SessionExpiryWarning";
+import { ENV } from "./config/env";
 import { AttendantDetailPage } from "./features/citizen/AttendantDetailPage";
 import { AttendantsPage } from "./features/citizen/AttendantsPage";
 import { CreateReportPage } from "./features/citizen/CreateReportPage";
@@ -57,6 +62,17 @@ export default function App() {
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
         <Route path={ROUTES.masuk} element={<AuthPage key="masuk" mode="login" />} />
         <Route path={ROUTES.register} element={<AuthPage key="register" mode="register" />} />
+        {/* /daftar is an alias of /register, per the route table in constants/routes.ts. */}
+        <Route path={ROUTES.daftar} element={<Navigate to={ROUTES.register} replace />} />
+        <Route path={ROUTES.privacy} element={<PrivacyPage />} />
+        {/* Password reset is flag-gated: the backend routes exist but are not migrated or merged
+            yet (AUTH_CONTRACT.md). With the flag off these paths fall through to the 404 route. */}
+        {ENV.featurePasswordReset && (
+          <>
+            <Route path={ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
+            <Route path={ROUTES.resetPassword} element={<ResetPasswordPage />} />
+          </>
+        )}
         <Route path={ROUTES.attendants} element={<AttendantsPage />} />
         <Route path={`${ROUTES.attendants}/:code`} element={<AttendantDetailPage />} />
         <Route path={ROUTES.locations} element={<LocationsPage />} />

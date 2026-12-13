@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { ApiRequestError, apiFetch, clearCsrfToken } from "../../api/client";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import type { ApiData, LoginResult, User } from "../../types/api";
+import { forgetSessionExpiry } from "./returnTo";
 
 type AuthContextValue = {
   user: User | null;
@@ -10,7 +11,8 @@ type AuthContextValue = {
   /** Terisi jika pemeriksaan sesi gagal selain karena belum login. */
   error: string | null;
   refresh: () => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
+  /** Resolves with the signed-in user and the absolute session expiry from the server. */
+  login: (email: string, password: string) => Promise<LoginResult>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -40,10 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<LoginResult> => {
     const { data } = await apiFetch<ApiData<LoginResult>>(API_ENDPOINTS.login, { method: "POST", body: { email, password } });
     setError(null);
     setUser(data.user);
+    // expiresAt is an absolute ISO timestamp; the caller keeps it in memory only.
+    return data;
   };
 
   const register = async (name: string, email: string, password: string) => {
@@ -59,6 +63,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearCsrfToken();
     }
     setUser(null);
+    // Drop the in-memory expiry so a new session starts clean.
+    forgetSessionExpiry();
   };
 
   return (

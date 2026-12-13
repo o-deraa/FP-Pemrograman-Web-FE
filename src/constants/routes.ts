@@ -5,6 +5,11 @@ export const ROUTES = {
   /** Alias so `/masuk` also opens the sign-in page. */
   masuk: "/masuk",
   register: "/register",
+  /** Alias so the Indonesian path also opens the register page. */
+  daftar: "/daftar",
+  privacy: "/privasi",
+  forgotPassword: "/lupa-kata-sandi",
+  resetPassword: "/atur-ulang-kata-sandi",
   attendants: "/juru-parkir",
   /** Detail publik diresolusikan lewat kode jukir, bukan UUID internal. */
   attendantDetail: (code: string) => `/juru-parkir/${encodeURIComponent(code)}`,

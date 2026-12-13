@@ -128,8 +128,8 @@ export function UnauthenticatedState({ headingLevel, loginPath = ROUTES.login, m
       role="alert"
       icon="lock"
       headingLevel={headingLevel}
-      actions={<Link to={loginPath} className={buttonClass.primary}>Masuk sebagai admin</Link>}
-      title="Masuk sebagai admin"
+      actions={<Link to={loginPath} className={buttonClass.primary}>Masuk</Link>}
+      title="Perlu masuk untuk melanjutkan."
     >
       {message ?? "Sesi Anda belum ada atau sudah berakhir. Masuk dengan akun admin untuk melanjutkan."}
     </StatePanel>
