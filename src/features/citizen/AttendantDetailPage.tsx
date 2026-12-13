@@ -19,7 +19,8 @@ const RESULT_TEXT: Record<VerificationResult, string> = {
 };
 
 export function AttendantDetailPage() {
-  const { id = "" } = useParams();
+  // Rute publik memakai kode jukir; UUID internal tidak pernah muncul di URL.
+  const { code = "" } = useParams();
   const [locationId, setLocationId] = useState("");
 
   useEffect(() => {
@@ -32,14 +33,18 @@ export function AttendantDetailPage() {
     };
   }, []);
 
-  const detail = useApi<ApiData<Attendant>>(API_ENDPOINTS.attendant(id));
+  const detail = useApi<ApiData<Attendant>>(API_ENDPOINTS.attendantByCode(code));
   const locations = useApi<ApiList<ParkingLocation>>(API_ENDPOINTS.locations, {
     status: "RESMI_AKTIF",
     limit: 100,
   });
-  const check = useApi<ApiData<Verification>>(API_ENDPOINTS.attendantVerify(id), { locationId });
 
   const attendant = detail.data?.data;
+  // Verifikasi memakai id jukir dari hasil lookup kode, bukan parameter URL.
+  const check = useApi<ApiData<Verification>>(
+    attendant ? API_ENDPOINTS.attendantVerify(attendant.id) : null,
+    { locationId },
+  );
   const result = check.data?.data;
   const activeLocations = useMemo(
     () => (locations.data?.data ?? []).filter((l) => l.status === "RESMI_AKTIF"),
@@ -103,22 +108,27 @@ export function AttendantDetailPage() {
                 <p className="text-base font-bold text-ink">{RESULT_TEXT[result.result]}</p>
                 {result.note && <p className="text-ink-muted">{result.note}</p>}
 
-                {result.card ? (
+                {/* KTA dari DTO publik: nomor penuh dan masa berlaku, sesuai spesifikasi verifikasi publik. */}
+                {attendant?.ktaNumber ? (
                   <dl className="grid gap-2 border-t border-rule pt-3 sm:grid-cols-2">
                     <div>
-                      <dt className="text-xs text-ink-muted">Nomor KTA (tersamarkan)</dt>
-                      <dd className="font-mono text-sm font-medium text-ink">{result.card.cardNumberMasked}</dd>
+                      <dt className="text-xs text-ink-muted">Nomor KTA</dt>
+                      <dd className="font-mono text-sm font-medium text-ink">{attendant.ktaNumber}</dd>
                     </div>
                     <div>
                       <dt className="text-xs text-ink-muted">Status KTA</dt>
                       <dd className="mt-0.5">
-                        <PublicKtaChip status={result.card.status} validUntil={result.card.validUntil} />
+                        <PublicKtaChip
+                          status={attendant.cardStatus}
+                          validUntil={attendant.validUntil ?? undefined}
+                        />
                       </dd>
                     </div>
                     <div className="sm:col-span-2">
                       <dt className="text-xs text-ink-muted">Masa berlaku (WIB)</dt>
                       <dd className="text-sm text-ink">
-                        {formatDay(result.card.validFrom)} s.d. {formatDay(result.card.validUntil)}
+                        {attendant.validFrom ? formatDay(attendant.validFrom) : "Tidak diketahui"} s.d.{" "}
+                        {attendant.validUntil ? formatDay(attendant.validUntil) : "Tidak diketahui"}
                       </dd>
                     </div>
                   </dl>

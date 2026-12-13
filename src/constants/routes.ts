@@ -3,8 +3,9 @@ export const ROUTES = {
   home: "/",
   login: "/login",
   register: "/register",
-  attendants: "/jukir",
-  attendantDetail: (id: string) => `/jukir/${encodeURIComponent(id)}`,
+  attendants: "/juru-parkir",
+  /** Detail publik diresolusikan lewat kode jukir, bukan UUID internal. */
+  attendantDetail: (code: string) => `/juru-parkir/${encodeURIComponent(code)}`,
   locations: "/lokasi-parkir",
   publicReports: "/laporan",
   reportDetail: (id: string) => `/laporan/${encodeURIComponent(id)}`,

@@ -49,7 +49,7 @@ export default function App() {
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
         <Route path={ROUTES.register} element={<AuthPage key="register" mode="register" />} />
         <Route path={ROUTES.attendants} element={<AttendantsPage />} />
-        <Route path={`${ROUTES.attendants}/:id`} element={<AttendantDetailPage />} />
+        <Route path={`${ROUTES.attendants}/:code`} element={<AttendantDetailPage />} />
         <Route path={ROUTES.locations} element={<LocationsPage />} />
         <Route path={ROUTES.publicReports} element={<PublicMapPage />} />
         <Route path="/laporan/:id" element={<ReportDetailPage />} />

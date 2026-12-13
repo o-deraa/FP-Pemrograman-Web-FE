@@ -10,6 +10,7 @@ import type { ApiData, ApiList, Category, ParkingLocation } from "../../types/ap
 import { Icon } from "../admin/components/icons";
 import { PublicReportMap, type PublicMapMarkerItem } from "../shared/map/PublicReportMap";
 import { Status, useApi } from "./useApi";
+import { rankLocations } from "./publicLocationRanking";
 
 const ALL_PUBLIC_STATUSES: readonly PublicReportStatus[] = ["TERVERIFIKASI", "DITANGANI", "SELESAI"];
 
@@ -45,6 +46,9 @@ export function PublicHomePage() {
   );
   const totalPublished = statusQuery ? (mapQuery.data?.meta.pagination.total ?? markers.length) : 0;
   const isEmpty = !mapQuery.loading && !mapQuery.error && markers.length === 0;
+
+  // Peringkat dihitung dari lokasi kanonis tiap marker, bukan dari urutan tabel lokasi.
+  const locationRanking = useMemo(() => rankLocations(markers), [markers]);
 
   function toggleStatus(key: PublicReportStatus) {
     setSelectedStatuses((prev) =>
@@ -143,15 +147,27 @@ export function PublicHomePage() {
               Lokasi Parkir
             </Link>
           </div>
-          {activeLocations.length === 0 ? (
+          {locationRanking.length > 0 ? (
+            <ul className="mt-3 divide-y divide-rule">
+              {locationRanking.map((loc) => (
+                <li key={loc.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <Link
+                    to={`${ROUTES.locations}?search=${encodeURIComponent(loc.name)}`}
+                    className="min-w-0 font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
+                  >
+                    {loc.name || "Lokasi tidak diketahui"}
+                  </Link>
+                  <span className="shrink-0 text-xs text-ink-muted">{loc.count} laporan</span>
+                </li>
+              ))}
+            </ul>
+          ) : activeLocations.length === 0 ? (
             <p className="mt-3 text-sm text-ink-muted">Belum ada lokasi parkir aktif.</p>
           ) : (
             <>
-              {totalPublished === 0 && (
-                <p className="mt-2 text-sm text-ink-muted">
-                  Belum ada laporan tayang untuk dihitung per lokasi. Menampilkan titik parkir aktif.
-                </p>
-              )}
+              <p className="mt-2 text-sm text-ink-muted">
+                Belum ada laporan tayang untuk dihitung per lokasi. Menampilkan titik parkir aktif.
+              </p>
               <ul className="mt-3 divide-y divide-rule">
                 {activeLocations.slice(0, 5).map((loc) => (
                   <li key={loc.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
@@ -164,9 +180,7 @@ export function PublicHomePage() {
                       </Link>
                       <span className="ml-2 font-mono text-xs text-ink-muted">{loc.code}</span>
                     </div>
-                    <span className="shrink-0 text-xs text-ink-muted">
-                      {totalPublished === 0 ? "0 laporan" : "Lihat lokasi"}
-                    </span>
+                    <span className="shrink-0 text-xs text-ink-muted">0 laporan</span>
                   </li>
                 ))}
               </ul>

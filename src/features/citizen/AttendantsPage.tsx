@@ -144,7 +144,7 @@ export function AttendantsPage() {
                     <PublicKtaChip status={a.cardStatus} />
                     <Link
                       className="whitespace-nowrap font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
-                      to={ROUTES.attendantDetail(a.id)}
+                      to={ROUTES.attendantDetail(a.code)}
                     >
                       Lihat detail
                     </Link>

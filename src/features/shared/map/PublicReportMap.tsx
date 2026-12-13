@@ -24,6 +24,9 @@ export interface PublicMapMarkerItem {
   status: ReportStatus;
   categoryId: string;
   occurredAt: string;
+  /** Lokasi kanonis laporan; dipakai Beranda untuk menghitung laporan per lokasi. */
+  parkingLocationId?: string | null;
+  parkingLocationName?: string | null;
   location: { latitude: number; longitude: number };
 }
 

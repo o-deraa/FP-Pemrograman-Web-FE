@@ -14,13 +14,18 @@ Status: **UI redesign completed for all UI-only scope**; backend-dependent priva
 | Beranda (Map-First) | `/` | `src/features/citizen/PublicHomePage.tsx`, `src/features/shared/map/PublicReportMap.tsx`, `src/features/shared/map/publicMarkers.tsx` | Done (compact title, 1-row filter strip + live counter, Surabaya-bounded grayscale map above fold, collapsible legend, empty-state active location markers, 2-col bottom section) |
 | Peta Laporan | `/laporan` | `src/features/citizen/PublicMapPage.tsx` | Done (reuses `PublicReportMap`, `Tampilkan laporan selesai` toggle chip, WIB list) |
 | Lokasi Parkir | `/lokasi-parkir` | `src/features/citizen/LocationsPage.tsx` | Done (`RESMI_AKTIF` only, 300ms debounced search, single-line table, empty-state reset) |
-| Juru Parkir & Detail | `/jukir`, `/jukir/:id` | `src/features/citizen/AttendantsPage.tsx`, `src/features/citizen/AttendantDetailPage.tsx` | Done (search-first UI, min 3 chars, 300ms debounce, `limit: 20`, `<meta name="robots" content="noindex">`, `RESMI_AKTIF` locations only, masked KTA + WIB validity, fixed simulation notice) |
+| Juru Parkir & Detail | `/juru-parkir`, `/juru-parkir/:code` | `src/features/citizen/AttendantsPage.tsx`, `src/features/citizen/AttendantDetailPage.tsx` | Done (search-first UI, min 3 chars, 300ms debounce, `limit: 20`, `<meta name="robots" content="noindex">`, `RESMI_AKTIF` locations only, full KTA + WIB validity from the public DTO, detail resolved by `code`, fixed simulation notice) |
 | Detail Laporan Publik | `/laporan/:id` | `src/features/citizen/ReportDetailPage.tsx` | Done (breadcrumb `Peta Laporan › {kode}`, allegation notice, `publicDescription` only, icon timeline with public statuses only, owner view preserved) |
 | Masuk | `/login` | `src/features/auth/AuthPage.tsx` | Done (heading `Masuk ke ruang admin`, removed self-registration link from login card; `/register` route still functional) |
 
-## 2. Backend Changes Needed (Blocked / Not Modified Here)
+## 2. Backend Changes Needed (implemented in backend PR #21)
 
-Per instructions, backend code was not modified and UI does not silently fake or work around backend privacy gaps:
+The five items below were reported as backend gaps and are now implemented on
+`FP-Pemrograman-Web-BE` PR #21 (`feat(public-api)`): anonymous report visibility,
+canonical parking-location coordinates plus `parkingLocationId`/name, `RESMI_AKTIF` +
+`isPublic` filtering for locations, the public Jukir DTO (full KTA, validity, KTA search,
+code lookup, 429 rate limit), and the fail-closed `isPublic` flag that hides `QA-Ode-*`
+fixtures. The list is kept as the audit trail of what was requested.
 
 1. **Published-only filtering on `GET /api/v1/reports`**: Currently `FP-Pemrograman-Web-BE/src/modules/reports/routes.ts` returns `DIAJUKAN`, `DITINJAU`, `DITOLAK`, and unpublished reports to anonymous callers. Backend must restrict anonymous `GET /reports` and `GET /reports/:id` to published ("Tayang") reports only.
 2. **Parking location coordinates & metadata on public report DTOs**: `toPublicReportSummary` and `toPublicReportMarker` in `FP-Pemrograman-Web-BE/src/modules/reports/dto.ts` currently return the report's `latitude`/`longitude` and omit `parkingLocationId` / location name. Backend should place public markers at the parking location coordinates (when location visibility allows) and expose `parkingLocationId` + active location name (or `null` when non-active) so Beranda can rank top 5 locations by published reports.
@@ -41,3 +46,9 @@ Per instructions, backend code was not modified and UI does not silently fake or
   - `SimulationPill` opens and closes on `Escape`; mobile popover fits within `390px` viewport.
   - DOM scan: zero occurrences of `"neon"`, `"Mode mock"`, `"Endpoint"`, or `"Data fiktif"` on public pages (`QA-Ode-*` appears only from live DB records).
   - Map tested with 0 published reports (live empty state with active location markers), 1 marker, 10 markers, and stacked markers.
+
+## 4. FE follow-ups consuming the new backend contract (this branch)
+
+- Detail jukir diresolusikan lewat kode: rute publik menjadi `/juru-parkir` dan `/juru-parkir/:code`, memakai `GET /attendants/code/:code`; verifikasi tetap memakai id internal dari respons lookup, sehingga UUID tidak pernah muncul di URL.
+- Nomor KTA penuh ditampilkan dari `ktaNumber` pada DTO publik, bersama `validFrom`/`validUntil` (diformat WIB oleh helper tanggal). Masking dihapus.
+- Beranda menghitung peringkat lima lokasi dari `parkingLocationId` pada marker yang tayang, bukan dari urutan tabel lokasi; logika dipisah ke `publicLocationRanking.ts` dengan tes.

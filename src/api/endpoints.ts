@@ -17,6 +17,8 @@ export const API_ENDPOINTS = {
   location: (id: string) => `/parking-locations/${encoded(id)}`,
   attendants: "/attendants",
   attendant: (id: string) => `/attendants/${encoded(id)}`,
+  /** Lookup publik jabaran kode, dipakai rute `/juru-parkir/:code`. */
+  attendantByCode: (code: string) => `/attendants/code/${encoded(code)}`,
   attendantVerify: (id: string) => `/attendants/${encoded(id)}/verification`,
   attendantCards: (id: string) => `/attendants/${encoded(id)}/cards`,
   attendantCard: (id: string, cardId: string) => `/attendants/${encoded(id)}/cards/${encoded(cardId)}`,
