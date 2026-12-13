@@ -2,7 +2,7 @@ import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../c
 import { SelectField } from "../../components/fields";
 import { Icon } from "../../components/icons";
 import { buttonClass, focusRing } from "../../components/ui";
-import { STATUS_MARKS } from "./statusMarker";
+import { StatusDot } from "../reports/statusStyle";
 
 interface Option {
   value: string;
@@ -53,13 +53,10 @@ export function MapFilters({
                 onClick={() => onStatusesChange(checked ? statuses.filter((s) => s !== status) : [...statuses, status])}
                 className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed ${focusRing} ${
                   checked
-                    ? "border-asphalt bg-asphalt text-road-white"
+                    ? "border-asphalt bg-marka-tint text-asphalt shadow-card"
                     : "border-rule bg-surface text-ink-muted hover:border-concrete hover:text-ink"}`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${checked ? "bg-marka" : STATUS_MARKS[status].className.split(" ").filter((c) => c.startsWith("bg-")).join(" ") || "bg-concrete"}`}
-                />
+                <StatusDot status={status} />
                 {REPORT_LABELS[status]}
               </button>
             );

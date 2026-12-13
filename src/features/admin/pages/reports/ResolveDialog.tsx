@@ -140,7 +140,7 @@ function ResolveForm({ report, gateway, onPendingChange, onClose, onDone, onStal
 
       <div>
         <label htmlFor={fileId} className="block text-sm font-medium text-ink">
-          Foto bukti tindak lanjut<span className="text-bata" aria-hidden="true"> *</span>
+          Foto bukti tindak lanjut<span className="text-ink-muted" aria-hidden="true">*</span>
         </label>
         <input
           id={fileId}
@@ -156,7 +156,7 @@ function ResolveForm({ report, gateway, onPendingChange, onClose, onDone, onStal
         <p id={hintId} className="mt-1 text-xs text-ink-muted">
           Satu foto JPEG, PNG, atau WebP, maksimal 10 MiB. Foto bersifat privat, tidak tampil ke publik.
         </p>
-        {errors.file && <p id={errorId} className="mt-1 text-sm font-medium text-bata">{errors.file}</p>}
+        {errors.file && <p id={errorId} className="mt-1 text-sm font-medium text-ink">{errors.file}</p>}
         {file && <FilePreview file={file} />}
       </div>
 

@@ -105,7 +105,7 @@ function AssignForm({ report, gateway, onPendingChange, onClose, onDone, onStale
       </div>
 
       <fieldset aria-describedby={`${listId}-hint`}>
-        <legend className="text-sm font-medium text-ink">Tim lapangan<span className="text-bata" aria-hidden="true"> *</span></legend>
+        <legend className="text-sm font-medium text-ink">Tim lapangan<span className="text-ink-muted" aria-hidden="true">*</span></legend>
         <p id={`${listId}-hint`} className="mt-1 text-xs text-ink-muted">
           Pilih satu atau lebih. Tim nonaktif atau penuh tidak dapat dipilih; server memeriksa kapasitas saat disimpan.
         </p>

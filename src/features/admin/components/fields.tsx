@@ -15,7 +15,7 @@ function FieldMessages({ hintId, hint, errorId, error }: { hintId: string; hint?
   return (
     <>
       {hint && <p id={hintId} className="mt-1.5 text-xs text-ink-muted">{hint}</p>}
-      {error && <p id={errorId} className="mt-1.5 text-xs font-medium text-bata">{error}</p>}
+      {error && <p id={errorId} className="mt-1.5 text-xs font-medium text-ink">{error}</p>}
     </>
   );
 }
@@ -40,7 +40,7 @@ export function TextField({ label, value, onChange, required, hint, error, class
     <div className={className}>
       <label htmlFor={id} className={labelClass}>
         {label}
-        {required && <span className="text-bata" aria-hidden="true"> *</span>}
+        {required && <span className="text-ink-muted" aria-hidden="true">*</span>}
       </label>
       <input
         {...rest}
@@ -50,7 +50,7 @@ export function TextField({ label, value, onChange, required, hint, error, class
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint !== undefined && hintId, error && errorId)}
-        className={`${inputClass} ${error ? "border-bata" : ""} read-only:bg-road-white read-only:text-ink-muted`}
+        className={`${inputClass} ${error ? "border-marka bg-marka-tint" : ""} read-only:bg-road-white read-only:text-ink-muted`}
       />
       <FieldMessages hintId={hintId} hint={hint} errorId={errorId} error={error} />
     </div>
@@ -120,7 +120,7 @@ export function SelectField<V extends string>({
     <div className={className}>
       <label htmlFor={id} className={labelClass}>
         {label}
-        {required && <span className="text-bata" aria-hidden="true"> *</span>}
+        {required && <span className="text-ink-muted" aria-hidden="true">*</span>}
       </label>
       <select
         id={id}
@@ -130,7 +130,7 @@ export function SelectField<V extends string>({
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint !== undefined && hintId, error && errorId)}
-        className={`${inputClass} ${error ? "border-bata" : ""}`}
+        className={`${inputClass} ${error ? "border-marka bg-marka-tint" : ""}`}
       >
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
@@ -158,7 +158,7 @@ export function TextAreaField({ label, value, onChange, hint, error, rows = 3, r
     <div>
       <label htmlFor={id} className={labelClass}>
         {label}
-        {required && <span className="text-bata" aria-hidden="true"> *</span>}
+        {required && <span className="text-ink-muted" aria-hidden="true">*</span>}
       </label>
       <textarea
         id={id}
@@ -169,7 +169,7 @@ export function TextAreaField({ label, value, onChange, hint, error, rows = 3, r
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint !== undefined && hintId, error && errorId)}
-        className={`${inputClass} ${error ? "border-bata" : ""}`}
+        className={`${inputClass} ${error ? "border-marka bg-marka-tint" : ""}`}
       />
       <FieldMessages hintId={hintId} hint={hint} errorId={errorId} error={error} />
     </div>

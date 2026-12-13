@@ -1,27 +1,14 @@
 import { REPORT_LABELS, type ReportStatus } from "../../../constants/domain";
 import type { CardStatus } from "../../../types/api";
-import { Icon, type IconName } from "./icons";
+import { STATUS_STYLE } from "../pages/reports/statusStyle";
+import { Icon } from "./icons";
 
 /**
  * One chip shape for every status: icon + label + colour. Colour never carries the
- * meaning alone, and the three handling stages differ by icon and label, not hue.
+ * meaning alone: the icon and the label say it in words.
  */
 const CHIP_BASE =
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium leading-none";
-
-const STATUS_STYLE: Record<ReportStatus, { chip: string; icon: IconName }> = {
-  // Perlu tindakan: road-paint tint.
-  DIAJUKAN: { chip: "border-marka bg-marka-tint text-asphalt", icon: "inbox" },
-  DITINJAU: { chip: "border-marka bg-marka-tint text-asphalt", icon: "eye" },
-  // Dalam penanganan: solid asphalt.
-  TERVERIFIKASI: { chip: "border-asphalt bg-asphalt text-road-white", icon: "shield" },
-  DITUGASKAN: { chip: "border-asphalt bg-asphalt text-road-white", icon: "assign" },
-  DITINDAKLANJUTI: { chip: "border-asphalt bg-asphalt text-road-white", icon: "wrench" },
-  // Selesai: mangrove.
-  SELESAI: { chip: "border-mangrove bg-mangrove-tint text-mangrove", icon: "check" },
-  // Ditolak: outline only.
-  DITOLAK: { chip: "border-concrete bg-transparent text-asphalt", icon: "xCircle" },
-};
 
 /** Handling stage of a report. A stage, not a legal finding. */
 export function StatusBadge({ status }: { status: ReportStatus }) {
@@ -49,7 +36,7 @@ export function ActiveBadge({ isActive }: { isActive: boolean }) {
   );
 }
 
-/** KTA state. Only a revoked/suspended card uses the red token, and only as a label. */
+/** KTA state. Invalid cards use the attention tint, never the DITINDAKLANJUTI red. */
 export function CardStatusBadge({ status }: { status: CardStatus | null }) {
   if (!status) {
     return <span className={`${CHIP_BASE} border-dashed border-rule-strong text-ink-muted`}>Belum punya KTA</span>;
@@ -64,8 +51,8 @@ export function CardStatusBadge({ status }: { status: CardStatus | null }) {
   }
   const label = status === "DIBEKUKAN" ? "Dibekukan" : "Dicabut";
   return (
-    <span className={`${CHIP_BASE} border-bata bg-bata-tint text-ink`}>
-      <Icon name="alert" size={13} className="shrink-0 text-bata" />
+    <span className={`${CHIP_BASE} border-marka bg-marka-tint text-asphalt`}>
+      <Icon name="alert" size={13} className="shrink-0" />
       {label}
     </span>
   );

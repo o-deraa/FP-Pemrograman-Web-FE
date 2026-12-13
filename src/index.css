@@ -21,6 +21,9 @@
   --bata: #b8402a;
   --bata-tint: #f6e0d9;
   --concrete: #8a8f94;
+  /* Status indicator hues, distinct from the attention/done palette. */
+  --ochre: #d9730d;
+  --road-blue: #2f5d8a;
 }
 
 @theme inline {
@@ -39,6 +42,8 @@
   --color-bata: var(--bata);
   --color-bata-tint: var(--bata-tint);
   --color-concrete: var(--concrete);
+  --color-ochre: var(--ochre);
+  --color-road-blue: var(--road-blue);
 
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;

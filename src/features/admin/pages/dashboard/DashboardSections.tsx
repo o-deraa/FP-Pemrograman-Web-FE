@@ -7,6 +7,7 @@ import {
   cardBodyClass, cardHeaderClass, EMPTY_VALUE, focusRing, hintClass, linkClass, surfaceClass, tdClass, thClass,
 } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
+import { StatusDot, STATUS_STYLE } from "../reports/statusStyle";
 import { formatDateTime } from "../../utils/format";
 
 /** Workflow order: attention, in progress, done, rejected. */
@@ -33,16 +34,6 @@ const GROUP_DOT = {
   selesai: "bg-mangrove",
   ditolak: "bg-concrete",
 } as const;
-
-const STATUS_ICON: Record<ReportStatus, IconName> = {
-  DIAJUKAN: "inbox",
-  DITINJAU: "eye",
-  TERVERIFIKASI: "shield",
-  DITUGASKAN: "assign",
-  DITINDAKLANJUTI: "wrench",
-  SELESAI: "check",
-  DITOLAK: "xCircle",
-};
 
 interface KpiProps {
   id: string;
@@ -178,8 +169,8 @@ export function StatsSections({ stats, categories, pending }: {
             {REPORT_STATUSES.map((status) => (
               <div key={status} className="flex items-center justify-between gap-3 border-b border-rule py-2 last:border-0">
                 <dt className="flex min-w-0 items-center gap-2 text-sm text-ink-muted">
-                  <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${GROUP_DOT[STATUS_GROUP[status]]}`} />
-                  <Icon name={STATUS_ICON[status]} size={14} className="shrink-0" />
+                  <StatusDot status={status} />
+                  <Icon name={STATUS_STYLE[status].icon} size={14} className="shrink-0" />
                   <span className="truncate">{REPORT_LABELS[status]}</span>
                 </dt>
                 <dd className="text-sm font-semibold tabular-nums text-ink">{stats.byStatus[status] ?? 0}</dd>
@@ -235,7 +226,7 @@ export function PendingSection({ rows }: { rows: readonly AdminReportSummary[] }
       <div className={cardHeaderClass}>
         <div className="min-w-0">
           <h2 id="dashboard-perlu-tindakan" className="flex items-center gap-2 text-base font-semibold text-ink">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-marka" />
+            <StatusDot status="DIAJUKAN" size={12} />
             Perlu tindakan
           </h2>
           <p className="mt-0.5 text-xs text-ink-muted">Laporan diajukan yang paling lama menunggu.</p>

@@ -347,7 +347,10 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                             <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                               {category ?? "—"}
                               {report.duplicateOfReportId && (
-                                <span className="rounded-full border border-concrete px-2 py-0.5 text-[11px] text-ink">Duplikat</span>
+                                <span className="inline-flex items-center gap-1 rounded-full border border-marka bg-marka-tint px-2 py-0.5 text-[11px] font-medium text-asphalt">
+                                  <Icon name="alert" size={11} />
+                                  Duplikat
+                                </span>
                               )}
                               {PUBLISHABLE.includes(report.status) && report.publishLocation && (
                                 <span className="inline-flex items-center gap-1 text-mangrove">

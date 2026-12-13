@@ -1,8 +1,8 @@
 import type { ReportStatus } from "../../../../constants/domain";
 import { REPORT_LABELS } from "../../../../constants/domain";
 import type { PrivateStatusLog } from "../../../../types/api";
-import { Icon } from "../../components/icons";
 import { formatDateTime } from "../../utils/format";
+import { StatusDot } from "./statusStyle";
 
 const STEPS: ReportStatus[] = [
   "DIAJUKAN", "DITINJAU", "TERVERIFIKASI", "DITUGASKAN", "DITINDAKLANJUTI", "SELESAI",
@@ -50,14 +50,14 @@ export function StatusStepper({ status, logs }: { status: ReportStatus; logs?: r
                 <div className="flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
-                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[11px] font-semibold ${
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border ${
                       current
-                        ? "border-asphalt bg-asphalt text-road-white"
+                        ? "border-asphalt bg-surface ring-2 ring-marka"
                         : done
-                          ? "border-mangrove bg-mangrove-tint text-mangrove"
-                          : "border-concrete bg-surface text-ink-muted"}`}
+                          ? "border-mangrove bg-mangrove-tint"
+                          : "border-concrete bg-surface"}`}
                   >
-                    {done ? <Icon name="check" size={12} /> : stepIndex + 1}
+                    <StatusDot status={step} size={12} />
                   </span>
                   {stepIndex < STEPS.length - 1 && (
                     <span

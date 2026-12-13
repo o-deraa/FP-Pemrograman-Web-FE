@@ -197,7 +197,7 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
       {result.status === "success" && result.data && (
         <>
           {result.error !== undefined && (
-            <p role="alert" className="wrap-anywhere rounded-card border border-bata bg-bata-tint p-3 text-sm text-ink">
+            <p role="alert" className="wrap-anywhere rounded-card border border-marka bg-marka-tint p-3 text-sm text-ink">
               Gagal memperbarui data. Data terakhir ditampilkan. {describeAdminError(result.error).message}
             </p>
           )}
