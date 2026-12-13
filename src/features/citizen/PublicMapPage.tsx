@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { API_ENDPOINTS } from "../../api/endpoints";
 import { PublicStatusChip, toPublicStatus } from "../../constants/publicStatus";
 import { ROUTES } from "../../constants/routes";
@@ -10,12 +10,16 @@ import { PublicReportMap, type PublicMapMarkerItem } from "../shared/map/PublicR
 import { Pager, Status, useApi } from "./useApi";
 
 export function PublicMapPage() {
+  const [params] = useSearchParams();
+  // `?locationId=` comes from the "Lihat laporan" link on the location map.
+  const locationId = params.get("locationId") ?? "";
   const [filter, setFilter] = useState({ categoryId: "", done: false, page: 1 });
   const status = `TERVERIFIKASI,DITUGASKAN,DITINDAKLANJUTI${filter.done ? ",SELESAI" : ""}`;
 
   const list = useApi<ApiList<PublicMapMarkerItem>>(API_ENDPOINTS.publicMap, {
     status,
     categoryId: filter.categoryId,
+    locationId,
     page: filter.page,
     limit: 50,
   });
@@ -89,6 +93,7 @@ export function PublicMapPage() {
         markers={markers}
         locations={activeLocations}
         showEmptyLocations={!list.loading && !list.error && markers.length === 0}
+        heightClass="h-[clamp(420px,60vh,640px)] w-full"
       />
 
       {list.data && markers.length === 0 && (
@@ -103,21 +108,23 @@ export function PublicMapPage() {
           {markers.map((m) => {
             const pubStatus = toPublicStatus(m.status);
             if (!pubStatus) return null;
+            const meta = [m.parkingLocationName, formatDateTime(m.occurredAt)]
+              .filter(Boolean)
+              .join(" · ");
             return (
-              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+              <li
+                key={m.id}
+                className="flex min-h-[56px] flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm transition-colors hover:bg-road-white"
+              >
                 <div className="min-w-0 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-ink-muted">{m.publicCode}</span>
-                    <Link
-                      className="font-semibold text-asphalt underline underline-offset-2 hover:text-road-blue"
-                      to={ROUTES.reportDetail(m.id)}
-                    >
-                      {m.title}
-                    </Link>
-                  </div>
-                  <p className="text-xs text-ink-muted">
-                    Lokasi tidak tersedia untuk publik · {formatDateTime(m.occurredAt)}
-                  </p>
+                  <span className="block font-mono text-xs text-ink-muted">{m.publicCode}</span>
+                  <Link
+                    className="font-semibold text-ink underline-offset-2 hover:text-asphalt hover:underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+                    to={ROUTES.reportDetail(m.id)}
+                  >
+                    {m.title}
+                  </Link>
+                  <p className="text-xs text-ink-muted">{meta}</p>
                 </div>
                 <PublicStatusChip status={pubStatus} />
               </li>

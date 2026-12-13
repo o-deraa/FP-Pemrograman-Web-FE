@@ -4,11 +4,16 @@ import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
 import { SimulationFooter, SimulationPill } from "../admin/components/notices";
 
+/*
+ * Layout-neutral nav state: every item keeps the same weight, size and 2 px bottom
+ * border, so activating a route only changes colour, never geometry.
+ */
+const navItemClass = "whitespace-nowrap border-b-2 px-1 py-1 text-sm font-medium transition-colors";
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `whitespace-nowrap px-1 py-1 text-sm font-medium transition-colors border-b-[3px] ${
+  `${navItemClass} ${
     isActive
-      ? "border-dashed border-marka text-road-white"
-      : "border-transparent text-road-white/80 hover:text-road-white"
+      ? "border-marka text-road-white"
+      : "border-transparent text-road-white hover:border-marka/60"
   } focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`;
 
 export function Layout() {
@@ -60,20 +65,14 @@ export function Layout() {
             {!user ? (
               <NavLink
                 to={ROUTES.login}
-                className={({ isActive }) =>
-                  `whitespace-nowrap px-1 py-1 text-sm transition-colors border-b-[3px] ${
-                    isActive
-                      ? "border-dashed border-marka text-road-white font-medium"
-                      : "border-transparent text-road-white/75 hover:text-road-white"
-                  } focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`
-                }
+                className={navLinkClass}
               >
                 Masuk
               </NavLink>
             ) : (
               <button
                 type="button"
-                className="whitespace-nowrap px-1 py-1 text-sm text-road-white/80 transition-colors hover:text-road-white focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka"
+                className={`${navItemClass} border-transparent text-road-white hover:border-marka/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`}
                 onClick={() => void handleLogout()}
               >
                 Keluar
