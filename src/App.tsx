@@ -20,6 +20,7 @@ import { ReportDetailPage } from "./features/citizen/ReportDetailPage";
 import { ConnectionPage } from "./features/shared/ConnectionPage";
 import { CreateReportFab } from "./features/shared/CreateReportFab";
 import { Layout } from "./features/shared/Layout";
+import { LoginRequired } from "./features/shared/LoginRequired";
 import { RequireRole } from "./features/shared/RequireRole";
 
 const ENABLE_DEV_CHECK = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_CHECK === "true";
@@ -82,9 +83,14 @@ export default function App() {
         <Route path="/laporan/:id" element={<ReportDetailPage />} />
         {ENABLE_DEV_CHECK && <Route path={ROUTES.devNeonCheck} element={<ConnectionPage />} />}
 
+        {/*
+          "Laporan Saya" explains itself when signed out instead of redirecting, so the tab
+          is never a dead end. The create form keeps RequireRole, because opening a form that
+          would fail on submit is worse than sending the user straight to sign-in.
+        */}
+        <Route path={ROUTES.myReports} element={<LoginRequired><MyReportsPage /></LoginRequired>} />
         <Route element={<RequireRole role="MASYARAKAT" />}>
           <Route path={ROUTES.createReport} element={<CreateReportPage />} />
-          <Route path={ROUTES.myReports} element={<MyReportsPage />} />
         </Route>
 
         <Route path="*" element={<main className="mx-auto max-w-6xl px-4 py-8 text-sm text-ink">Halaman tidak ditemukan. <Link className="text-asphalt underline underline-offset-2 hover:text-road-blue" to={ROUTES.home}>Kembali ke beranda</Link></main>} />

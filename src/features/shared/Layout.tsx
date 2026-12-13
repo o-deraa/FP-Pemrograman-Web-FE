@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SessionExpiryWarning } from "../auth/SessionExpiryWarning";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
@@ -11,12 +11,34 @@ import { SimulationFooter, SimulationPill } from "../admin/components/notices";
  * border, so activating a route only changes colour, never geometry.
  */
 const navItemClass = "whitespace-nowrap border-b-2 px-1 py-1 text-sm font-medium transition-colors";
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+const navLinkClass = (isActive: boolean) =>
   `${navItemClass} ${
     isActive
       ? "border-marka text-road-white"
       : "border-transparent text-road-white hover:border-marka/60"
   } focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`;
+
+/**
+ * Active-tab resolution.
+ *
+ * NavLink's prefix matching put "Peta Laporan" (`/laporan`) as the active tab while the
+ * user sat on the create form (`/laporan/buat`). The report section is two distinct
+ * destinations, so the match is resolved explicitly:
+ *   - /laporan/buat  -> "Laporan Saya" (the form belongs to the citizen's own reports)
+ *   - /laporan/:id   -> "Peta Laporan" (public report detail)
+ */
+function isNavActive(to: string, pathname: string): boolean {
+  if (to === ROUTES.publicReports) {
+    if (pathname === ROUTES.createReport) return false;
+    return pathname === ROUTES.publicReports || pathname.startsWith(`${ROUTES.publicReports}/`);
+  }
+  if (to === ROUTES.myReports) {
+    return pathname === ROUTES.myReports || pathname === ROUTES.createReport;
+  }
+  if (to === ROUTES.home) return pathname === ROUTES.home;
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
 
 /**
  * Account menu for a signed-in user. Mirrors the admin header's identity block
@@ -125,17 +147,22 @@ function ProfileMenu({ name, email, role }: { name: string; email: string; role:
 
 export function Layout() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const [error] = useState<string | null>(null);
 
+  /*
+   * "Laporan Saya" is in the nav for everyone, signed in or not: a signed-out visitor who
+   * taps it gets an explanation and a sign-in button rather than a tab that silently
+   * disappears. Admins do not get it; their reports live in the console.
+   */
   const primaryLinks: [string, string][] = [
     [ROUTES.home, "Beranda"],
     [ROUTES.publicReports, "Peta Laporan"],
+    [ROUTES.myReports, "Laporan Saya"],
     [ROUTES.locations, "Lokasi Parkir"],
     [ROUTES.attendants, "Juru Parkir"],
   ];
-  if (user?.role === "MASYARAKAT") {
-    primaryLinks.push([ROUTES.myReports, "Laporan Saya"]);
-  }
+  const links = user?.role === "ADMIN" ? primaryLinks.filter(([to]) => to !== ROUTES.myReports) : primaryLinks;
 
   return (
     <div className="flex min-h-screen flex-col bg-road-white text-ink">
@@ -152,22 +179,33 @@ export function Layout() {
           </div>
 
           <nav aria-label="Utama" className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            {primaryLinks.map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === ROUTES.home} className={navLinkClass}>
-                {label}
-              </NavLink>
-            ))}
+            {links.map(([to, label]) => {
+              const active = isNavActive(to, pathname);
+              return (
+                <Link key={to} to={to} aria-current={active ? "page" : undefined} className={navLinkClass(active)}>
+                  {label}
+                </Link>
+              );
+            })}
             {user?.role === "ADMIN" && (
-              <NavLink to={ROUTES.adminDashboard} className={navLinkClass}>
+              <Link
+                to={ROUTES.adminDashboard}
+                aria-current={pathname.startsWith(ROUTES.adminDashboard) ? "page" : undefined}
+                className={navLinkClass(pathname.startsWith(ROUTES.adminDashboard))}
+              >
                 Konsol
-              </NavLink>
+              </Link>
             )}
             {user ? (
               <ProfileMenu name={user.name} email={user.email} role={user.role} />
             ) : (
-              <NavLink to={ROUTES.masuk} className={navLinkClass}>
+              <Link
+                to={ROUTES.masuk}
+                aria-current={pathname === ROUTES.masuk || pathname === ROUTES.login ? "page" : undefined}
+                className={navLinkClass(pathname === ROUTES.masuk || pathname === ROUTES.login)}
+              >
                 Masuk
-              </NavLink>
+              </Link>
             )}
           </nav>
         </div>
