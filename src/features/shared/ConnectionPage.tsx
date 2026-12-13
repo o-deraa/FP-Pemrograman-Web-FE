@@ -32,7 +32,7 @@ export function ConnectionPage() {
   }
   useEffect(()=>{ void refresh(); },[]);
   return <main className="mx-auto max-w-4xl p-6 md:p-10 space-y-6">
-    <header className="space-y-2"><div className="text-sm font-semibold tracking-widest text-teal-700 uppercase">Jaga Parkir · Data Simulasi</div><h1 className="text-3xl font-bold">Neon Connection Check</h1><p className="text-slate-600">Halaman bootstrap untuk memastikan dua repository tersambung. Belum merupakan aplikasi pelaporan lengkap.</p></header>
+    <header className="space-y-2"><div className="text-sm font-semibold tracking-widest text-teal-700 uppercase">Jaga Parkir</div><h1 className="text-3xl font-bold">Neon Connection Check</h1><p className="text-slate-600">Halaman bootstrap untuk memastikan dua repository tersambung. Belum merupakan aplikasi pelaporan lengkap.</p></header>
     <div className="grid gap-3 sm:grid-cols-3">{[["Express API",health],["Neon PostgreSQL",database],["Object Storage",storage]].map(([k,v])=><section key={k} className="rounded-xl border border-slate-200 bg-white p-4"><h2 className="text-sm text-slate-500">{k}</h2><p className="font-semibold mt-1">{v}</p></section>)}</div>
     <button type="button" disabled={loading} onClick={()=>void refresh()} className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50">{loading?"Memeriksa...":"Periksa Ulang"}</button>
     {error && <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900">{error}</p>}

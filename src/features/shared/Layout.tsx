@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { SessionExpiryWarning } from "../auth/SessionExpiryWarning";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
+import { Icon } from "../admin/components/icons";
 import { SimulationFooter, SimulationPill } from "../admin/components/notices";
 
 /*
@@ -17,10 +18,114 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
       : "border-transparent text-road-white hover:border-marka/60"
   } focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`;
 
-export function Layout() {
-  const { user, logout } = useAuth();
+/**
+ * Account menu for a signed-in user. Mirrors the admin header's identity block
+ * (initial avatar + name + role chip) so the two shells read the same, and adds the
+ * destinations a citizen actually needs. Closes on Escape and on an outside click.
+ */
+function ProfileMenu({ name, email, role }: { name: string; email: string; role: string }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { logout } = useAuth();
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    function onClick(event: MouseEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, []);
+
+  const roleLabel = role === "ADMIN" ? "Admin" : "Masyarakat";
+  const menuItem =
+    "flex items-center gap-2 rounded-control px-2.5 py-2 text-sm text-ink hover:bg-road-white focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt";
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Menu akun ${name}`}
+        className="flex items-center gap-2 rounded-control px-1 py-1 transition-colors hover:bg-asphalt-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka"
+      >
+        <span
+          aria-hidden="true"
+          className="grid h-8 w-8 place-items-center rounded-full bg-marka font-display text-xs font-semibold text-asphalt"
+        >
+          {name.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="hidden max-w-32 truncate text-sm font-medium text-road-white sm:block">{name}</span>
+        <Icon name="chevronDown" size={12} className="shrink-0 text-road-white/70" />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 z-[1000] mt-2 w-60 rounded-card border border-rule bg-surface p-1.5 text-ink shadow-card"
+        >
+          <div className="border-b border-rule px-2.5 py-2">
+            <p className="truncate text-sm font-semibold text-ink">{name}</p>
+            <p className="truncate text-xs text-ink-muted">{email}</p>
+            <span className="mt-1.5 inline-flex items-center rounded-full border border-rule px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
+              {roleLabel}
+            </span>
+          </div>
+
+          {role !== "ADMIN" && (
+            <>
+              <Link role="menuitem" to={ROUTES.myReports} onClick={() => setOpen(false)} className={`mt-1 ${menuItem}`}>
+                <Icon name="inbox" size={15} /> Laporan saya
+              </Link>
+              <Link role="menuitem" to={ROUTES.createReport} onClick={() => setOpen(false)} className={menuItem}>
+                <Icon name="plus" size={15} /> Buat laporan
+              </Link>
+            </>
+          )}
+
+          {role === "ADMIN" && (
+            <Link role="menuitem" to={ROUTES.adminDashboard} onClick={() => setOpen(false)} className={`mt-1 ${menuItem}`}>
+              <Icon name="grid" size={15} /> Konsol admin
+            </Link>
+          )}
+
+          <button
+            role="menuitem"
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setOpen(false);
+              try {
+                await logout();
+                navigate(ROUTES.home, { replace: true });
+              } finally {
+                setBusy(false);
+              }
+            }}
+            className={`mt-1 w-full text-left disabled:opacity-60 ${menuItem}`}
+          >
+            <Icon name="arrowLeft" size={15} /> {busy ? "Keluar…" : "Keluar"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Layout() {
+  const { user } = useAuth();
+  const [error] = useState<string | null>(null);
 
   const primaryLinks: [string, string][] = [
     [ROUTES.home, "Beranda"],
@@ -29,19 +134,7 @@ export function Layout() {
     [ROUTES.attendants, "Juru Parkir"],
   ];
   if (user?.role === "MASYARAKAT") {
-    primaryLinks.push([ROUTES.createReport, "Buat Laporan"], [ROUTES.myReports, "Laporan Saya"]);
-  }
-  // The admin console is a separate shell, so it is a labelled action, not a nav tab.
-
-  async function handleLogout() {
-    setError(null);
-    try {
-      await logout();
-      // Signing out leaves the console entirely, so land on the public home.
-      navigate(ROUTES.home, { replace: true });
-    } catch {
-      setError("Gagal keluar. Coba lagi.");
-    }
+    primaryLinks.push([ROUTES.myReports, "Laporan Saya"]);
   }
 
   return (
@@ -65,37 +158,16 @@ export function Layout() {
               </NavLink>
             ))}
             {user?.role === "ADMIN" && (
-              <NavLink
-                to={ROUTES.adminDashboard}
-                className={navLinkClass}
-              >
+              <NavLink to={ROUTES.adminDashboard} className={navLinkClass}>
                 Konsol
               </NavLink>
             )}
-            {!user ? (
-              <>
-                <NavLink
-                  to={`${ROUTES.masuk}?returnTo=${encodeURIComponent(ROUTES.createReport)}`}
-                  className={navLinkClass}
-                  title="Masuk untuk membuat laporan. Laporan akan tersimpan di riwayat akun Anda."
-                >
-                  + Buat laporan
-                </NavLink>
-                <NavLink
-                  to={ROUTES.masuk}
-                  className={navLinkClass}
-                >
-                  Masuk
-                </NavLink>
-              </>
+            {user ? (
+              <ProfileMenu name={user.name} email={user.email} role={user.role} />
             ) : (
-              <button
-                type="button"
-                className={`${navItemClass} border-transparent text-road-white hover:border-marka/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`}
-                onClick={() => void handleLogout()}
-              >
-                Keluar
-              </button>
+              <NavLink to={ROUTES.masuk} className={navLinkClass}>
+                Masuk
+              </NavLink>
             )}
           </nav>
         </div>
@@ -112,16 +184,23 @@ export function Layout() {
         <SessionExpiryWarning />
       </div>
 
+      {/*
+        The footer login link is signed-out only. It used to render unconditionally, so a
+        signed-in user kept seeing "Masuk" after authenticating.
+      */}
       <SimulationFooter
         rightAction={
-          <Link
-            to={ROUTES.masuk}
-            className="text-xs text-asphalt underline underline-offset-2 transition-colors hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
-          >
-            Masuk
-          </Link>
+          user ? undefined : (
+            <Link
+              to={ROUTES.masuk}
+              className="text-xs text-asphalt underline underline-offset-2 transition-colors hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+            >
+              Masuk
+            </Link>
+          )
         }
       />
+
     </div>
   );
 }

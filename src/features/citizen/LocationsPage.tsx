@@ -82,7 +82,7 @@ export function LocationsPage() {
         <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-ink">
           Lokasi Parkir
         </h1>
-        <p className="text-base text-ink-muted">Titik parkir terdaftar pada data simulasi.</p>
+        <p className="text-base text-ink-muted">Titik parkir terdaftar.</p>
       </header>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:items-start">

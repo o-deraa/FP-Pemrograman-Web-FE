@@ -64,7 +64,7 @@ export function PublicHomePage() {
           Peta laporan dugaan parkir di Surabaya
         </h1>
         <p className="text-base text-ink-muted">
-          Data simulasi akademik. Laporan di peta telah diterbitkan dan belum membuktikan pelanggaran.
+          Laporan di peta telah diterbitkan dan belum membuktikan pelanggaran.
         </p>
       </header>
 

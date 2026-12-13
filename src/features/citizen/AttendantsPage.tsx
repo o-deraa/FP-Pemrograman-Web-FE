@@ -69,7 +69,7 @@ export function AttendantsPage() {
           Juru Parkir
         </h1>
         <p className="text-base text-ink-muted">
-          Periksa status juru parkir berdasarkan nama atau kode petugas pada data simulasi.
+          Periksa status juru parkir berdasarkan nama atau kode petugas.
         </p>
       </header>
 

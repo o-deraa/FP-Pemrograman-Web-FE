@@ -18,6 +18,7 @@ import { PublicHomePage } from "./features/citizen/PublicHomePage";
 import { PublicMapPage } from "./features/citizen/PublicMapPage";
 import { ReportDetailPage } from "./features/citizen/ReportDetailPage";
 import { ConnectionPage } from "./features/shared/ConnectionPage";
+import { CreateReportFab } from "./features/shared/CreateReportFab";
 import { Layout } from "./features/shared/Layout";
 import { RequireRole } from "./features/shared/RequireRole";
 
@@ -55,8 +56,9 @@ function AdminApp() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path={`${ROUTES.adminDashboard}/*`} element={<AdminApp />} />
+    <>
+      <Routes>
+        <Route path={`${ROUTES.adminDashboard}/*`} element={<AdminApp />} />
       <Route element={<Layout />}>
         <Route path={ROUTES.home} element={<PublicHomePage />} />
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
@@ -87,6 +89,9 @@ export default function App() {
 
         <Route path="*" element={<main className="mx-auto max-w-6xl px-4 py-8 text-sm text-ink">Halaman tidak ditemukan. <Link className="text-asphalt underline underline-offset-2 hover:text-road-blue" to={ROUTES.home}>Kembali ke beranda</Link></main>} />
       </Route>
-    </Routes>
+      </Routes>
+      {/* Mounted once, outside <Routes>, so every page gets it and no new route can forget it. */}
+      <CreateReportFab />
+    </>
   );
 }

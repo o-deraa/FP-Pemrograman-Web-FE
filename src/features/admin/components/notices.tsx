@@ -6,10 +6,10 @@ import { Icon } from "./icons";
  * One simulation notice system for the whole product: a pill in the header whose
  * popover holds the full explanation, plus a single footer line. Nothing else.
  */
-export const SIMULATION_SHORT_TEXT = "Mode simulasi akademik. Data bukan hasil penegakan parkir resmi.";
+export const SIMULATION_SHORT_TEXT = "Data pada aplikasi ini bukan hasil penegakan parkir resmi.";
 
 export const SIMULATION_DETAIL = [
-  "Data di aplikasi ini bersifat simulasi akademik dan tidak merepresentasikan penegakan parkir resmi.",
+  "Data di aplikasi ini tidak merepresentasikan penegakan parkir resmi.",
   "Status laporan menunjukkan tahap penanganan, bukan putusan hukum.",
   "Data yang tidak ditemukan tidak berarti seseorang melakukan pelanggaran.",
 ];
@@ -49,7 +49,7 @@ export function SimulationPill({ onDark = false }: SimulationPillProps) {
     <details ref={detailsRef} className="group sm:relative">
       <summary className={summary}>
         <Icon name="info" size={13} className="shrink-0" />
-        Mode simulasi
+        Info data
         <span aria-hidden="true" className="transition-transform group-open:rotate-180">
           <Icon name="chevronDown" size={12} className="shrink-0" />
         </span>

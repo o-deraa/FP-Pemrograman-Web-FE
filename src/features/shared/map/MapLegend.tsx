@@ -53,7 +53,7 @@ function StackSwatch({ count = 3, size = 30 }: { count?: number; size?: number }
 }
 
 function labelFor(entry: LegendEntry): string {
-  if (entry === "location") return "Lokasi parkir terdaftar (data simulasi)";
+  if (entry === "location") return "Lokasi parkir terdaftar";
   if (entry === "stack") return "Beberapa laporan di satu titik";
   return PUBLIC_STATUS_META[entry].label;
 }

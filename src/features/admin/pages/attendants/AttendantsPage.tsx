@@ -26,7 +26,7 @@ const EXTRA_KEYS = ["code", "locationId"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const PAGE_TITLE = "Juru parkir";
-const PAGE_DESCRIPTION = "Data juru parkir simulasi beserta KTA dan penempatannya.";
+const PAGE_DESCRIPTION = "Data juru parkir beserta KTA dan penempatannya.";
 
 export function AttendantsPage() {
   const gateway = useAdminGateway();
@@ -87,7 +87,7 @@ function AttendantsContent({ gateway }: { gateway: AdminGateway }) {
       description: (
         <>
           <p>Juru parkir <strong>{body.name}</strong> dengan kode <strong>{body.code}</strong> akan ditambahkan.</p>
-          <p className="mt-2">Juru parkir baru belum memiliki KTA maupun penempatan. Data ini simulasi.</p>
+          <p className="mt-2">Juru parkir baru belum memiliki KTA maupun penempatan.</p>
         </>
       ),
       run: async () => {
