@@ -13,7 +13,7 @@ export type IconName =
   | "grid" | "list" | "store" | "users" | "panelLeft"
   | "info" | "minusCircle";
 
-const PATHS: Record<IconName, ReactElement> = {
+export const PATHS: Record<IconName, ReactElement> = {
   inbox: <><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5 5h14l1 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4l1-8Z" /></>,
   eye: <><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.75" /></>,
   shield: <><path d="M12 3.5 19 6v6c0 4-3 6.9-7 8.5-4-1.6-7-4.5-7-8.5V6l7-2.5Z" /><path d="m8.75 12 2.25 2.25 4.25-4.5" /></>,
@@ -53,7 +53,7 @@ interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
   size?: number;
 }
 
-export function Icon({ name, size = 16, ...rest }: IconProps) {
+export function Icon({ name, size = 16, strokeWidth = 1.75, ...rest }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -61,7 +61,7 @@ export function Icon({ name, size = 16, ...rest }: IconProps) {
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

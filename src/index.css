@@ -24,6 +24,10 @@
   /* Status indicator hues, distinct from the attention/done palette. */
   --ochre: #d9730d;
   --road-blue: #2f5d8a;
+  /* Icon-only status colours: darker than the marka button yellow so 3:1 holds. */
+  --marka-ink: #a67c00;
+  --ochre-ink: #b85c0a;
+  --concrete-ink: #81868b;
 }
 
 @theme inline {
@@ -44,6 +48,9 @@
   --color-concrete: var(--concrete);
   --color-ochre: var(--ochre);
   --color-road-blue: var(--road-blue);
+  --color-marka-ink: var(--marka-ink);
+  --color-ochre-ink: var(--ochre-ink);
+  --color-concrete-ink: var(--concrete-ink);
 
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;

@@ -7,7 +7,7 @@ import {
   cardBodyClass, cardHeaderClass, EMPTY_VALUE, focusRing, hintClass, linkClass, surfaceClass, tdClass, thClass,
 } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
-import { StatusDot, STATUS_STYLE } from "../reports/statusStyle";
+import { StatusIcon } from "../reports/statusStyle";
 import { formatDateTime } from "../../utils/format";
 
 /** Workflow order: attention, in progress, done, rejected. */
@@ -168,9 +168,8 @@ export function StatsSections({ stats, categories, pending }: {
           <dl className="mt-4">
             {REPORT_STATUSES.map((status) => (
               <div key={status} className="flex items-center justify-between gap-3 border-b border-rule py-2 last:border-0">
-                <dt className="flex min-w-0 items-center gap-2 text-sm text-ink-muted">
-                  <StatusDot status={status} />
-                  <Icon name={STATUS_STYLE[status].icon} size={14} className="shrink-0" />
+                <dt className="flex min-w-0 items-center gap-2 text-sm text-ink">
+                  <StatusIcon status={status} size={16} />
                   <span className="truncate">{REPORT_LABELS[status]}</span>
                 </dt>
                 <dd className="text-sm font-semibold tabular-nums text-ink">{stats.byStatus[status] ?? 0}</dd>
@@ -226,7 +225,7 @@ export function PendingSection({ rows }: { rows: readonly AdminReportSummary[] }
       <div className={cardHeaderClass}>
         <div className="min-w-0">
           <h2 id="dashboard-perlu-tindakan" className="flex items-center gap-2 text-base font-semibold text-ink">
-            <StatusDot status="DIAJUKAN" size={12} />
+            <StatusIcon status="DIAJUKAN" size={16} />
             Perlu tindakan
           </h2>
           <p className="mt-0.5 text-xs text-ink-muted">Laporan diajukan yang paling lama menunggu.</p>

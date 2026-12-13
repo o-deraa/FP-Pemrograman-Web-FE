@@ -1,21 +1,21 @@
 import { REPORT_LABELS, type ReportStatus } from "../../../constants/domain";
 import type { CardStatus } from "../../../types/api";
-import { STATUS_STYLE } from "../pages/reports/statusStyle";
+import { StatusIcon } from "../pages/reports/statusStyle";
 import { Icon } from "./icons";
 
 /**
- * One chip shape for every status: icon + label + colour. Colour never carries the
- * meaning alone: the icon and the label say it in words.
+ * One chip shape for every status: coloured icon + label. The label stays in ink and the
+ * chip keeps a neutral road-white surface, so a coloured icon is never placed on a
+ * coloured background.
  */
 const CHIP_BASE =
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium leading-none";
 
 /** Handling stage of a report. A stage, not a legal finding. */
 export function StatusBadge({ status }: { status: ReportStatus }) {
-  const { chip, icon } = STATUS_STYLE[status];
   return (
-    <span className={`${CHIP_BASE} ${chip}`}>
-      <Icon name={icon} size={13} className="shrink-0" />
+    <span className={`${CHIP_BASE} border-rule bg-road-white text-ink`}>
+      <StatusIcon status={status} size={16} />
       {REPORT_LABELS[status]}
     </span>
   );

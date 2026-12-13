@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { REPORT_LABELS, REPORT_STATUSES } from "../../../../constants/domain";
 import { Icon } from "../../components/icons";
-import { StatusDot } from "../reports/statusStyle";
+import { StatusMarkerPreview } from "../reports/statusStyle";
 
 /**
  * Bottom-left, collapsible, and closed on phones by default so it never covers the map.
- * Each entry shows the marker's own dot shape at 12 px plus the status label, so the
- * legend is read by shape and words, never by colour alone.
+ * Each entry shows the same 28 px disc the map draws, plus the status label.
  */
 export function MapLegend() {
   const [open, setOpen] = useState(false);
@@ -27,7 +26,7 @@ export function MapLegend() {
         <ul aria-label="Legenda status" className="grid gap-1 border-t border-rule px-3 py-2 text-[11px] text-ink-muted sm:grid-cols-2">
           {REPORT_STATUSES.map((status) => (
             <li key={status} className="flex items-center gap-1.5">
-              <StatusDot status={status} />
+              <StatusMarkerPreview status={status} size={28} iconSize={18} />
               {REPORT_LABELS[status]}
             </li>
           ))}
