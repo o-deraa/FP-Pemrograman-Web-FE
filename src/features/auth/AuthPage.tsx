@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiRequestError } from "../../api/client";
 import { ROUTES } from "../../constants/routes";
@@ -23,17 +23,40 @@ const labelClass = "block text-xs font-semibold text-ink";
 const submitClass =
   "inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-medium text-asphalt transition-colors hover:brightness-[0.94] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt disabled:cursor-not-allowed disabled:opacity-50";
 
+/**
+ * Only a same-origin admin path may be used as a post-sign-in destination. Anything with
+ * a protocol, a protocol-relative `//host`, or a non-admin path falls back to the console.
+ * This is what stops `?returnTo=https://example.com` becoming an open redirect.
+ */
+export function safeAdminReturnTo(raw: string | null): string {
+  if (!raw) return ROUTES.adminDashboard;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return ROUTES.adminDashboard;
+  if (/[a-z][a-z0-9+.-]*:/i.test(raw)) return ROUTES.adminDashboard;
+  if (raw !== ROUTES.adminDashboard && !raw.startsWith(`${ROUTES.adminDashboard}/`)) {
+    return ROUTES.adminDashboard;
+  }
+  return raw;
+}
+
 /** Minimal sign-in: wordmark, simulation pill, one card. No links into admin areas. */
 export function AuthPage({ mode }: { mode: "login" | "register" }) {
   const isRegister = mode === "register";
   const { user, loading, error: sessionError, refresh, login, register, logout } = useAuth();
   const navigate = useNavigate();
-  const registered = Boolean((useLocation().state as { registered?: boolean } | null)?.registered);
+  const location = useLocation();
+  const registered = Boolean((location.state as { registered?: boolean } | null)?.registered);
+  const returnTo = safeAdminReturnTo(new URLSearchParams(location.search).get("returnTo"));
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // An already signed-in ADMIN should not sit on the sign-in page.
+  useEffect(() => {
+    if (loading || isRegister) return;
+    if (user?.role === "ADMIN") navigate(returnTo, { replace: true });
+  }, [loading, isRegister, user, navigate, returnTo]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -57,6 +80,8 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
       } else {
         await login(email.trim(), password);
         setPassword("");
+        // `login` resolves with the session applied, so the role is readable from the
+        // context on the next render; the effect above performs the replace-navigate.
       }
     });
   }
@@ -104,6 +129,11 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
                 Masuk sebagai <strong className="font-semibold">{user.name}</strong>
                 <span className="text-ink-muted"> ({user.role})</span>
               </p>
+              {user.role === "ADMIN" && (
+                <Link to={ROUTES.adminDashboard} className={submitClass}>
+                  Buka konsol
+                </Link>
+              )}
               <button type="button" className={submitClass} disabled={busy} onClick={() => void run(logout)}>
                 {busy ? "Memproses…" : "Keluar"}
               </button>

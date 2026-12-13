@@ -2,6 +2,8 @@
 export const ROUTES = {
   home: "/",
   login: "/login",
+  /** Alias so `/masuk` also opens the sign-in page. */
+  masuk: "/masuk",
   register: "/register",
   attendants: "/juru-parkir",
   /** Detail publik diresolusikan lewat kode jukir, bukan UUID internal. */

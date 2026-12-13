@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "./constants/routes";
 import { AdminRoutes, type AdminSession } from "./features/admin";
 import { useAuth } from "./features/auth/AuthProvider";
@@ -21,14 +21,22 @@ const ENABLE_DEV_CHECK = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_
 /** Menjembatani AuthProvider bersama ke AdminGuard milik modul admin. */
 function AdminApp() {
   const { user, loading, error, refresh, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [logoutError, setLogoutError] = useState(false);
+  // Signing in from a guard screen returns to the route that was asked for.
+  const loginPath = `${ROUTES.login}?returnTo=${encodeURIComponent(location.pathname)}`;
   const session: AdminSession = loading ? { status: "loading" }
     : error ? { status: "error", error: new Error(error), retry: () => void refresh() }
     : user ? { status: "authenticated", user }
     : { status: "anonymous" };
-  const handleLogout = () => { setLogoutError(false); logout().catch(() => setLogoutError(true)); };
+  const handleLogout = () => {
+    setLogoutError(false);
+    // Leaving the console must land on the public home, not back on a guard screen.
+    logout().then(() => navigate(ROUTES.home, { replace: true })).catch(() => setLogoutError(true));
+  };
   return (
-    <AdminRoutes session={session} headerActions={
+    <AdminRoutes session={session} loginPath={loginPath} headerActions={
       <button
         type="button"
         className="inline-flex items-center justify-center rounded-control border border-road-white/30 px-3.5 py-2 text-sm font-medium text-road-white transition-colors hover:bg-asphalt-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka"
@@ -47,6 +55,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path={ROUTES.home} element={<PublicHomePage />} />
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
+        <Route path={ROUTES.masuk} element={<AuthPage key="masuk" mode="login" />} />
         <Route path={ROUTES.register} element={<AuthPage key="register" mode="register" />} />
         <Route path={ROUTES.attendants} element={<AttendantsPage />} />
         <Route path={`${ROUTES.attendants}/:code`} element={<AttendantDetailPage />} />

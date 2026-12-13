@@ -18,6 +18,12 @@ export const wibDayEnd = (day: string) => `${day}T23:59:59.999+07:00`;
 
 const DAY = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
 
+/** ISO instant as a WIB calendar date only, e.g. "27 Nov 2026". */
+export function formatWibDate(isoString: string): string {
+  const date = new Date(isoString);
+  return Number.isNaN(date.getTime()) ? isoString : DAY.format(date);
+}
+
 /** A `yyyy-mm-dd` calendar day (card validity) shown as a WIB date. Invalid input is shown as given. */
 export function formatDay(day: string): string {
   const date = new Date(`${day}T00:00:00+07:00`);

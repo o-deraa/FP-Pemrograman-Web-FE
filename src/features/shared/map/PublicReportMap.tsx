@@ -1,21 +1,17 @@
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
-import type { LatLngBoundsExpression } from "leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import type { LatLngBoundsExpression, Map as LeafletMap } from "leaflet";
 import {
   PUBLIC_STATUS_LIST,
-  PublicMarkerPreview,
-  PublicStatusChip,
   toPublicStatus,
   type PublicReportStatus,
 } from "../../../constants/publicStatus";
-import { publicLocationIcon, publicStackIcon, publicStatusIcon } from "./publicMarkers";
+import { publicStackIcon, publicStatusIcon } from "./publicMarkers";
+import { ReportPopupBody } from "./ReportPopup";
+import { MapLegend, type LegendEntry } from "./MapLegend";
 import type { ReportStatus } from "../../../constants/domain";
-import { ROUTES } from "../../../constants/routes";
 import type { ParkingLocation } from "../../../types/api";
-import { Icon } from "../../admin/components/icons";
-import { formatDateTime } from "../../admin/utils/format";
 
 export interface PublicMapMarkerItem {
   id: string;
@@ -35,6 +31,9 @@ const SURABAYA_BOUNDS: LatLngBoundsExpression = [
   [-7.18, 112.85],
 ];
 
+/** Expanded stack members sit on a small ring around the stack point. */
+const SPREAD_RADIUS_PX = 26;
+
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -51,23 +50,48 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
+/**
+ * Keeps Leaflet's internal size in sync after mount and on resize, and collapses an
+ * expanded stack when the map background is clicked. Marker clicks stop propagation,
+ * so only empty map area reaches this handler.
+ */
+function MapBehaviour({ onCollapse }: { onCollapse: () => void }) {
+  const map = useMap();
+  useEffect(() => {
+    const invalidate = () => map.invalidateSize();
+    // One frame after mount the container has its final size, so the first read is real.
+    const frame = window.requestAnimationFrame(invalidate);
+    window.addEventListener("resize", invalidate);
+    map.on("click", onCollapse);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", invalidate);
+      map.off("click", onCollapse);
+    };
+  }, [map, onCollapse]);
+  return null;
+}
+
 interface PublicReportMapProps {
   markers: readonly PublicMapMarkerItem[];
+  /** Retained for callers that also load locations; report maps never draw P markers. */
   locations?: readonly ParkingLocation[];
+  /** Retained so existing callers keep working; fallback P markers are gone by design. */
   showEmptyLocations?: boolean;
   heightClass?: string;
 }
 
+/**
+ * Public report map. Only report markers are drawn here: parking P markers belong to
+ * the Lokasi Parkir map, so the two never sit on top of each other. Markers carry no
+ * text; identity comes from the icon, and the popup carries the code and WIB date.
+ */
 export function PublicReportMap({
   markers,
-  locations = [],
-  showEmptyLocations = false,
-  heightClass = "h-[55vh] min-h-[360px] md:h-[60vh] md:min-h-[420px]",
+  heightClass = "h-[clamp(420px,60vh,640px)] w-full",
 }: PublicReportMapProps) {
   const reducedMotion = usePrefersReducedMotion();
-  const [legendOpen, setLegendOpen] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 768 : true,
-  );
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   // Filter defensively so private/rejected statuses never render on the map.
   const validMarkers = useMemo(() => {
@@ -78,11 +102,6 @@ export function PublicReportMap({
     }
     return out;
   }, [markers]);
-
-  const activeLocations = useMemo(
-    () => locations.filter((l) => l.status === "RESMI_AKTIF"),
-    [locations],
-  );
 
   const groups = useMemo(() => {
     const map = new Map<string, Array<PublicMapMarkerItem & { publicStatus: PublicReportStatus }>>();
@@ -95,7 +114,25 @@ export function PublicReportMap({
     return Array.from(map.entries());
   }, [validMarkers]);
 
-  const showingFallbackLocations = showEmptyLocations && validMarkers.length === 0 && activeLocations.length > 0;
+  // Only the entries that exist on this map, in a stable order.
+  const legendEntries = useMemo<LegendEntry[]>(() => {
+    const present = new Set(validMarkers.map((m) => m.publicStatus));
+    const entries: LegendEntry[] = PUBLIC_STATUS_LIST.filter((meta) => present.has(meta.key)).map(
+      (meta) => meta.key,
+    );
+    if (groups.some(([, items]) => items.length > 1)) entries.push("stack");
+    return entries;
+  }, [validMarkers, groups]);
+
+  // Escape collapses an expanded stack.
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
 
   return (
     <div className={`public-map relative w-full overflow-hidden rounded-card border border-rule bg-surface ${heightClass}`}>
@@ -109,120 +146,65 @@ export function PublicReportMap({
           attribution="&copy; OpenStreetMap contributors"
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <MapBehaviour onCollapse={() => setExpanded(null)} />
 
         {groups.map(([key, items]) => {
           const first = items[0];
+
           if (items.length === 1) {
             return (
               <Marker
                 key={first.id}
                 position={[first.location.latitude, first.location.longitude]}
-                icon={publicStatusIcon(first.publicStatus, first.publicCode)}
+                icon={publicStatusIcon(first.publicStatus)}
               >
                 <Popup>
-                  <div className="space-y-1 text-xs text-ink">
-                    <p className="font-mono text-[11px] text-ink-muted">{first.publicCode}</p>
-                    <Link
-                      to={ROUTES.reportDetail(first.id)}
-                      className="block text-sm font-semibold text-asphalt underline underline-offset-2 hover:text-road-blue"
-                    >
-                      {first.title}
-                    </Link>
-                    <PublicStatusChip status={first.publicStatus} size={13} />
-                    <p className="text-ink-muted">{formatDateTime(first.occurredAt)}</p>
-                  </div>
+                  <ReportPopupBody items={[first]} locationId={first.parkingLocationId} />
                 </Popup>
               </Marker>
             );
           }
 
-          return (
-            <Marker
-              key={key}
-              position={[first.location.latitude, first.location.longitude]}
-              icon={publicStackIcon(items.length)}
-            >
-              <Popup>
-                <div className="max-h-48 space-y-2 overflow-y-auto text-xs text-ink">
-                  <p className="font-semibold text-ink">{items.length} laporan di titik ini</p>
-                  <ul className="space-y-1.5 border-t border-rule pt-1.5">
-                    {items.map((item) => (
-                      <li key={item.id}>
-                        <Link
-                          to={ROUTES.reportDetail(item.id)}
-                          className="font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
-                        >
-                          <span className="font-mono">{item.publicCode}</span> {item.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Popup>
-            </Marker>
-          );
-        })}
+          if (expanded !== key) {
+            return (
+              <Marker
+                key={key}
+                position={[first.location.latitude, first.location.longitude]}
+                icon={publicStackIcon(items.length)}
+                eventHandlers={{
+                  click: (event) => {
+                    event.originalEvent.stopPropagation();
+                    setExpanded(key);
+                  },
+                }}
+              />
+            );
+          }
 
-        {showingFallbackLocations &&
-          activeLocations.map((loc) => (
-            <Marker
-              key={loc.id}
-              position={[loc.latitude, loc.longitude]}
-              icon={publicLocationIcon(loc.code)}
-            >
-              <Popup>
-                <div className="space-y-1 text-xs text-ink">
-                  <p className="font-mono text-[11px] text-ink-muted">{loc.code}</p>
-                  <p className="text-sm font-semibold text-ink">{loc.name}</p>
-                  <p className="text-mangrove font-medium">Aktif</p>
-                  <Link
-                    to={`${ROUTES.attendants}?locationId=${encodeURIComponent(loc.id)}`}
-                    className="inline-block text-asphalt underline underline-offset-2 hover:text-road-blue"
-                  >
-                    Lihat juru parkir
-                  </Link>
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          // Expanded: one marker per report, spread on a ring around the stack point.
+          return items.map((item, index) => {
+            const angle = (2 * Math.PI * index) / items.length;
+            const dx = Math.cos(angle) * SPREAD_RADIUS_PX;
+            const dy = Math.sin(angle) * SPREAD_RADIUS_PX;
+            return (
+              <Marker
+                key={item.id}
+                position={[item.location.latitude, item.location.longitude]}
+                icon={publicStatusIcon(item.publicStatus, dx, dy)}
+                eventHandlers={{
+                  click: (event) => event.originalEvent.stopPropagation(),
+                }}
+              >
+                <Popup>
+                  <ReportPopupBody items={items} locationId={item.parkingLocationId} />
+                </Popup>
+              </Marker>
+            );
+          });
+        })}
       </MapContainer>
 
-      <div className="absolute bottom-3 left-3 z-[400] max-w-[calc(100%-1.5rem)] rounded-card border border-rule bg-surface/95 shadow-card">
-        <button
-          type="button"
-          aria-expanded={legendOpen}
-          onClick={() => setLegendOpen((open) => !open)}
-          className="flex w-full items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
-        >
-          <span>Legenda</span>
-          <Icon
-            name="chevronDown"
-            size={14}
-            className={`transition-transform ${legendOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-        {legendOpen && (
-          <ul className="space-y-1.5 border-t border-rule px-3 py-2 text-xs text-ink">
-            {PUBLIC_STATUS_LIST.map((item) => (
-              <li key={item.key} className="flex items-center gap-2">
-                <PublicMarkerPreview status={item.key} size={24} />
-                <span>{item.label}</span>
-              </li>
-            ))}
-            {showingFallbackLocations && (
-              <li className="flex items-center gap-2 border-t border-rule pt-1.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-asphalt bg-road-white"
-                >
-                  <Icon name="pin" size={14} style={{ color: "var(--asphalt)" }} />
-                </span>
-                <span>Lokasi parkir aktif</span>
-              </li>
-            )}
-          </ul>
-        )}
-      </div>
+      <MapLegend entries={legendEntries} />
     </div>
   );
 }
