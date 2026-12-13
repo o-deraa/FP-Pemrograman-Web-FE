@@ -64,7 +64,7 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
       <aside
         id={id}
         inert={!isDesktop && !open}
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-asphalt-2 bg-asphalt text-road-white transition-transform motion-reduce:transition-none lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100dvh-5.75rem)] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-asphalt-2 bg-asphalt text-road-white transition-transform motion-reduce:transition-none lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100dvh-4rem)] lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         } ${rail ? "lg:w-[72px]" : "lg:w-64"}`}
       >

@@ -95,7 +95,7 @@ export function MyReportsPage() {
 
                   <div className="mt-2 flex items-center gap-1.5 border-t border-rule pt-2 text-xs text-ink-muted">
                     <Icon name="clock" size={13} className="shrink-0" />
-                    <span>Kejadian {formatDate(r.occurredAt)}</span>
+                    <span>{formatDate(r.occurredAt)}</span>
                   </div>
                 </li>
               );
