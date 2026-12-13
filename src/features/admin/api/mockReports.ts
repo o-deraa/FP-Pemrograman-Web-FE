@@ -1,7 +1,7 @@
 import { ApiRequestError } from "../../../api/client";
 import { REJECTION_REASONS, REPORT_STATUSES, type LocationSource, type RejectionReason, type ReportStatus } from "../../../constants/domain";
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, DashboardStats, Id, PrivateStatusLog, PublicationRequest,
+  AdminReportDetail, AdminReportSummary, ApiData, ApiList, AssignRequest, DashboardStats, Id, PrivateStatusLog, PublicationRequest,
   PublicReportSummary, RepeatLocation, ReportEvidence, ResolveReportFields, Team,
 } from "../../../types/api";
 import type { DashboardGateway, MapGateway, ReportsGateway, RequestOptions } from "./gateway";
@@ -224,6 +224,26 @@ function toSummary(report: StoredReport): PublicReportSummary {
   };
 }
 
+/** The ADMIN list row: public fields plus the three admin-only ones. */
+function toAdminSummary(report: StoredReport, teamId: Id | null): AdminReportSummary {
+  return {
+    view: "ADMIN",
+    id: report.id,
+    publicCode: report.publicCode,
+    title: report.title,
+    categoryId: report.categoryId,
+    status: report.status,
+    occurredAt: report.occurredAt,
+    createdAt: report.createdAt,
+    publicationLabel: report.publicationLabel,
+    rejectionReason: report.rejectionReason ?? null,
+    duplicateOfReportId: report.duplicateOfReportId ?? null,
+    parkingLocationId: report.parkingLocationId ?? null,
+    teamId,
+    publishLocation: report.publishLocation,
+  };
+}
+
 function toDetail(report: StoredReport): AdminReportDetail {
   const { logs, ...rest } = report;
   return {
@@ -260,7 +280,7 @@ export function createMockReports(
     report.status = to;
   }
 
-  function list(query: ListAdminReportsQuery, empty: boolean): ApiList<PublicReportSummary> {
+  function list(query: ListAdminReportsQuery, empty: boolean): ApiList<AdminReportSummary> {
     const unknown = Object.keys(query).filter((k) => !["search", "status", "categoryId", "locationId", "occurredFrom", "occurredTo", "page", "limit"].includes(k));
     if (unknown.length > 0) throw badQuery(`Parameter tidak dikenal: ${unknown.join(", ")}.`);
     const { page, limit } = query;
@@ -291,7 +311,7 @@ export function createMockReports(
       .sort((a, b) => (a.createdAt === b.createdAt ? (a.id < b.id ? -1 : 1) : a.createdAt < b.createdAt ? 1 : -1));
     const offset = (page - 1) * limit;
     return {
-      data: matches.slice(offset, offset + limit).map(toSummary),
+      data: matches.slice(offset, offset + limit).map((report) => toAdminSummary(report, markerTeam(report))),
       meta: { pagination: { page, limit, total: matches.length, totalPages: Math.ceil(matches.length / limit) } },
     };
   }
@@ -551,6 +571,7 @@ export function createMockReports(
         publishLocation: r.publishLocation,
         locationApproved: r.publicLocationApprovedAt !== null,
         teamId: markerTeam(r),
+        locationId: r.parkingLocationId ?? null,
       })),
       meta: { pagination: { page, limit, total: matches.length, totalPages: Math.ceil(matches.length / limit) } },
     };

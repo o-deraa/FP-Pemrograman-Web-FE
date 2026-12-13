@@ -1,5 +1,5 @@
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Attendant, AttendantCard, AttendantPlacement, Category,
+  AdminReportDetail, AdminReportSummary, ApiData, ApiList, AssignRequest, Attendant, AttendantCard, AttendantPlacement, Category,
   DashboardStats, Id, ParkingLocation, PrivateStatusLog,
   PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
@@ -64,8 +64,11 @@ export interface LocationsGateway {
  * ended, because GET /reports/{id} also answers anonymous visitors).
  */
 export interface ReportsGateway {
-  /** GET /reports. The public summary, also for admins. Server-side filter and paging. */
-  list(query: ListAdminReportsQuery, options?: RequestOptions): Promise<ApiList<PublicReportSummary>>;
+  /**
+   * GET /reports. An ADMIN session receives `AdminReportSummary` (with `parkingLocationId`,
+   * `teamId`, and `publishLocation`); other callers still receive the public summary.
+   */
+  list(query: ListAdminReportsQuery, options?: RequestOptions): Promise<ApiList<AdminReportSummary>>;
   /** GET /reports/{id} as ADMIN: raw description, private coordinates, evidence URLs. */
   get(id: Id, options?: RequestOptions): Promise<ApiData<AdminReportDetail>>;
   /** GET /reports/{id}/logs as ADMIN: status history with actorId and note. */

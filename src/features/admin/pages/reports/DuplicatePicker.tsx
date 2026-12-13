@@ -1,6 +1,9 @@
 import { useCallback, useId, useState } from "react";
 import type { ReportStatus } from "../../../../constants/domain";
-import type { AdminReportDetail, Id, PublicReportSummary } from "../../../../types/api";
+import type { AdminReportDetail, AdminReportSummary, Id, PublicReportSummary } from "../../../../types/api";
+/** The queue search returns admin rows; only the public fields are read here. */
+/** The queue search returns admin rows; only the public fields are read here. */
+type CandidateSummary = PublicReportSummary | AdminReportSummary;
 import type { AdminGateway } from "../../api/gateway";
 import { ApiErrorState, LoadingState } from "../../components/states";
 import { buttonClass, focusRing } from "../../components/ui";
@@ -16,7 +19,7 @@ const SEARCH_LIMIT = 10;
  * Why a report cannot be the canonical one, or `null` when the contract allows it:
  * not the report itself, an eligible status, and not a duplicate of another report.
  */
-export function canonicalProblem(candidate: PublicReportSummary, reportId: Id, rejectedIds: ReadonlySet<Id>): string | null {
+export function canonicalProblem(candidate: CandidateSummary, reportId: Id, rejectedIds: ReadonlySet<Id>): string | null {
   if (candidate.id === reportId) return "Laporan ini sendiri";
   if (rejectedIds.has(candidate.id)) return "Ditolak server sebagai laporan kanonis";
   if (!CANONICAL_STATUSES.includes(candidate.status)) return "Status belum terverifikasi";
@@ -27,8 +30,8 @@ export function canonicalProblem(candidate: PublicReportSummary, reportId: Id, r
 interface DuplicatePickerProps {
   report: AdminReportDetail;
   gateway: AdminGateway;
-  selected: PublicReportSummary | null;
-  onSelect: (candidate: PublicReportSummary) => void;
+  selected: CandidateSummary | null;
+  onSelect: (candidate: CandidateSummary) => void;
   /** Ids the server refused with INVALID_CANONICAL_REPORT during this dialog. */
   rejectedIds: ReadonlySet<Id>;
   disabled: boolean;
@@ -69,7 +72,7 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
     setSearchTerm(term);
   }
 
-  const option = (candidate: PublicReportSummary) => {
+  const option = (candidate: CandidateSummary) => {
     const problem = canonicalProblem(candidate, report.id, rejectedIds);
     const sameCategory = candidate.categoryId === report.categoryId;
     const inputId = `${groupName}-${candidate.id}`;

@@ -5,7 +5,7 @@ import { linkClass } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 import { ReportStatusBadge } from "../reports/reportText";
-import { categoryText, teamText, visibilityText, type MarkerNames } from "./markerText";
+import { categoryText, locationText, teamText, visibilityText, type MarkerNames } from "./markerText";
 
 /** The same points as the map, as text: for keyboards, screen readers, and stacked points. */
 export function MarkerList({ markers, names, headingRef }: {
@@ -28,7 +28,7 @@ export function MarkerList({ markers, names, headingRef }: {
               </Link>
             </p>
             <p className="wrap-anywhere">
-              {categoryText(marker, names)} · Kejadian {formatDateTime(marker.occurredAt)}
+              {categoryText(marker, names)} · {locationText(marker, names)} · Kejadian {formatDateTime(marker.occurredAt)}
             </p>
             <p className="wrap-anywhere text-kapur-500">{teamText(marker, names)} · {visibilityText(marker)}</p>
           </li>

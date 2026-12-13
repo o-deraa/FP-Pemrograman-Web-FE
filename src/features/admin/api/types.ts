@@ -201,6 +201,8 @@ export interface AdminReportMarker {
   locationApproved: boolean;
   /** Team of one active assignment, or `null`. A report may have more than one. */
   teamId: Id | null;
+  /** `parkingLocationId` of the report, or `null` when it links no parking location. */
+  locationId: Id | null;
 }
 
 /**

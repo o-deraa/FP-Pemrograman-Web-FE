@@ -7,7 +7,7 @@
 import { ApiRequestError, type apiFetch } from "../../../api/client";
 import { API_ENDPOINTS } from "../../../api/endpoints";
 import type {
-  AdminReportDetail, ApiData, ApiList, AssignRequest, Attendant, AttendantCard, AttendantPlacement, Category,
+  AdminReportDetail, AdminReportSummary, ApiData, ApiList, AssignRequest, Attendant, AttendantCard, AttendantPlacement, Category,
   DashboardStats, ParkingLocation, PrivateStatusLog,
   PublicationRequest, PublicReportSummary, RepeatLocation, ResolveReportFields, Team,
 } from "../../../types/api";
@@ -213,7 +213,7 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
     },
 
     reports: {
-      list: async (query, options) => expectPage(await request<ApiList<PublicReportSummary>>(
+      list: async (query, options) => expectPage(await request<ApiList<AdminReportSummary>>(
         API_ENDPOINTS.reports,
         {
           method: "GET",

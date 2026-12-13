@@ -10,7 +10,7 @@ import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 import { ReportStatusBadge } from "../reports/reportText";
 import { groupMarkers, spreadOffsets, type MarkerGroup } from "./markerGroups";
-import { categoryText, teamText, visibilityText, type MarkerNames } from "./markerText";
+import { categoryText, locationText, teamText, visibilityText, type MarkerNames } from "./markerText";
 import { stackIcon, statusIcon } from "./statusMarker";
 
 /** Surabaya, the same start as the shared maps. */
@@ -65,6 +65,7 @@ function PopupBody({ marker, names }: { marker: AdminReportMarker; names: Marker
       <p><ReportStatusBadge status={marker.status} /></p>
       <p className="!m-0 wrap-anywhere">{categoryText(marker, names)}</p>
       <p className="!m-0">Kejadian {formatDateTime(marker.occurredAt)}</p>
+      <p className="!m-0 wrap-anywhere">{locationText(marker, names)}</p>
       <p className="!m-0 wrap-anywhere">{teamText(marker, names)}</p>
       <p className="!m-0">{visibilityText(marker)}</p>
       <p className="!mb-0">

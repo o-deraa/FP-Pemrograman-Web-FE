@@ -42,6 +42,22 @@ const SEARCH_MAX = 100;
 /** Ids from the URL are only sent when they look like a UUID; otherwise the filter is ignored. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * `publishLocation` is the stored intent to publish the location, not proof that the point is
+ * visible: approval and a publishable status are also required. The label says intent only.
+ */
+function PublicationIntent({ requested }: { requested: boolean }) {
+  return (
+    <span
+      title="Niat publikasi lokasi, bukan jaminan tampil. Titik tampil setelah disetujui dan berstatus sah."
+      className={`inline-flex h-5 items-center rounded-full px-2 text-[11px] font-semibold ${
+        requested ? "bg-st-selesai-bg text-st-selesai-fg" : "bg-kapur-100 text-kapur-700"}`}
+    >
+      {requested ? "Diminta terbit" : "Tidak diminta"}
+    </span>
+  );
+}
+
 const PAGE_TITLE = "Antrean laporan";
 const PAGE_DESCRIPTION = "Laporan dugaan pelanggaran dari masyarakat. Buka laporan untuk meninjau, memverifikasi, atau menolak.";
 
@@ -78,9 +94,21 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
   const locations = useAsyncData(useCallback(
     (signal: AbortSignal) => gateway.locations.list({ page: 1, limit: LOCATION_OPTION_LIMIT }, { signal }), [gateway],
   ));
+  const teams = useAsyncData(useCallback((signal: AbortSignal) => gateway.teams.list({ signal }), [gateway]));
   const categoryNames = useMemo(
     () => new Map((categories.data?.data ?? []).map((c) => [c.id, c.name])), [categories.data],
   );
+  const locationNames = useMemo(
+    () => new Map((locations.data?.data ?? []).map((l) => [l.id, l.name])), [locations.data],
+  );
+  const teamNames = useMemo(
+    () => new Map((teams.data?.data ?? []).map((t) => [t.id, t.name])), [teams.data],
+  );
+  /** A linked id with no matching record still renders: the row is never hidden by a lookup miss. */
+  const locationLabel = (id: string | null) =>
+    id === null ? "Tidak ditautkan" : locationNames.get(id) ?? "Lokasi tidak tersedia";
+  const teamLabel = (id: string | null) =>
+    id === null ? "Belum ditugaskan" : teamNames.get(id) ?? "Tim tidak tersedia";
 
   const loader = useCallback(async (signal: AbortSignal) => {
     const query: ListAdminReportsQuery = {
@@ -247,8 +275,12 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                   {report.duplicateOfReportId ? " · Duplikat" : ""}
                 </p>
                 <p className="mt-1 text-xs text-kapur-500">
+                  {locationLabel(report.parkingLocationId)} · {teamLabel(report.teamId)}
+                </p>
+                <p className="mt-1 text-xs text-kapur-500">
                   Kejadian {formatDateTime(report.occurredAt)} · Diajukan {formatDateTime(report.createdAt)}
                 </p>
+                <PublicationIntent requested={report.publishLocation} />
               </li>
             ))}
           </ul>
@@ -262,6 +294,9 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                   <th scope="col" className="px-4 py-3 font-semibold">Kode</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Judul dan kategori</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Lokasi</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Penugasan</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Niat publikasi</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Kejadian</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Diajukan</th>
                 </tr>
@@ -297,6 +332,9 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                         <span className="mt-1 block text-xs text-kapur-500">{REJECTION_REASON_LABELS[report.rejectionReason]}</span>
                       )}
                     </td>
+                    <td className="min-w-40 px-4 py-3 text-kapur-700">{locationLabel(report.parkingLocationId)}</td>
+                    <td className="min-w-40 px-4 py-3 text-kapur-700">{teamLabel(report.teamId)}</td>
+                    <td className="px-4 py-3"><PublicationIntent requested={report.publishLocation} /></td>
                     <td className="whitespace-nowrap px-4 py-3">{formatDateTime(report.occurredAt)}</td>
                     <td className="whitespace-nowrap px-4 py-3">{formatDateTime(report.createdAt)}</td>
                   </tr>
@@ -304,6 +342,10 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
               </tbody>
             </table>
           </div>
+          <p className="mt-2 text-xs text-kapur-500">
+            Niat publikasi hanya menandai permintaan menampilkan lokasi. Titik baru tampil di peta publik
+            setelah disetujui admin dan berstatus yang sah.
+          </p>
           <Pagination label="Halaman antrean laporan" pagination={pagination} onPageChange={setPage} />
         </>
       )}

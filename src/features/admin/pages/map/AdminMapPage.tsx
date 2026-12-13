@@ -80,7 +80,8 @@ function MapContent({ gateway }: { gateway: AdminGateway }) {
   const names = useMemo<MarkerNames>(() => ({
     categories: new Map((categories.data?.data ?? []).map((c) => [c.id, c.name])),
     teams: new Map((teams.data?.data ?? []).map((t) => [t.id, t.name])),
-  }), [categories.data, teams.data]);
+    locations: new Map((locations.data?.data ?? []).map((l) => [l.id, l.name])),
+  }), [categories.data, teams.data, locations.data]);
 
   const query = useMemo(
     () => buildMapQuery(statuses, categoryId, locationId, page), [statuses, categoryId, locationId, page],

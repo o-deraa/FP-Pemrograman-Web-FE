@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiRequestError } from "../../../../api/client";
 import { REJECTION_REASONS, REPORT_LABELS, type RejectionReason } from "../../../../constants/domain";
-import type { AdminReportDetail, Id, PublicReportSummary } from "../../../../types/api";
+import type { AdminReportDetail, AdminReportSummary, Id, PublicReportSummary } from "../../../../types/api";
 import type { AdminGateway } from "../../api/gateway";
 import type { ReportDecisionBody } from "../../api/types";
 import { AdminDialog } from "../../components/AdminDialog";
@@ -80,7 +80,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
   const [noteInput, setNoteInput] = useState("");
   const [reason, setReason] = useState<Exclude<RejectionReason, "DUPLIKAT"> | "">("");
   const [errors, setErrors] = useState<{ note?: string; reason?: string; canonical?: string }>({});
-  const [canonical, setCanonical] = useState<PublicReportSummary | null>(null);
+  const [canonical, setCanonical] = useState<PublicReportSummary | AdminReportSummary | null>(null);
   // Canonical reports the server refused in this dialog; they cannot be picked again.
   const [rejectedIds, setRejectedIds] = useState<ReadonlySet<Id>>(new Set());
   const [requestError, setRequestError] = useState<unknown>(null);
