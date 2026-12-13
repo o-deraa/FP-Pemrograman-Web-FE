@@ -5,10 +5,11 @@ import App from "./App";
 import { ConfigErrorScreen } from "./components/ConfigErrorScreen";
 import { ENV } from "./config/env";
 import "./index.css";
+import { AuthProvider } from "./features/auth/AuthProvider";
 
 const root = createRoot(document.getElementById("root")!);
 root.render(
   <React.StrictMode>
-    {ENV.configError ? <ConfigErrorScreen message={ENV.configError} /> : <BrowserRouter><App /></BrowserRouter>}
+    {ENV.configError ? <ConfigErrorScreen message={ENV.configError} /> : <BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>}
   </React.StrictMode>,
 );

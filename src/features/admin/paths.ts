@@ -1,0 +1,53 @@
+import { ROUTES } from "../../constants/routes";
+
+/**
+ * Absolute admin paths. Values already in `ROUTES` are reused; the rest are local
+ * until Mas Mamet (owner of the shared files) adds them. The admin feature does
+ * not edit shared files. Everything it needs from them is listed here.
+ *
+ * TODO(Mamet) src/constants/routes.ts:
+ *   - adminMap: "/admin/peta"
+ *   - adminCategories: "/admin/kategori"
+ *   - adminAttendantDetail: (id) => `/admin/jukir/${encodeURIComponent(id)}`
+ *
+ * TODO(Mamet) src/api/endpoints.ts (present in the backend OpenAPI):
+ *   - attendantCard(id, cardId)         PATCH /attendants/{id}/cards/{cardId}    (D2 lanjutan)
+ *   - endPlacement(id, placementId)     POST  /attendants/{id}/placements/{placementId}/end (D2 lanjutan)
+ *
+ * TODO(Mamet) src/constants:
+ *   - location status labels (pages/locations/locationText.tsx) belong there.
+ *
+ * Follow-up in this module: src/types/api.ts now has request types for category,
+ * team, and parking location, so the local copies in api/types.ts can be replaced.
+ * Its `UpdateParkingLocationRequest.addressNote` does not allow `null` yet.
+ */
+export const ADMIN_PATHS = {
+  dashboard: ROUTES.adminDashboard,
+  reports: ROUTES.adminReports,
+  reportDetail: ROUTES.adminReportDetail,
+  map: `${ROUTES.adminDashboard}/peta`,
+  categories: `${ROUTES.adminDashboard}/kategori`,
+  locations: ROUTES.adminLocations,
+  attendants: ROUTES.adminAttendants,
+  attendantDetail: (id: string) => `${ROUTES.adminAttendants}/${encodeURIComponent(id)}`,
+  teams: ROUTES.adminTeams,
+} as const;
+
+/** Route patterns (with params) used for matching detail pages. */
+export const ADMIN_PATTERNS = {
+  reportDetail: `${ADMIN_PATHS.reports}/:id`,
+  attendantDetail: `${ADMIN_PATHS.attendants}/:id`,
+} as const;
+
+/**
+ * Converts an absolute admin path to a path relative to the admin mount point,
+ * for use inside `<AdminRoutes/>`, which is mounted at `${ADMIN_PATHS.dashboard}/*`.
+ */
+export function toAdminRelative(absolute: string): string {
+  const base = ADMIN_PATHS.dashboard.replace(/\/+$/, "");
+  if (absolute === base) return "";
+  if (!absolute.startsWith(`${base}/`)) {
+    throw new Error(`Path ${absolute} berada di luar ${base}`);
+  }
+  return absolute.slice(base.length + 1);
+}
