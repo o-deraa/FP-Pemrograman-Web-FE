@@ -1,3 +1,5 @@
+import type { ReportStatus } from "../../../constants/domain";
+
 /**
  * Parameter peta publik. Kontrak `GET /api/v1/map/reports` hanya menerima empat status
  * yang layak tampil ke publik; DIAJUKAN, DITINJAU, dan DITOLAK ditolak server dengan 400,
@@ -24,6 +26,20 @@ export const PUBLIC_MAP_PAGE_SIZE = 500;
 
 /** Jeda penyegaran otomatis peta publik. */
 export const PUBLIC_MAP_REFRESH_INTERVAL_MS = 30_000;
+
+/**
+ * Satu baris `GET /map/reports`. Hanya field publik: tanpa identitas pelapor, bukti, atau
+ * catatan internal. `location` ada hanya setelah admin menyetujui publikasi lokasi.
+ */
+export type PublicMapMarker = {
+  id: string;
+  publicCode: string;
+  title: string;
+  status: ReportStatus;
+  categoryId: string;
+  occurredAt: string;
+  location?: { latitude: number; longitude: number };
+};
 
 /**
  * Query string untuk satu halaman. Bentuknya juga memenuhi `Record<string, string | number>`
