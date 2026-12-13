@@ -63,6 +63,8 @@ export interface PublicReportSummary {
   duplicateOfReportId?: Id | null;
   /** Precise incident point, present only after backend publication approval. */
   location?: { latitude: number; longitude: number };
+  /** Nama lokasi parkir terdaftar; null ketika titik tidak tertaut ke lokasi resmi. */
+  parkingLocationName?: string | null;
 }
 export interface OwnerReportSummary extends Omit<PublicReportSummary, "view"> {
   view: "OWNER";

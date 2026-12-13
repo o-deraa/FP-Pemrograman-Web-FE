@@ -21,6 +21,7 @@ import type {
 import { Icon } from "../admin/components/icons";
 import { formatDateTime } from "../admin/utils/format";
 import { STATUS_TEXT } from "./reportLabels";
+import { publicLocationLine } from "./publicLocationLine";
 import { Status, useApi } from "./useApi";
 
 export function ReportDetailPage() {
@@ -82,9 +83,7 @@ export function ReportDetailPage() {
           <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-ink">
             {report.title}
           </h1>
-          <p className="text-sm text-ink-muted">
-            Lokasi tidak tersedia untuk publik · Waktu kejadian: {formatDateTime(report.occurredAt)}
-          </p>
+          <p className="text-sm text-ink-muted">{publicLocationLine(report, report.occurredAt)}</p>
         </header>
 
         <div
