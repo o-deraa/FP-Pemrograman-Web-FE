@@ -50,7 +50,7 @@ export interface Verification {
   checkedAt: string; sourceType: SourceType; note?: string;
   card?: PublicAttendantCard | null; disclaimer?: string; placement?: AttendantPlacement | null;
 }
-export interface Category { id: Id; name: string; isActive: boolean }
+export interface Category { id: Id; name: string; isActive: boolean; isPublic?: boolean }
 export interface Team {
   id: Id; name: string; isActive: boolean; maxActiveAssignments: number;
   activeAssignmentCount?: number;
