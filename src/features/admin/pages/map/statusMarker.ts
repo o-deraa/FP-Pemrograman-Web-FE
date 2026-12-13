@@ -2,25 +2,33 @@ import { divIcon, type DivIcon } from "leaflet";
 import { REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain";
 
 /**
- * Colour plus two letters, so a status never depends on colour alone. Class names are
+ * Colour plus shape plus two letters, so a status never depends on colour alone: the
+ * family also changes the marker silhouette, which survives greyscale. Class names are
  * written in full for Tailwind.
  */
+const SHAPE = {
+  tindakan: "rounded-full border-marka bg-marka text-asphalt",
+  proses: "rounded-[4px] border-asphalt bg-asphalt text-road-white",
+  selesai: "rounded-full border-mangrove bg-mangrove-tint text-mangrove",
+  ditolak: "rounded-full border-concrete bg-surface text-ink",
+} as const;
+
 export const STATUS_MARKS: Record<ReportStatus, { code: string; className: string }> = {
-  DIAJUKAN: { code: "DA", className: "bg-st-diajukan-fg" },
-  DITINJAU: { code: "DT", className: "bg-st-ditinjau-fg" },
-  TERVERIFIKASI: { code: "TV", className: "bg-st-teverifikasi-fg" },
-  DITUGASKAN: { code: "TG", className: "bg-st-ditugaskan-fg" },
-  DITINDAKLANJUTI: { code: "TL", className: "bg-st-ditindaklanjuti-fg" },
-  SELESAI: { code: "SL", className: "bg-st-selesai-fg" },
-  DITOLAK: { code: "TK", className: "bg-st-ditolak-fg" },
+  DIAJUKAN: { code: "DA", className: SHAPE.tindakan },
+  DITINJAU: { code: "DT", className: SHAPE.tindakan },
+  TERVERIFIKASI: { code: "TV", className: SHAPE.proses },
+  DITUGASKAN: { code: "TG", className: SHAPE.proses },
+  DITINDAKLANJUTI: { code: "TL", className: SHAPE.proses },
+  SELESAI: { code: "SL", className: SHAPE.selesai },
+  DITOLAK: { code: "TK", className: SHAPE.ditolak },
 };
 
 export const MARK_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[11px] font-bold leading-none text-white shadow-md";
+  "flex h-7 w-7 items-center justify-center border-2 text-[11px] font-bold leading-none shadow-card";
 
 /** Marker of a stack of reports at one point: a count, because their statuses differ. */
 const STACK_CLASS =
-  "flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white bg-laut-700 px-1 text-[11px] font-bold leading-none text-white shadow-md";
+  "flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-asphalt bg-marka px-1 text-[11px] font-bold leading-none text-asphalt shadow-card";
 
 
 /**

@@ -1,47 +1,75 @@
 import { Icon } from "./icons";
-import { focusRing } from "./ui";
-
-const SIMULATION_TEXT =
-  "Data di aplikasi ini bersifat simulasi akademik dan tidak merepresentasikan penegakan parkir resmi.";
 
 /**
- * Outlined neutral chip, not a warning banner (spec 3.1). Clicking it discloses the full
- * sentence; the same sentence also sits in the footer strip, so it is never hidden.
+ * One simulation notice system for the whole product: a pill in the header whose
+ * popover holds the full explanation, plus a single footer line. Nothing else.
  */
-export function SimulationPill() {
+export const SIMULATION_SHORT_TEXT = "Mode simulasi akademik. Data bukan hasil penegakan parkir resmi.";
+
+export const SIMULATION_DETAIL = [
+  "Data pada aplikasi ini adalah simulasi akademik, bukan data penegakan parkir Pemerintah Kota Surabaya.",
+  "Status laporan menunjukkan tahap penanganan, bukan putusan hukum.",
+  "Data yang tidak ditemukan tidak berarti seseorang melakukan pelanggaran.",
+];
+
+interface SimulationPillProps {
+  /** Header and other asphalt surfaces use the light variant. */
+  onDark?: boolean;
+}
+
+export function SimulationPill({ onDark = false }: SimulationPillProps) {
+  const summary = onDark
+    ? "flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-road-white/30 px-2.5 py-1 text-xs font-medium text-road-white/85 hover:border-road-white/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka [&::-webkit-details-marker]:hidden"
+    : "flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted hover:border-concrete focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt [&::-webkit-details-marker]:hidden";
+
   return (
     <details className="group relative">
-      <summary
-        className={`inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border border-kapur-300 px-3 text-xs font-semibold text-kapur-700 transition-colors hover:bg-kapur-100 motion-reduce:transition-none ${focusRing} [&::-webkit-details-marker]:hidden`}
-      >
-        <Icon name="shield" size={14} />
-        <span className="hidden sm:inline">Mode simulasi</span>
-        <span className="sr-only sm:hidden">Mode simulasi</span>
+      <summary className={summary}>
+        <Icon name="info" size={13} className="shrink-0" />
+        Mode simulasi
+        <span aria-hidden="true" className="transition-transform group-open:rotate-180">
+          <Icon name="chevronDown" size={12} className="shrink-0" />
+        </span>
       </summary>
       <div
         role="note"
-        className="absolute right-0 z-30 mt-2 w-72 rounded-card border border-kapur-200 bg-kapur-0 p-3 text-xs text-kapur-700 shadow-e2"
+        className="absolute right-0 z-50 mt-2 w-80 rounded-card border border-rule bg-surface p-3 text-xs leading-relaxed text-ink shadow-card"
       >
-        {SIMULATION_TEXT}
+        <p className="font-semibold text-ink">{SIMULATION_SHORT_TEXT}</p>
+        <ul className="mt-2 space-y-1.5 text-ink-muted">
+          {SIMULATION_DETAIL.map((line) => <li key={line}>{line}</li>)}
+        </ul>
       </div>
     </details>
   );
 }
 
-/** Always visible footer line. Not dismissible. */
-export function SimulationStrip() {
+/** One line at the bottom of every page, admin and public. */
+export function SimulationFooter() {
   return (
-    <p className="border-t border-kapur-200 px-4 py-2 text-xs text-kapur-500 md:px-6">
-      Mode simulasi akademik. Data di aplikasi ini bukan hasil penegakan parkir resmi.
+    <p
+      role="note"
+      className="border-t border-rule bg-surface px-4 py-1.5 text-center text-[11px] leading-tight text-ink-muted"
+    >
+      {SIMULATION_SHORT_TEXT}
     </p>
   );
 }
 
-/** Shown when the console runs on local mock data instead of the live API. */
-export function MockModeNotice() {
+/**
+ * Development-only marker. `import.meta.env.DEV` is replaced at build time, so the
+ * badge never reaches a production bundle.
+ */
+export const MOCK_BADGE_VISIBLE = import.meta.env.DEV;
+
+export function MockBadge() {
+  if (!MOCK_BADGE_VISIBLE) return null;
   return (
-    <p role="note" className="border-b border-st-ditinjau-fg/30 bg-st-ditinjau-bg px-4 py-2 text-sm text-st-ditinjau-fg md:px-6">
-      <strong className="font-semibold">Mode mock.</strong> Sesi dan data di halaman ini adalah contoh lokal, bukan respons API live.
-    </p>
+    <span
+      title="Data mock lokal, bukan data server"
+      className="inline-flex items-center rounded-control border border-bata bg-bata-tint px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-ink uppercase"
+    >
+      MOCK
+    </span>
   );
 }

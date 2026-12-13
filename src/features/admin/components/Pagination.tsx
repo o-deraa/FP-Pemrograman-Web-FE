@@ -17,8 +17,9 @@ export function Pagination({ pagination, onPageChange, label }: PaginationProps)
   const lastPage = Math.max(totalPages, 1);
   return (
     <nav aria-label={label} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-kapur-700">
-        Menampilkan {from}–{to} dari {total} data · Halaman {page} dari {lastPage}
+      <p className="text-xs tabular-nums text-ink-muted">
+        Menampilkan <span className="font-medium text-ink">{from}–{to}</span> dari{" "}
+        <span className="font-medium text-ink">{total}</span> data · Halaman {page} dari {lastPage}
       </p>
       <div className="flex gap-2">
         <button type="button" className={buttonClass.secondary} disabled={page <= 1} onClick={() => onPageChange(page - 1)}>

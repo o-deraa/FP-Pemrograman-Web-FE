@@ -28,7 +28,7 @@ interface AdminGuardProps {
 
 function GuardFrame({ children }: { children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-kapur-25 p-4">
+    <main className="grid min-h-dvh place-items-center bg-road-white p-6">
       <div className="w-full max-w-lg">{children}</div>
     </main>
   );

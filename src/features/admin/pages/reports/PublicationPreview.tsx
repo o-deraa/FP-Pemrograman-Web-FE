@@ -13,28 +13,27 @@ export function PublicationPreview({ report, publishLocation, publicDescription,
   hasChanges: boolean;
 }) {
   return (
-    <section aria-labelledby="pratinjau-publik" className="rounded-control border border-dashed border-kapur-300 bg-kapur-25 p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 id="pratinjau-publik" className="text-sm font-semibold text-kapur-900">Pratinjau publik</h3>
-        <span className="rounded-full bg-st-ditinjau-bg px-2 py-0.5 text-xs font-semibold text-st-ditinjau-fg">
-          {hasChanges ? "Pratinjau perubahan, belum disimpan" : "Sama dengan data tersimpan"}
+    <section aria-labelledby="pratinjau-publik" className="rounded-card border border-dashed border-rule-strong bg-road-white/60 p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 id="pratinjau-publik" className="text-sm font-semibold text-ink">Pratinjau publik</h3>
+        <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-muted ring-1 ring-inset ring-rule">
+          {hasChanges ? "Belum disimpan" : "Sama dengan tersimpan"}
         </span>
       </div>
-      <div className="rounded-control border border-kapur-200 bg-kapur-0 p-3 text-sm text-kapur-900">
-        <p className="font-medium text-kapur-900">{report.title}</p>
-        <p className="mt-0.5 text-xs text-kapur-500">{report.publicCode} · dugaan pelanggaran</p>
+      <div className="rounded-control border border-rule bg-surface p-4 text-sm text-ink">
+        <p className="font-medium text-ink">{report.title}</p>
+        <p className="mt-0.5 font-mono text-[11px] text-ink-muted">{report.publicCode} · dugaan pelanggaran</p>
         <p className="mt-2 whitespace-pre-wrap wrap-anywhere">
-          {publicDescription ?? <span className="text-kapur-500">Tanpa teks publik. Halaman publik hanya menampilkan judul dan status.</span>}
+          {publicDescription ?? <span className="text-ink-muted">Tanpa teks publik. Halaman publik hanya menampilkan judul dan status.</span>}
         </p>
-        <p className="mt-2 text-xs text-kapur-500">
+        <p className="mt-3 text-xs text-ink-muted">
           Titik lokasi persis: {publishLocation
             ? "ditampilkan di peta publik"
-            : "tidak ditampilkan, hanya area/lokasi tanpa koordinat persis"}
+            : "tidak ditampilkan, hanya area tanpa koordinat persis"}
         </p>
       </div>
-      <p className="mt-2 text-xs text-kapur-500">
-        Titik persis hanya muncul untuk laporan berstatus TERVERIFIKASI, DITUGASKAN, DITINDAKLANJUTI, atau SELESAI dan setelah persetujuan ini.
-        Pratinjau ini tidak memuat uraian asli pelapor, identitas pelapor, maupun foto bukti.
+      <p className="mt-3 text-xs text-ink-muted">
+        Titik persis hanya muncul untuk laporan terverifikasi atau sesudahnya, setelah persetujuan ini.
       </p>
     </section>
   );

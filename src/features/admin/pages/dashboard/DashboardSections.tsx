@@ -1,100 +1,122 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain";
-import type { Category, DashboardStats, RepeatLocation } from "../../../../types/api";
-import { focusRing, linkClass } from "../../components/ui";
+import type { AdminReportSummary, Category, DashboardStats, RepeatLocation } from "../../../../types/api";
+import { Icon, type IconName } from "../../components/icons";
+import {
+  cardBodyClass, cardHeaderClass, EMPTY_VALUE, focusRing, hintClass, linkClass, surfaceClass, tdClass, thClass,
+} from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 
-function Card({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
-  const headingId = `dashboard-${id}`;
-  return (
-    <section aria-labelledby={headingId} className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
-      <h2 id={headingId} className="text-base font-semibold text-kapur-900">{title}</h2>
-      {note && <p className="mt-1 text-xs text-kapur-500">{note}</p>}
-      <div className="mt-3">{children}</div>
-    </section>
-  );
-}
+/** Workflow order: attention, in progress, done, rejected. */
+const STATUS_GROUP: Record<ReportStatus, "tindakan" | "proses" | "selesai" | "ditolak"> = {
+  DIAJUKAN: "tindakan",
+  DITINJAU: "tindakan",
+  TERVERIFIKASI: "proses",
+  DITUGASKAN: "proses",
+  DITINDAKLANJUTI: "proses",
+  SELESAI: "selesai",
+  DITOLAK: "ditolak",
+};
 
-/**
- * One status tile (spec 4.1): the count is the number an admin acts on, so it is the link
- * into the queue with that status already filtered.
- */
-function Tile({ id, label, value, note, href }: {
+const GROUP_FILL = {
+  tindakan: "bg-marka",
+  proses: "bg-asphalt",
+  selesai: "bg-mangrove",
+  ditolak: "bg-concrete",
+} as const;
+
+const GROUP_DOT = {
+  tindakan: "bg-marka",
+  proses: "bg-asphalt",
+  selesai: "bg-mangrove",
+  ditolak: "bg-concrete",
+} as const;
+
+const STATUS_ICON: Record<ReportStatus, IconName> = {
+  DIAJUKAN: "inbox",
+  DITINJAU: "eye",
+  TERVERIFIKASI: "shield",
+  DITUGASKAN: "assign",
+  DITINDAKLANJUTI: "wrench",
+  SELESAI: "check",
+  DITOLAK: "xCircle",
+};
+
+interface KpiProps {
   id: string;
   label: string;
   value: number | undefined;
-  note?: string;
+  note: string;
   href: string;
-}) {
+  group: keyof typeof GROUP_FILL;
+  icon: IconName;
+}
+
+/** One neutral card: label, big number, quiet note. Colour appears only as a dot. */
+function Kpi({ id, label, value, note, href, group, icon }: KpiProps) {
   return (
     <Link
       id={id}
       to={href}
-      className={`block rounded-card border border-kapur-200 bg-kapur-0 p-4 transition-colors hover:border-laut-600 hover:bg-laut-50 motion-reduce:transition-none ${focusRing}`}
+      className={`group flex flex-col rounded-card border border-rule bg-surface p-5 shadow-card transition-colors hover:border-rule-strong ${focusRing}`}
     >
-      <span className="block text-sm font-medium text-kapur-700">{label}</span>
-      <span className="mt-1 block font-display text-[32px] font-bold leading-none tabular-nums text-kapur-900">
-        {value ?? "Tidak tersedia"}
-      </span>
-      {note && <span className="mt-1 block text-xs text-kapur-500">{note}</span>}
+      <div className="flex items-center gap-2">
+        <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${GROUP_DOT[group]}`} />
+        <p className="truncate text-sm text-ink-muted">{label}</p>
+        <Icon name={icon} size={15} className="ml-auto shrink-0 text-ink-muted" />
+      </div>
+      <p className="mt-2 font-display text-[32px] leading-none font-semibold tabular-nums text-ink">{value ?? EMPTY_VALUE}</p>
+      <p className="mt-2 text-xs text-ink-muted">{note}</p>
     </Link>
   );
 }
 
-function CountList({ rows }: { rows: readonly { key: string; label: string; value: number }[] }) {
+function Panel({ id, title, note, actions, children }: {
+  id: string; title: string; note?: ReactNode; actions?: ReactNode; children: ReactNode;
+}) {
+  const headingId = `dashboard-${id}`;
   return (
-    <dl className="divide-y divide-kapur-200 text-sm">
-      {rows.map((row) => (
-        <div key={row.key} className="flex items-start justify-between gap-3 py-1.5">
-          <dt className="min-w-0 wrap-anywhere text-kapur-700">{row.label}</dt>
-          <dd className="font-semibold tabular-nums text-kapur-900">{row.value}</dd>
+    <section aria-labelledby={headingId} className={surfaceClass}>
+      <div className={cardHeaderClass}>
+        <div className="min-w-0">
+          <h2 id={headingId} className="text-base font-semibold text-ink">{title}</h2>
+          {note && <p className="mt-0.5 text-xs text-ink-muted">{note}</p>}
         </div>
-      ))}
-    </dl>
+        {actions}
+      </div>
+      <div className={cardBodyClass}>{children}</div>
+    </section>
   );
 }
 
-
-/** Status family colour per bar segment; the table under it carries the same numbers. */
-const BAR_CLASS: Record<ReportStatus, string> = {
-  DIAJUKAN: "bg-st-diajukan-fg",
-  DITINJAU: "bg-st-ditinjau-fg",
-  TERVERIFIKASI: "bg-st-teverifikasi-fg",
-  DITUGASKAN: "bg-st-ditugaskan-fg",
-  DITINDAKLANJUTI: "bg-st-ditindaklanjuti-fg",
-  SELESAI: "bg-st-selesai-fg",
-  DITOLAK: "bg-st-ditolak-fg",
-};
-
-/**
- * Distribution bar (spec 4.1). Decorative for assistive technology because the table below
- * lists every status with its count, so the bar is never the only reading of the data.
- */
+/** Decorative bar: the same numbers are written out in the legend below it. */
 function StatusBar({ byStatus }: { byStatus: Partial<Record<ReportStatus, number>> }) {
-  const total = REPORT_STATUSES.reduce((sum, status) => sum + (byStatus[status] ?? 0), 0);
+  const groups = (["tindakan", "proses", "selesai", "ditolak"] as const).map((group) => ({
+    group,
+    value: REPORT_STATUSES.filter((s) => STATUS_GROUP[s] === group).reduce((sum, s) => sum + (byStatus[s] ?? 0), 0),
+  }));
+  const total = groups.reduce((sum, g) => sum + g.value, 0);
   if (total === 0) return null;
   return (
-    <div aria-hidden="true" className="mb-4 flex h-3 w-full overflow-hidden rounded-full bg-kapur-100">
-      {REPORT_STATUSES.map((status) => {
-        const value = byStatus[status] ?? 0;
-        if (value === 0) return null;
-        return (
-          <span
-            key={status}
-            title={`${REPORT_LABELS[status]}: ${value}`}
-            className={`${BAR_CLASS[status]} block h-full`}
-            style={{ width: `${Math.round((value / total) * 1000) / 10}%` }}
-          />
-        );
-      })}
+    <div aria-hidden="true" className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full">
+      {groups.map(({ group, value }) => value === 0 ? null : (
+        <span
+          key={group}
+          title={`${value} laporan`}
+          className={`${GROUP_FILL[group]} block h-full`}
+          style={{ width: `${Math.round((value / total) * 1000) / 10}%` }}
+        />
+      ))}
     </div>
   );
 }
 
 /** Totals exactly as the server sends them; nothing is added up or derived here. */
-export function StatsSections({ stats, categories }: { stats: DashboardStats; categories: readonly Category[] }) {
+export function StatsSections({ stats, categories, pending }: {
+  stats: DashboardStats; categories: readonly Category[]; pending: readonly AdminReportSummary[];
+}) {
   // Names come from the category list; only categories the server counted are shown.
   const known = categories
     .filter((c) => stats.byCategory[c.id] !== undefined)
@@ -102,83 +124,203 @@ export function StatsSections({ stats, categories }: { stats: DashboardStats; ca
   const unknown = Object.entries(stats.byCategory)
     .filter(([id]) => !categories.some((c) => c.id === id))
     .map(([id, value]) => ({ key: id, label: "Kategori tidak dikenal", value }));
-  const byCategory = [...known, ...unknown];
+  const byCategory = [...known, ...unknown].sort((a, b) => b.value - a.value);
+  const maxCategory = byCategory.reduce((max, row) => Math.max(max, row.value), 0);
+  const categoryTotal = byCategory.reduce((sum, row) => sum + row.value, 0);
+
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Tile
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi
           id="menunggu-tinjauan"
           label="Menunggu tinjauan"
           value={(stats.byStatus.DIAJUKAN ?? 0) + (stats.byStatus.DITINJAU ?? 0)}
           note={`Diajukan ${stats.byStatus.DIAJUKAN ?? 0} · Ditinjau ${stats.byStatus.DITINJAU ?? 0}`}
           href={`${ADMIN_PATHS.reports}?status=perlu-ditindak`}
+          group="tindakan"
+          icon="inbox"
         />
-        <Tile
+        <Kpi
           id="menunggu-penugasan"
           label="Menunggu penugasan"
           value={stats.byStatus.TERVERIFIKASI ?? 0}
           note="Terverifikasi, belum ditugaskan"
           href={`${ADMIN_PATHS.reports}?status=TERVERIFIKASI`}
+          group="proses"
+          icon="shield"
         />
-        <Tile
+        <Kpi
           id="dalam-penanganan"
           label="Dalam penanganan"
           value={(stats.byStatus.DITUGASKAN ?? 0) + (stats.byStatus.DITINDAKLANJUTI ?? 0)}
           note={`Ditugaskan ${stats.byStatus.DITUGASKAN ?? 0} · Ditindaklanjuti ${stats.byStatus.DITINDAKLANJUTI ?? 0}`}
           href={`${ADMIN_PATHS.reports}?status=DITUGASKAN`}
+          group="proses"
+          icon="wrench"
         />
-        <Tile
+        <Kpi
           id="selesai"
           label="Selesai"
           value={stats.byStatus.SELESAI ?? 0}
           note="Penanganan selesai"
           href={`${ADMIN_PATHS.reports}?status=SELESAI`}
+          group="selesai"
+          icon="check"
         />
       </div>
-      <p className="text-sm text-kapur-700">
-        <Link to={`${ADMIN_PATHS.reports}?status=DITOLAK`} className={linkClass}>
-          Ditolak: {stats.byStatus.DITOLAK ?? 0} laporan
-        </Link>
-        <span className="text-kapur-500"> · termasuk duplikat ({stats.duplicateRejected ?? 0}) dan {stats.repeatLocationCount ?? 0} lokasi berindikasi berulang.</span>
-      </p>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card id="status" title="Menurut status penanganan">
+
+      <PendingSection rows={pending} />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Panel id="status" title="Menurut status penanganan" note="Tahap penanganan, bukan putusan hukum.">
           <StatusBar byStatus={stats.byStatus} />
-          <CountList
-            rows={REPORT_STATUSES.map((status) => ({ key: status, label: REPORT_LABELS[status], value: stats.byStatus[status] ?? 0 }))}
-          />
-        </Card>
-        <Card id="kategori" title="Menurut kategori" note="Kategori tanpa laporan tidak dikirim server.">
-          {byCategory.length === 0 ? <p className="text-sm text-kapur-700">Tidak ada laporan untuk filter ini.</p> : <CountList rows={byCategory} />}
-        </Card>
+          <dl className="mt-4">
+            {REPORT_STATUSES.map((status) => (
+              <div key={status} className="flex items-center justify-between gap-3 border-b border-rule py-2 last:border-0">
+                <dt className="flex min-w-0 items-center gap-2 text-sm text-ink-muted">
+                  <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${GROUP_DOT[STATUS_GROUP[status]]}`} />
+                  <Icon name={STATUS_ICON[status]} size={14} className="shrink-0" />
+                  <span className="truncate">{REPORT_LABELS[status]}</span>
+                </dt>
+                <dd className="text-sm font-semibold tabular-nums text-ink">{stats.byStatus[status] ?? 0}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link
+            to={`${ADMIN_PATHS.reports}?status=DITOLAK`}
+            className={`mt-4 inline-flex items-center gap-1.5 rounded-full border border-concrete px-2.5 py-1 text-xs font-medium text-ink hover:bg-road-white ${focusRing}`}
+          >
+            <Icon name="xCircle" size={13} />
+            Ditolak: {stats.byStatus.DITOLAK ?? 0} laporan
+          </Link>
+        </Panel>
+
+        <Panel id="kategori" title="Menurut kategori">
+          {byCategory.length === 0 ? (
+            <p className={`${hintClass} py-2`}>Tidak ada laporan untuk filter ini.</p>
+          ) : (
+            <ul>
+              {byCategory.map((row) => {
+                const share = categoryTotal > 0 ? Math.round((row.value / categoryTotal) * 100) : 0;
+                return (
+                  <li key={row.key} className="border-b border-rule py-2.5 last:border-0">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="min-w-0 truncate text-sm text-ink">{row.label}</p>
+                      <p className="shrink-0 text-sm tabular-nums text-ink">
+                        <span className="font-semibold">{row.value}</span>
+                        <span className="ml-1.5 text-xs text-ink-muted">{share}%</span>
+                      </p>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-road-white">
+                      <div
+                        className="h-full rounded-full bg-marka"
+                        style={{ width: `${maxCategory > 0 ? Math.round((row.value / maxCategory) * 100) : 0}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
       </div>
     </>
   );
 }
 
-export function RepeatLocationsSection({ rows, windowDays }: { rows: readonly RepeatLocation[]; windowDays: number }) {
+/** The work that has waited longest. Oldest first, so it cannot be ignored. */
+export function PendingSection({ rows }: { rows: readonly AdminReportSummary[] }) {
   return (
-    <Card
-      id="lokasi-berulang"
-      title="Indikasi lokasi berulang"
-      note={`Kejadian dalam ${windowDays} hari terakhir, tanpa duplikat. Hanya mengikuti filter lokasi, bukan kategori atau tanggal. Ini indikasi dari jumlah laporan, bukan kesimpulan pelanggaran.`}
-    >
-      {rows.length === 0 ? <p className="text-sm text-kapur-700">Tidak ada lokasi dengan laporan berulang pada rentang ini.</p> : (
-        <ul className="divide-y divide-kapur-200">
-          {rows.map((row) => (
-            <li key={row.locationId} className="py-2 text-sm">
-              <p className="font-medium wrap-anywhere text-kapur-900">{row.name ?? "Lokasi tanpa nama"}</p>
-              <p className="text-kapur-700">
-                <span className="font-semibold tabular-nums">{row.reportCount}</span> laporan dugaan pelanggaran · kejadian terakhir{" "}
-                <time dateTime={row.lastIncidentAt}>{formatDateTime(row.lastIncidentAt)}</time>
-              </p>
-              <Link className={linkClass} to={`${ADMIN_PATHS.reports}?status=semua&locationId=${encodeURIComponent(row.locationId)}`}>
-                Lihat semua laporan lokasi ini
+    <section aria-labelledby="dashboard-perlu-tindakan" className={surfaceClass}>
+      <div className={cardHeaderClass}>
+        <div className="min-w-0">
+          <h2 id="dashboard-perlu-tindakan" className="flex items-center gap-2 text-base font-semibold text-ink">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-marka" />
+            Perlu tindakan
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-muted">Laporan diajukan yang paling lama menunggu.</p>
+        </div>
+        <Link to={ADMIN_PATHS.reports} className={`shrink-0 text-xs ${linkClass}`}>
+          Buka antrean
+        </Link>
+      </div>
+      {rows.length === 0 ? (
+        <p className={`${hintClass} p-5`}>Tidak ada laporan yang menunggu tinjauan.</p>
+      ) : (
+        <ul className="divide-y divide-rule">
+          {rows.map((report) => (
+            <li key={report.id}>
+              <Link
+                to={`${ADMIN_PATHS.reports}/${report.id}`}
+                className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-3 hover:bg-road-white/70 ${focusRing}`}
+              >
+                <span className="font-mono text-xs text-ink-muted">{report.publicCode}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-ink">{report.title}</span>
+                <span className="shrink-0 text-xs tabular-nums text-ink-muted">
+                  <time dateTime={report.createdAt}>{formatDateTime(report.createdAt)}</time>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </Card>
+    </section>
+  );
+}
+
+export function RepeatLocationsSection({ rows, windowDays }: { rows: readonly RepeatLocation[]; windowDays: number }) {
+  return (
+    <section aria-labelledby="dashboard-lokasi-berulang" className={surfaceClass}>
+      <div className={cardHeaderClass}>
+        <div className="min-w-0">
+          <h2 id="dashboard-lokasi-berulang" className="text-base font-semibold text-ink">
+            Indikasi lokasi berulang
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Kejadian dalam {windowDays} hari terakhir, tanpa duplikat.
+          </p>
+        </div>
+      </div>
+      {rows.length === 0 ? (
+        <p className={`${hintClass} p-5`}>Tidak ada lokasi dengan laporan berulang pada rentang ini.</p>
+      ) : (
+        <div className="relative overflow-x-auto">
+          <table className="min-w-full">
+            <caption className="sr-only">Lokasi parkir dengan laporan dugaan berulang</caption>
+            <thead>
+              <tr>
+                <th scope="col" className={thClass}>Lokasi parkir</th>
+                <th scope="col" className={`${thClass} text-right`}>Jumlah dugaan</th>
+                <th scope="col" className={thClass}>Kejadian terakhir</th>
+                <th scope="col" className={`${thClass} text-right`}>
+                  <span className="sr-only">Tautan</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-rule">
+              {rows.map((row) => (
+                <tr key={row.locationId} className="hover:bg-road-white/70">
+                  <td className={tdClass}>
+                    <span className="font-medium text-ink">{row.name ?? EMPTY_VALUE}</span>
+                  </td>
+                  <td className={`${tdClass} text-right font-semibold tabular-nums text-ink`}>{row.reportCount}</td>
+                  <td className={`${tdClass} whitespace-nowrap tabular-nums`}>
+                    <time dateTime={row.lastIncidentAt}>{formatDateTime(row.lastIncidentAt)}</time>
+                  </td>
+                  <td className={`${tdClass} text-right`}>
+                    <Link
+                      className={`text-xs ${linkClass}`}
+                      to={`${ADMIN_PATHS.reports}?status=semua&locationId=${encodeURIComponent(row.locationId)}`}
+                    >
+                      Lihat semua laporan lokasi ini
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

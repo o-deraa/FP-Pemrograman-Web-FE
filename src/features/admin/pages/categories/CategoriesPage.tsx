@@ -4,22 +4,23 @@ import { useAdminGateway } from "../../api/GatewayContext";
 import type { CreateCategoryBody, UpdateCategoryBody } from "../../api/types";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { ActiveBadge } from "../../components/badges";
+import { CardShell } from "../../components/cards";
 import { FlashMessage } from "../../components/FlashMessage";
 import { ListToolbar } from "../../components/ListToolbar";
 import { Pagination } from "../../components/Pagination";
 import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
-import { buttonClass } from "../../components/ui";
+import { buttonClass, tdClass, thClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useConfirmAction } from "../../hooks/useConfirmAction";
 import { useListParams } from "../../hooks/useListParams";
 import { matchesSearch, paginateClient } from "../../utils/clientList";
 import {
-  ACTIVE_FILTER_OPTIONS, ACTIVE_FILTERS, CLIENT_FILTER_NOTE, activeLabel, matchesActiveFilter, type ActiveFilter,
+  ACTIVE_FILTER_OPTIONS, ACTIVE_FILTERS, activeLabel, matchesActiveFilter, type ActiveFilter,
 } from "../shared/activeFilter";
 import { CategoryFormDialog, type CategoryFormTarget } from "./CategoryFormDialog";
 
 const PAGE_TITLE = "Kategori laporan";
-const PAGE_DESCRIPTION = "Kelola kategori yang dipilih masyarakat saat melapor. Kategori tidak dapat dihapus, hanya dinonaktifkan.";
+const PAGE_DESCRIPTION = "Kategori yang dipilih masyarakat saat melapor. Kategori dinonaktifkan, tidak dihapus.";
 
 export function CategoriesPage() {
   const gateway = useAdminGateway();
@@ -134,7 +135,6 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
         filter={filter}
         filterOptions={ACTIVE_FILTER_OPTIONS}
         onFilterChange={setFilter}
-        note={CLIENT_FILTER_NOTE}
       />
 
       {list.status === "loading" && <LoadingState label="Memuat kategori…" />}
@@ -151,30 +151,60 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
         </EmptyState>
       )}
       {hasData && filtered.length > 0 && (
-        <>
-          {list.refreshing && <p role="status" className="mb-2 text-sm text-kapur-500">Memperbarui daftar…</p>}
-          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-kapur-200 text-sm">
+        <CardShell>
+          {list.refreshing && <p role="status" className="px-5 pt-4 text-xs text-ink-muted">Memperbarui daftar…</p>}
+          <ul className="divide-y divide-rule lg:hidden">
+            {items.map((category) => (
+              <li key={category.id} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm font-medium text-ink">{category.name}</p>
+                  <ActiveBadge isActive={category.isActive} />
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={buttonClass.row}
+                    aria-label={`Ubah kategori ${category.name}`}
+                    onClick={() => setFormTarget({ mode: "edit", category })}
+                  >
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    className={buttonClass.row}
+                    aria-label={`${category.isActive ? "Nonaktifkan" : "Aktifkan"} kategori ${category.name}`}
+                    onClick={() => askToggle(category)}
+                  >
+                    {category.isActive ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto lg:block" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-rule text-sm">
               <caption className="sr-only">
                 Daftar kategori laporan, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-kapur-25 text-left text-kapur-700">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
+                  <th scope="col" className={thClass}>Nama</th>
+                  <th scope="col" className={thClass}>Status</th>
+                  <th scope="col" className={thClass}>Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-kapur-200">
+              <tbody className="divide-y divide-rule">
                 {items.map((category) => (
-                  <tr key={category.id}>
-                    <th scope="row" className="px-4 py-3 font-medium text-kapur-900">{category.name}</th>
-                    <td className="px-4 py-3"><ActiveBadge isActive={category.isActive} /></td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
+                  <tr key={category.id} className="hover:bg-road-white/60">
+                    <th scope="row" className="px-4 py-3.5 text-left align-middle text-sm font-medium text-ink">
+                      {category.name}
+                    </th>
+                    <td className={tdClass}><ActiveBadge isActive={category.isActive} /></td>
+                    <td className={tdClass}>
+                      <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
-                          className={buttonClass.row}
+                          className={`${buttonClass.ghost} px-2`}
                           aria-label={`Ubah kategori ${category.name}`}
                           onClick={() => setFormTarget({ mode: "edit", category })}
                         >
@@ -195,8 +225,10 @@ function CategoriesContent({ gateway }: { gateway: NonNullable<ReturnType<typeof
               </tbody>
             </table>
           </div>
-          <Pagination label="Halaman daftar kategori" pagination={pagination} onPageChange={setPage} />
-        </>
+          <div className="border-t border-rule px-5 py-4">
+            <Pagination label="Halaman daftar kategori" pagination={pagination} onPageChange={setPage} />
+          </div>
+        </CardShell>
       )}
 
       <CategoryFormDialog

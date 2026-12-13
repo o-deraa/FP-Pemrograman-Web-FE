@@ -50,13 +50,13 @@ const RETRY_AFTER_SECONDS = 3;
 
 const SEED_CATEGORIES: readonly Category[] = [
   ["Tarif melebihi ketentuan", true],
-  ["Jukir tanpa KTA", true],
+  ["Juru parkir tanpa KTA", true],
   ["Tidak memberikan karcis", true],
   ["Parkir di lokasi terlarang", true],
   ["Intimidasi pengguna parkir", true],
   ["Pungutan ganda", true],
   ["Menghalangi akses darurat", true],
-  ["Atribut jukir tidak lengkap", true],
+  ["Atribut juru parkir tidak lengkap", true],
   ["Kendaraan ditinggal tanpa pengawasan", true],
   ["Lokasi tidak sesuai penempatan", false],
   ["Jam operasional di luar ketentuan", true],

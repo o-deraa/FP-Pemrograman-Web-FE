@@ -1,5 +1,5 @@
 import type { LocationSource, RejectionReason, ReportStatus } from "../../../../constants/domain";
-import { StatusChip } from "../../components/badges";
+import { StatusBadge } from "../../components/badges";
 
 /** TODO(Mamet): rejection reason labels belong in src/constants next to REPORT_LABELS. */
 export const REJECTION_REASON_LABELS: Record<RejectionReason, string> = {
@@ -10,14 +10,10 @@ export const REJECTION_REASON_LABELS: Record<RejectionReason, string> = {
   LAINNYA: "Lainnya",
 };
 
-/** Handling stage of a report, as icon, label, and colour. Not a finding of guilt. */
+/** Handling stage of a report, as label and colour. Not a finding of guilt. */
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {
-  return <StatusChip status={status} />;
+  return <StatusBadge status={status} />;
 }
-
-/** Shown wherever reports are listed or opened. */
-export const REPORT_DISCLAIMER =
-  "Data SIMULASI. Laporan berlabel dugaan pelanggaran; status menunjukkan tahap penanganan, bukan putusan.";
 
 /** How the final report coordinates were obtained (`locationSource`). */
 export const LOCATION_SOURCE_LABELS: Record<LocationSource, string> = {

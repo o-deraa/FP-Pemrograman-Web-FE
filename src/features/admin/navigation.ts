@@ -28,7 +28,6 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { id: "teams", label: "Tim lapangan", path: ADMIN_PATHS.teams, group: "Data master", icon: "shield" },
 ];
 
-export const ADMIN_ROOT_LABEL = "Konsol Admin";
 export const ADMIN_NOT_FOUND_LABEL = "Halaman tidak ditemukan";
 
 const DETAIL_PAGES: readonly { pattern: string; parent: AdminNavId; label: string }[] = [
@@ -48,16 +47,28 @@ function navById(id: AdminNavId): AdminNavItem {
   return item;
 }
 
-/** Builds the breadcrumb trail for an absolute pathname inside the admin area. */
+/**
+ * Ancestors only. The page's own name lives in the h1, so repeating it here — or
+ * adding a "Konsol Admin" root — would print the same words twice on screen.
+ */
 export function getAdminBreadcrumbs(pathname: string): AdminCrumb[] {
-  const root: AdminCrumb = { label: ADMIN_ROOT_LABEL, path: ADMIN_PATHS.dashboard };
   const item = ADMIN_NAV.find((n) => matchPath({ path: n.path, end: true }, pathname));
-  if (item) return [root, { label: item.label }];
+  if (item) return [];
   for (const detail of DETAIL_PAGES) {
     if (matchPath({ path: detail.pattern, end: true }, pathname)) {
       const parent = navById(detail.parent);
-      return [root, { label: parent.label, path: parent.path }, { label: detail.label }];
+      return [{ label: parent.label, path: parent.path }];
     }
   }
-  return [root, { label: ADMIN_NOT_FOUND_LABEL }];
+  return [];
+}
+
+/** Name of the page itself, used by the h1 and the document title. */
+export function getAdminPageLabel(pathname: string): string {
+  const item = ADMIN_NAV.find((n) => matchPath({ path: n.path, end: true }, pathname));
+  if (item) return item.label;
+  for (const detail of DETAIL_PAGES) {
+    if (matchPath({ path: detail.pattern, end: true }, pathname)) return detail.label;
+  }
+  return ADMIN_NOT_FOUND_LABEL;
 }

@@ -181,7 +181,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
           {to} adalah status akhir dalam alur laporan: tidak ada tahap lanjutan dan tidak ada jalan kembali ke {from}.
         </p>
         <p className="mt-2">
-          Menolak berarti laporan tidak ditindaklanjuti. Ini bukan putusan bahwa juru parkir bersalah atau tidak bersalah.
+          Menolak berarti laporan tidak ditindaklanjuti lebih lanjut.
         </p>
         <p className="mt-2">Untuk laporan duplikat, gunakan "Tolak sebagai duplikat".</p>
       </>
@@ -194,8 +194,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
           tidak ada tahap lanjutan dan tidak ada jalan kembali ke {from}.
         </p>
         <p className="mt-2">
-          Menolak sebagai duplikat berarti kejadiannya sudah ditangani lewat laporan kanonis. Ini bukan putusan bahwa juru
-          parkir bersalah atau tidak bersalah.
+          Menolak sebagai duplikat berarti kejadiannya sudah ditangani lewat laporan kanonis.
         </p>
       </>
     ),
@@ -211,7 +210,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className={`rounded-control border p-3 text-sm ${rejecting ? "border-st-ditinjau-fg bg-st-ditinjau-bg text-st-ditinjau-fg" : "border-kapur-200 bg-kapur-25 text-kapur-900"}`}>
+      <div className={`rounded-control border p-3 text-sm ${rejecting ? "border-marka bg-marka-tint text-asphalt" : "border-rule bg-road-white text-ink"}`}>
         {consequence[action]}
       </div>
       {action === "reject" && (
@@ -245,7 +244,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
               setErrors((e) => ({ ...e, canonical: undefined }));
             }}
           />
-          <p role="status" className="rounded-control bg-kapur-25 p-3 text-sm text-kapur-900">
+          <p role="status" className="rounded-control bg-road-white p-3 text-sm text-ink">
             {canonical
               ? <>Laporan kanonis terpilih: <strong>{canonical.publicCode}</strong> ({canonical.title})</>
               : "Belum ada laporan kanonis yang dipilih."}

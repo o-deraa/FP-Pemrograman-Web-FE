@@ -6,17 +6,17 @@ import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { SelectField, TextField } from "../../components/fields";
+import { Icon } from "../../components/icons";
 import { ApiErrorState, GatewayMissingState, LoadingState } from "../../components/states";
-import { buttonClass } from "../../components/ui";
+import { buttonClass, hintClass, surfaceClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { POLL_INTERVAL_MS, usePolling, type PollPause } from "../../hooks/usePolling";
 import { formatDateTime, wibDayEnd, wibDayStart } from "../../utils/format";
-import { REPORT_DISCLAIMER } from "../reports/reportText";
 import { loadDashboard } from "./dashboardData";
 import { RepeatLocationsSection, StatsSections } from "./DashboardSections";
 
 const TITLE = "Dasbor";
-const DESCRIPTION = `Ringkasan laporan dan operasional dari server. ${REPORT_DISCLAIMER}`;
+const DESCRIPTION = "Ringkasan laporan dan operasional.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const WINDOWS = ["30", "90", "180", "365"] as const;
@@ -39,9 +39,9 @@ function pauseText(paused: PollPause, error: unknown): string {
   if (paused === "stopped") return "Pembaruan otomatis dihentikan.";
   if (paused === "waiting") {
     const seconds = error instanceof ApiRequestError ? error.retryAfter : undefined;
-    return `Server meminta jeda${seconds ? ` ${seconds} detik` : ""}; pembaruan otomatis dilanjutkan sesudahnya.`;
+    return `Server meminta jeda${seconds ? ` ${seconds} detik` : ""}.`;
   }
-  return `Diperbarui otomatis tiap ${POLL_INTERVAL_MS / 1000} detik saat tab aktif.`;
+  return `Otomatis tiap ${POLL_INTERVAL_MS / 1000} detik.`;
 }
 
 /** Filters kept in the URL; anything malformed there is ignored. */
@@ -92,57 +92,93 @@ function DashboardContent({ gateway }: { gateway: AdminGateway }) {
   // A reversed range sends nothing until the dates are fixed.
   const dashboard = usePolling(rangeError ? null : loader);
   const waiting = dashboard.paused === "waiting";
+  const activeFilters = [categoryId, locationId, from, to].filter(Boolean).length;
 
   return (
     <>
-      <AdminPageHeader title={TITLE} description={DESCRIPTION} />
-      <form aria-label="Filter dashboard" className="mb-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={(e) => e.preventDefault()}>
-        <SelectField
-          label="Kategori" value={categoryId} onChange={(v) => set("categoryId", v)}
-          options={[{ value: "", label: "Semua kategori" }, ...(categories.data?.data ?? []).map((c) => ({ value: c.id, label: c.isActive ? c.name : `${c.name} (nonaktif)` }))]}
-        />
-        <SelectField
-          label="Lokasi parkir" value={locationId} onChange={(v) => set("locationId", v)}
-          options={[{ value: "", label: "Semua lokasi" }, ...(locations.data?.data ?? []).map((l) => ({ value: l.id, label: `${l.name} (${l.code})` }))]}
-        />
-        <TextField label="Dibuat dari tanggal" type="date" value={from} max={to || undefined} onChange={(v) => set("from", v)} />
-        <TextField label="Dibuat sampai tanggal" type="date" value={to} min={from || undefined} error={rangeError} onChange={(v) => set("to", v)} />
-        <SelectField
-          label="Jendela lokasi berulang" value={windowDays} onChange={(v) => set("windowDays", v)}
-          options={WINDOWS.map((w) => ({ value: w, label: `${w} hari` }))}
-        />
-      </form>
-      <p className="mb-4 text-xs text-kapur-500">
-        Rentang tanggal mengikuti waktu laporan dibuat, bukan waktu kejadian. Jendela hari hanya untuk daftar lokasi berulang.
-      </p>
+      <AdminPageHeader
+        title={TITLE}
+        description={DESCRIPTION}
+        meta={(
+          <p role="status" className="tabular-nums">
+            {dashboard.updatedAt
+              ? `Diperbarui ${formatDateTime(new Date(dashboard.updatedAt).toISOString())}`
+              : "Belum dimuat"}
+            {" · "}
+            {pauseText(dashboard.paused, dashboard.error)}
+            {dashboard.running ? " · Memperbarui…" : ""}
+          </p>
+        )}
+        actions={(
+          <button
+            type="button"
+            className={buttonClass.secondary}
+            onClick={dashboard.reload}
+            disabled={dashboard.running || waiting || dashboard.status === "idle"}
+          >
+            <Icon name="refresh" />
+            Muat ulang
+          </button>
+        )}
+      />
 
-      {dashboard.status === "idle" && <p role="status" className="text-sm text-kapur-700">Perbaiki rentang tanggal untuk memuat angka.</p>}
-      {dashboard.status === "loading" && <LoadingState label="Memuat dashboard…" />}
+      <details className={`${surfaceClass} group`} open={activeFilters > 0}>
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+          <Icon name="filter" size={16} className="text-ink-muted" />
+          Filter
+          {activeFilters > 0 && (
+            <span className="rounded-full bg-marka px-2 py-0.5 text-xs font-semibold tabular-nums text-asphalt">
+              {activeFilters}
+            </span>
+          )}
+          <Icon name="chevronDown" size={16} className="ml-auto text-ink-muted transition-transform group-open:rotate-180" />
+        </summary>
+        <form
+          className="grid grid-cols-1 gap-3 border-t border-rule p-5 sm:grid-cols-2 lg:grid-cols-5"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <SelectField
+            label="Kategori" value={categoryId} onChange={(v) => set("categoryId", v)}
+            options={[{ value: "", label: "Semua kategori" }, ...(categories.data?.data ?? []).map((c) => ({ value: c.id, label: c.isActive ? c.name : `${c.name} (nonaktif)` }))]}
+          />
+          <SelectField
+            label="Lokasi parkir" value={locationId} onChange={(v) => set("locationId", v)}
+            options={[{ value: "", label: "Semua lokasi" }, ...(locations.data?.data ?? []).map((l) => ({ value: l.id, label: `${l.name} (${l.code})` }))]}
+          />
+          <TextField label="Dari tanggal" type="date" value={from} max={to || undefined} onChange={(v) => set("from", v)} />
+          <TextField label="Sampai tanggal" type="date" value={to} min={from || undefined} error={rangeError} onChange={(v) => set("to", v)} />
+          <SelectField
+            label="Lokasi berulang" value={windowDays} onChange={(v) => set("windowDays", v)}
+            options={WINDOWS.map((w) => ({ value: w, label: `${w} hari terakhir` }))}
+          />
+        </form>
+      </details>
+
+      {dashboard.status === "idle" && (
+        <p role="status" className={`${hintClass} px-1`}>Perbaiki rentang tanggal untuk memuat angka.</p>
+      )}
+      {dashboard.status === "loading" && <LoadingState label="Memuat dasbor…" />}
       {dashboard.status === "error" && (
         <div className="space-y-3">
           {/* While the server asks to wait, a retry button would do nothing. */}
           <ApiErrorState error={dashboard.error} onRetry={waiting ? undefined : dashboard.reload} />
-          {dashboard.paused && <p role="status" className="text-center text-sm text-kapur-700">{pauseText(dashboard.paused, dashboard.error)}</p>}
+          {dashboard.paused && <p role="status" className={`${hintClass} text-center`}>{pauseText(dashboard.paused, dashboard.error)}</p>}
         </div>
       )}
       {dashboard.status === "success" && dashboard.data && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={buttonClass.secondary} onClick={dashboard.reload} disabled={dashboard.running || waiting}>Muat ulang</button>
-            <p className="text-sm text-kapur-500">
-              {dashboard.updatedAt && <>Terakhir diperbarui {formatDateTime(new Date(dashboard.updatedAt).toISOString())}. </>}
-              {pauseText(dashboard.paused, dashboard.error)}
-            </p>
-            {dashboard.running && <p role="status" className="text-sm text-kapur-500">Memperbarui angka…</p>}
-          </div>
+        <>
           {dashboard.error !== undefined && (
-            <p role="alert" className="rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm wrap-anywhere text-st-ditinjau-fg">
+            <p role="alert" className="rounded-card border border-marka bg-marka-tint p-4 text-sm wrap-anywhere text-asphalt">
               Gagal memperbarui angka: {describeAdminError(dashboard.error).message} Angka di bawah adalah hasil terakhir.
             </p>
           )}
-          <StatsSections stats={dashboard.data.stats} categories={categories.data?.data ?? []} />
+          <StatsSections
+            stats={dashboard.data.stats}
+            categories={categories.data?.data ?? []}
+            pending={dashboard.data.pending}
+          />
           <RepeatLocationsSection rows={dashboard.data.repeatLocations} windowDays={Number(windowDays)} />
-        </div>
+        </>
       )}
     </>
   );

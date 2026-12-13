@@ -35,7 +35,7 @@ function detailLines(details: ApiRequestError["details"]): string[] | undefined 
 
 const NETWORK_ERROR: AdminErrorInfo = {
   kind: "network", retryable: true, title: "Tidak dapat terhubung",
-  message: "Tidak dapat terhubung ke server. Periksa koneksi atau pastikan backend berjalan.",
+  message: "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.",
 };
 
 /**

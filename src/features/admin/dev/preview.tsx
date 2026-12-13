@@ -37,10 +37,10 @@ const JUMP_LINKS: [string, string][] = [
   ["Kategori", ADMIN_PATHS.categories],
   ["Tim", ADMIN_PATHS.teams],
   ["Lokasi", ADMIN_PATHS.locations],
-  ["Jukir", ADMIN_PATHS.attendants],
+  ["Juru parkir", ADMIN_PATHS.attendants],
   ["Laporan (ID salah)", ADMIN_PATHS.reportDetail("contoh-id")],
   ["Laporan (tidak ada)", ADMIN_PATHS.reportDetail("00000000-0000-4000-8000-499999999999")],
-  ["Detail jukir", ADMIN_PATHS.attendantDetail("contoh-id")],
+  ["Detail juru parkir", ADMIN_PATHS.attendantDetail("contoh-id")],
   ["404 admin", `${ADMIN_PATHS.dashboard}/tidak-ada`],
 ];
 
@@ -73,7 +73,7 @@ function StateGallery() {
       <UnauthenticatedState />
       {errors.map(([label, error]) => (
         <div key={label}>
-          <p className="mb-1 text-xs font-semibold text-kapur-500">ApiErrorState · {label}</p>
+          <p className="mb-1 text-xs font-semibold text-ink-muted">ApiErrorState · {label}</p>
           <ApiErrorState error={error} onRetry={() => {}} />
         </div>
       ))}
@@ -99,7 +99,7 @@ const API_SCENARIOS: Record<MockScenario, string> = {
   network: "Jaringan putus",
 };
 
-/** `none` passes `gateway={null}`, to check the "Adapter API belum tersedia" state. */
+/** `none` passes `gateway={null}`, to check the "Sumber data belum tersedia" state. */
 type GatewayChoice = "mock" | "http" | "none";
 const GATEWAY_CHOICES: Record<GatewayChoice, string> = {
   mock: "Mock",
@@ -119,30 +119,30 @@ interface ToolbarProps {
 function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onApiChange }: ToolbarProps) {
   const { pathname } = useLocation();
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b-4 border-fuchsia-500 bg-fuchsia-950 px-4 py-2 text-xs text-fuchsia-50">
+    <div className="flex flex-wrap items-center gap-2 border-b-4 border-marka bg-asphalt px-4 py-2 text-xs text-road-white">
       <strong>PREVIEW DEV · MOCK</strong>
       <label className="flex items-center gap-1">
         Skenario
-        <select className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={scenario} onChange={(e) => onChange(e.target.value as Scenario)}>
+        <select className="rounded bg-surface px-1 py-0.5 text-ink" value={scenario} onChange={(e) => onChange(e.target.value as Scenario)}>
           {Object.entries(SCENARIOS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <label className="flex items-center gap-1">
         Simulasi API
-        <select className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={api.scenario} onChange={(e) => onApiChange({ ...api, scenario: e.target.value as MockScenario })}>
+        <select className="rounded bg-surface px-1 py-0.5 text-ink" value={api.scenario} onChange={(e) => onApiChange({ ...api, scenario: e.target.value as MockScenario })}>
           {Object.entries(API_SCENARIOS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <label className="flex items-center gap-1">
         pada
-        <select className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={api.scope} onChange={(e) => onApiChange({ ...api, scope: e.target.value as MockScope })}>
+        <select className="rounded bg-surface px-1 py-0.5 text-ink" value={api.scope} onChange={(e) => onApiChange({ ...api, scope: e.target.value as MockScope })}>
           <option value="read">baca (GET)</option>
           <option value="write">ubah (POST/PATCH)</option>
         </select>
       </label>
       <label className="flex items-center gap-1">
         Gateway
-        <select data-testid="gateway-choice" className="rounded bg-kapur-0 px-1 py-0.5 text-kapur-900" value={gatewayChoice} onChange={(e) => onGatewayChange(e.target.value as GatewayChoice)}>
+        <select data-testid="gateway-choice" className="rounded bg-surface px-1 py-0.5 text-ink" value={gatewayChoice} onChange={(e) => onGatewayChange(e.target.value as GatewayChoice)}>
           {Object.entries(GATEWAY_CHOICES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
@@ -156,7 +156,7 @@ function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onAp
 /** Last requests the HTTP gateway handed to the fake requester. */
 function RequestLog({ requests }: { requests: LoggedRequest[] }) {
   return (
-    <details className="bg-fuchsia-100 px-4 py-1 text-xs">
+    <details className="bg-marka-tint px-4 py-1 text-xs">
       <summary>Request HTTP palsu: {requests.length} (tidak ada yang dikirim ke backend)</summary>
       <ol data-testid="request-log" className="list-decimal break-all pl-5 font-mono">
         {requests.slice(-8).map((entry, i) => <li key={requests.length - i}>{JSON.stringify(entry)}</li>)}
@@ -200,7 +200,7 @@ function Preview() {
         scenario={scenario} onChange={setScenario} api={api} onApiChange={changeApi}
       />
       {gatewayChoice === "http" && <RequestLog requests={requests} />}
-      {retries > 0 && <p className="bg-fuchsia-100 px-4 py-1 text-xs">Retry sesi dipanggil {retries}×</p>}
+      {retries > 0 && <p className="bg-marka-tint px-4 py-1 text-xs">Retry sesi dipanggil {retries}×</p>}
       {scenario === "gallery" ? <StateGallery /> : (
         <Routes>
           <Route path={`${ADMIN_PATHS.dashboard}/*`} element={<AdminRoutes session={session} dataMode="mock" gateway={gateway} />} />

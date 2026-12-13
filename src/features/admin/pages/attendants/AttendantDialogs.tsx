@@ -16,7 +16,7 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 export type ProfileTarget = { mode: "create" } | { mode: "edit"; attendant: Attendant };
 
 /**
- * Create or edit a jukir profile. The form is the only place that validates the shape;
+ * Create or edit a juru parkir profile. The form is the only place that validates the shape;
  * the confirmation and the request are the caller's job.
  */
 export function AttendantProfileDialog({ target, onClose, onCreate, onUpdate }: {
@@ -26,7 +26,7 @@ export function AttendantProfileDialog({ target, onClose, onCreate, onUpdate }: 
   onUpdate: (body: UpdateAttendantBody) => void;
 }) {
   return (
-    <AdminDialog open={target !== null} title={target?.mode === "edit" ? "Ubah profil jukir" : "Tambah jukir"} onClose={onClose} variant="drawer">
+    <AdminDialog open={target !== null} title={target?.mode === "edit" ? "Ubah profil juru parkir" : "Tambah juru parkir"} onClose={onClose} variant="drawer">
       {target && <ProfileForm target={target} onCancel={onClose} onCreate={onCreate} onUpdate={onUpdate} />}
     </AdminDialog>
   );
@@ -50,7 +50,7 @@ function ProfileForm({ target, onCancel, onCreate, onUpdate }: {
     const trimmedName = name.trim();
     const next = {
       code: editing ? undefined
-        : code.trim() === "" ? "Kode jukir wajib diisi."
+        : code.trim() === "" ? "Kode juru parkir wajib diisi."
           : code.trim().length > CODE_MAX ? `Kode maksimal ${CODE_MAX} karakter.` : undefined,
       name: trimmedName.length < NAME_MIN ? `Nama minimal ${NAME_MIN} karakter.`
         : trimmedName.length > NAME_MAX ? `Nama maksimal ${NAME_MAX} karakter.` : undefined,
@@ -72,13 +72,13 @@ function ProfileForm({ target, onCancel, onCreate, onUpdate }: {
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       {editing && (
-        <p className="text-sm text-kapur-700">
+        <p className="text-sm text-ink">
           Kode <strong>{editing.code}</strong> tidak dapat diubah. KTA, penempatan, dan riwayat laporan tetap tersimpan saat profil dinonaktifkan.
         </p>
       )}
       {!editing && (
         <TextField
-          label="Kode jukir"
+          label="Kode juru parkir"
           required
           value={code}
           maxLength={CODE_MAX}
@@ -98,25 +98,25 @@ function ProfileForm({ target, onCancel, onCreate, onUpdate }: {
       />
       {editing && (
         <div>
-          <label htmlFor={activeId} className="flex items-start gap-2 text-sm font-medium text-kapur-900">
+          <label htmlFor={activeId} className="flex items-start gap-2 text-sm font-medium text-ink">
             <input
               id={activeId}
               type="checkbox"
               checked={isActive}
               onChange={(event) => setIsActive(event.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-laut-600"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-asphalt"
             />
             Profil aktif
           </label>
-          <p className="mt-1 pl-6 text-xs text-kapur-500">
-            Menonaktifkan profil tidak menghapus KTA, penempatan, maupun riwayat laporan. Jukir nonaktif tidak dapat ditempatkan baru.
+          <p className="mt-1 pl-6 text-xs text-ink-muted">
+            Menonaktifkan profil tidak menghapus KTA, penempatan, maupun riwayat laporan. Juru parkir nonaktif tidak dapat ditempatkan baru.
           </p>
         </div>
       )}
       <div className="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" className={buttonClass.secondary} onClick={onCancel}>Batal</button>
         <button type="submit" className={buttonClass.primary} disabled={!changed}>
-          {editing ? "Ubah profil" : "Tambah jukir"}
+          {editing ? "Ubah profil" : "Tambah juru parkir"}
         </button>
       </div>
     </form>
@@ -180,7 +180,7 @@ function CardForm({ target, onCancel, onCreate, onUpdate }: {
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
       {editing ? (
-        <p className="text-sm text-kapur-700">
+        <p className="text-sm text-ink">
           Nomor <strong>{editing.cardNumber}</strong> dan tanggal mulai tidak dapat diubah. Hanya status dan tanggal akhir yang dapat diperbarui.
         </p>
       ) : (
@@ -233,7 +233,7 @@ export type PlacementTarget =
   | { mode: "create"; locations: readonly ParkingLocation[] }
   | { mode: "end"; placement: AttendantPlacement; locationName: string };
 
-/** Place a jukir at a location, or close a running placement without deleting history. */
+/** Place a juru parkir at a location, or close a running placement without deleting history. */
 export function AttendantPlacementDialog({ target, onClose, onCreate, onEnd }: {
   target: PlacementTarget | null;
   onClose: () => void;
@@ -243,7 +243,7 @@ export function AttendantPlacementDialog({ target, onClose, onCreate, onEnd }: {
   return (
     <AdminDialog
       open={target !== null}
-      title={target?.mode === "end" ? "Akhiri penempatan" : "Tempatkan jukir"}
+      title={target?.mode === "end" ? "Akhiri penempatan" : "Tempatkan juru parkir"}
       onClose={onClose}
     >
       {target && <PlacementForm target={target} onCancel={onClose} onCreate={onCreate} onEnd={onEnd} />}
@@ -290,7 +290,7 @@ function PlacementForm({ target, onCancel, onCreate, onEnd }: {
     const ending = target;
     return (
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-kapur-700">
+        <p className="text-sm text-ink">
           Penempatan di <strong>{ending.locationName}</strong> sejak <strong>{formatDateTime(ending.placement.startAt)}</strong>{" "}
           akan ditutup. Riwayat tidak dihapus.
         </p>
@@ -314,8 +314,8 @@ function PlacementForm({ target, onCancel, onCreate, onEnd }: {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-kapur-700">
-        Penempatan baru dibuat terbuka. Server memeriksa jukir aktif, lokasi RESMI AKTIF, KTA aktif pada tanggal mulai, dan rentang yang tidak bertumpang tindih.
+      <p className="text-sm text-ink">
+        Penempatan baru dibuat terbuka. Server memeriksa juru parkir aktif, lokasi RESMI AKTIF, KTA aktif pada tanggal mulai, dan rentang yang tidak bertumpang tindih.
       </p>
       <SelectField
         label="Lokasi parkir"

@@ -3,15 +3,21 @@ import { Link } from "react-router-dom";
 import { ROUTES } from "../../../constants/routes";
 import { describeAdminError } from "../api/errors";
 import { Icon, type IconName } from "./icons";
-import { buttonClass } from "./ui";
+import { buttonClass, surfaceClass } from "./ui";
 
 type Tone = "neutral" | "warning" | "danger";
 type HeadingLevel = 1 | 2 | 3;
 
 const TONE_CLASS: Record<Tone, string> = {
-  neutral: "border-kapur-200 bg-kapur-0",
-  warning: "border-kapur-300 bg-kapur-0",
-  danger: "border-st-invalid-fg/30 bg-st-invalid-bg",
+  neutral: "border-rule",
+  warning: "border-marka",
+  danger: "border-bata",
+};
+
+const TONE_ICON_CLASS: Record<Tone, string> = {
+  neutral: "bg-road-white text-ink-muted",
+  warning: "bg-marka-tint text-asphalt",
+  danger: "bg-bata-tint text-ink",
 };
 
 const TONE_ICON: Record<Tone, IconName> = { neutral: "inbox", warning: "clock", danger: "alert" };
@@ -37,16 +43,16 @@ export function StatePanel({
       role={role}
       aria-live={role === "status" ? "polite" : undefined}
       aria-busy={busy || undefined}
-      className={`rounded-card border p-6 text-center ${TONE_CLASS[tone]}`}
+      className={`rounded-card border bg-surface p-8 text-center shadow-card ${TONE_CLASS[tone]}`}
     >
       {icon && (
-        <div aria-hidden="true" className="mb-3 flex justify-center text-kapur-500">
-          <Icon name={icon} size={24} />
+        <div aria-hidden="true" className={`mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full ${TONE_ICON_CLASS[tone]}`}>
+          <Icon name={icon} size={22} />
         </div>
       )}
-      <Heading className="text-lg font-semibold text-kapur-900">{title}</Heading>
-      {children && <div className="mx-auto mt-2 max-w-prose text-sm text-kapur-700">{children}</div>}
-      {actions && <div className="mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
+      <Heading className="font-display text-base font-semibold text-ink">{title}</Heading>
+      {children && <div className="mx-auto mt-1.5 max-w-prose text-sm text-ink-muted">{children}</div>}
+      {actions && <div className="mt-5 flex flex-wrap justify-center gap-2">{actions}</div>}
     </section>
   );
 }
@@ -56,7 +62,7 @@ function SkeletonLines() {
   return (
     <div aria-hidden="true" className="mx-auto mt-4 w-full max-w-md space-y-2">
       {[0, 1, 2].map((row) => (
-        <div key={row} className="h-3 rounded-full bg-kapur-100" style={{ width: `${100 - row * 18}%` }} />
+        <div key={row} className="h-2.5 rounded-full bg-road-white" style={{ width: `${100 - row * 18}%` }} />
       ))}
     </div>
   );
@@ -120,13 +126,12 @@ export function UnauthenticatedState({ headingLevel, loginPath = ROUTES.login, m
   return (
     <StatePanel
       role="alert"
-      tone="warning"
-      title="Perlu masuk sebagai admin"
       icon="lock"
       headingLevel={headingLevel}
-      actions={<Link to={loginPath} className={buttonClass.primary}>Masuk</Link>}
+      actions={<Link to={loginPath} className={buttonClass.primary}>Masuk sebagai admin</Link>}
+      title="Masuk sebagai admin"
     >
-      {message ?? "Sesi Anda belum ada atau sudah berakhir. Masuk dengan akun ADMIN untuk membuka konsol."}
+      {message ?? "Sesi Anda belum ada atau sudah berakhir. Masuk dengan akun admin untuk melanjutkan."}
     </StatePanel>
   );
 }
@@ -139,7 +144,7 @@ export function NotFoundState({ backPath, headingLevel }: { backPath: string; he
       headingLevel={headingLevel}
       actions={<Link to={backPath} className={buttonClass.secondary}>Kembali ke dasbor</Link>}
     >
-      Alamat yang Anda buka tidak tersedia di konsol admin, atau datanya sudah tidak ada.
+      Alamat yang Anda buka tidak tersedia, atau datanya sudah tidak ada.
     </StatePanel>
   );
 }
@@ -147,9 +152,8 @@ export function NotFoundState({ backPath, headingLevel }: { backPath: string; he
 /** Shown when <AdminRoutes/> received no data gateway. Never falls back to mock data. */
 export function GatewayMissingState() {
   return (
-    <StatePanel role="status" tone="warning" title="Adapter API belum tersedia" icon="alert">
-      Halaman ini belum disambungkan ke sumber data. Adapter API asli menunggu dukungan
-      token CSRF di client bersama; data tidak ditampilkan agar tidak tertukar dengan data contoh.
+    <StatePanel role="status" tone="warning" title="Sumber data belum tersedia" icon="alert">
+      Halaman ini belum disambungkan ke sumber data, jadi tidak ada data yang ditampilkan.
     </StatePanel>
   );
 }

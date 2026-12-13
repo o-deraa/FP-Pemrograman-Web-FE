@@ -4,15 +4,25 @@ Dashboard, laporan (antrean, detail, moderasi, publikasi, penugasan, penyelesaia
 
 **Belum pernah diuji ke backend nyata**; sejauh ini hanya dengan data dan respons palsu.
 
-## Sistem desain (jaga-parkir-admin-uiux-spec.md)
+## Sistem desain "Marka Jalan"
 
-Token warna, radius, elevasi, dan font ada di `@theme` pada `src/index.css` (`kapur-*`, `laut-*`, `st-*-fg/-bg`). Semuanya hanya dipakai di dalam `.admin-shell`, sehingga halaman warga tidak berubah. Tipografi: Inter untuk isi, Plus Jakarta Sans untuk judul. Komponen bersama: `components/ui.ts` (tombol, tautan), `badges.tsx` (chip status dengan ikon), `fields.tsx`, `states.tsx`, `icons.tsx` (set ikon gambar tangan, tanpa dependensi).
+Token warna dan font berada di `src/index.css`: variabel `:root` plus `@theme inline`, sehingga utility seperti `bg-asphalt`, `text-ink`, `border-rule`, `rounded-card`, `font-display` langsung tersedia. Palet: `asphalt #1C1E21` dan `asphalt-2 #2A2D31` untuk chrome, `road-white #F4F2EC` untuk latar, `surface #FFFFFF` untuk kartu, `rule #DAD6CA` / `rule-strong #B5B0A3` / `concrete #8A8F94` untuk garis dan penanda, `ink #1C1E21` / `ink-muted #5E635F` untuk teks, `marka #F5C400` + `marka-tint #FBEFB8` sebagai aksen, `mangrove #2E6B55` + `mangrove-tint #DDEDE5` untuk selesai, `bata #B8402A` + `bata-tint #F6E0D9` hanya untuk data tidak valid. Tidak ada nilai palet bawaan Tailwind di komponen.
 
-Tema tunggal terang: spesifikasi 1.1 menetapkan palet tetap dan tidak meminta sakelar tema, jadi tidak ada mode gelap. Alasan ini berasal dari pemilik desain, bukan dari agen; bila sakelar diinginkan, seluruh set token harus diuji ulang di kedua mode.
+Font: Bricolage Grotesque 600/700 (`font-display`), IBM Plex Sans 400/500/600 (UI), IBM Plex Mono (`font-mono`), dimuat lewat `@import` Google Fonts dengan cadangan `system-ui`.
 
-Shell mengikuti spesifikasi 3.1: header 60 px dengan breadcrumb, chip "Mode simulasi", nama dan chip ADMIN; sidebar 248 px yang bisa diciutkan ke rail 72 px (pilihan disimpan di `localStorage`); strip simulasi di footer; navigasi bawah 4 tombol di bawah 768 px. Halaman peta mengikuti 4.4: panel filter 280 px, sakelar Peta/Daftar di URL (`view`), hitungan "N titik bertumpuk", keterangan "Diperbarui … otomatis setiap 30 detik", tombol "Coba lagi" untuk tile yang gagal, dan titik sentuh marker 44 px.
+Status selalu tampil sebagai ikon + teks + warna dalam empat kelompok: Perlu tindakan (`marka-tint`/`asphalt`), Dalam penanganan (`asphalt` solid), Selesai (`mangrove`), Ditolak (garis `concrete`). `bata` hanya untuk data tidak valid (KTA dibekukan/dicabut, duplikat); tidak untuk tombol, dan tidak ada aksi hapus di mana pun.
 
-Belum dikerjakan dari spesifikasi: drawer untuk formulir master data, panel tiga kolom di tab Publikasi, stepper di tab Penugasan, dan state sesi A2 sampai A4 (butuh endpoint perpanjangan sesi yang belum ada di backend).
+Komponen bersama: `components/ui.ts` (kelas tombol, tautan, permukaan kartu, header/isi kartu, tabel, kode, focus ring `outline-2`), `cards.tsx`, `badges.tsx` (`StatusBadge`, `CardStatusBadge`, `ActiveBadge`, `NeutralChip`), `notices.tsx` (`SimulationPill`, `SimulationFooter`, `MockBadge` yang hanya tampil saat `import.meta.env.DEV`), `fields.tsx`, `states.tsx`, `Pagination.tsx`, `AdminDialog.tsx`, `ConfirmDialog.tsx`. Inline style hanya untuk lebar dinamis.
+
+Tema tunggal terang: tidak ada mode gelap. Bila sakelar diinginkan, seluruh kelas warna harus diuji ulang di kedua mode.
+
+Shell: topbar `h-16` asphalt dengan wordmark bergaris putus-putus marka, `SimulationPill`, nama pengguna, dan tombol "Keluar"; sidebar `w-64` yang bisa diciutkan ke `w-[72px]` dengan penanda aktif berupa garis putus-putus marka. Satu sistem pemberitahuan simulasi: pil di header dengan popover, ditambah satu strip di footer. Halaman peta: toolbar terpadu, sakelar Peta/Daftar di URL (`view`), filter status berupa chip toggle satu baris, legenda ringkas di `absolute bottom-4 left-4 z-[400]`, basemap diredam lewat `.admin-map .leaflet-tile-pane { filter: grayscale(...) }`.
+
+Detail laporan: satu header terpadu (kode, status, judul, aksi), stepper enam langkah sebagai rel progres, dan galeri bukti `grid-cols-1 md:grid-cols-2 gap-4 aspect-video`. Dialog publikasi `max-w-3xl max-h-[90vh] flex flex-col` dengan header dan footer lengket.
+
+Teks wajib: "Juru parkir"/"Tambah juru parkir", "Status" (bukan "Profil"), nilai kosong "—", tab "Sedang diproses", "Dari tanggal"/"Sampai tanggal", "Lokasi berulang, 90 hari terakhir", "Kategori dinonaktifkan, tidak dihapus.", dan "Mode simulasi akademik. Data bukan hasil penegakan parkir resmi." Tidak memakai kata "terbukti", "pelanggar", "bersalah", atau "sanksi"; laporan disebut "laporan dugaan".
+
+Belum dikerjakan dari spesifikasi: state sesi A2 sampai A4 (butuh endpoint perpanjangan sesi yang belum ada di backend).
 
 ## Pemasangan
 
@@ -75,7 +85,7 @@ Halaman admin mengambil data lewat `AdminGateway` (`api/gateway.ts`), bukan mema
 |---|---|
 | tidak diisi | `api/httpGateway.ts` dengan `apiFetch` bersama (default aplikasi) |
 | mock, bersama `dataMode="mock"` | `api/mockGateway.ts`, hanya untuk preview dev |
-| `null`, atau `dataMode="mock"` tanpa gateway | Tidak ada; halaman menampilkan "Adapter API belum tersedia" |
+| `null`, atau `dataMode="mock"` tanpa gateway | Tidak ada; halaman menampilkan "Sumber data belum tersedia" |
 
 Halaman tidak pernah diam-diam memakai data contoh. CSRF, cookie sesi, dan bentuk error ditangani `src/api/client.ts`; modul admin tidak membuat client sendiri.
 

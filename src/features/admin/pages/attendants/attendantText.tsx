@@ -15,12 +15,11 @@ export const CARD_STATUS_TEXT: Record<CardStatus, string> = {
   DICABUT: "KTA tidak berlaku permanen; riwayat tetap disimpan.",
 };
 
-/** Shown wherever attendant data appears, because all of it is fictional. */
-export const ATTENDANT_DISCLAIMER =
-  "Semua data juru parkir, KTA, dan penempatan di sini bersifat SIMULASI. Data tidak ditemukan bukan berarti jukir ilegal.";
+/** Tooltip under the KTA panel: full numbers stay admin-only. */
+export const CARD_NUMBER_NOTE = "Nomor lengkap hanya tampil di konsol admin.";
 
-export const PLACEMENT_RULES_TEXT =
-  "Penempatan baru selalu dibuat terbuka (tanpa tanggal akhir). Server menolak penempatan bila jukir nonaktif, lokasi tidak berstatus RESMI AKTIF, tidak ada KTA aktif pada tanggal mulai, atau rentangnya bertumpang tindih.";
+/** Tooltip under the placement panel; the detailed rules live in the dialog. */
+export const PLACEMENT_NOTE = "Satu penempatan berjalan per juru parkir.";
 
 export function cardStatusLabel(status: CardStatus | null): string {
   return status ? CARD_STATUS_LABELS[status] : "Belum punya KTA";

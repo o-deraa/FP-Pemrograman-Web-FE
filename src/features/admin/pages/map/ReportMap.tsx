@@ -60,7 +60,7 @@ function PopupBody({ marker, names }: { marker: AdminReportMarker; names: Marker
     link.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div className="space-y-1 text-sm text-kapur-900">
+    <div className="space-y-1 text-sm text-ink">
       <p className="font-semibold wrap-anywhere">{marker.publicCode} · {marker.title}</p>
       <p><ReportStatusBadge status={marker.status} /></p>
       <p className="!m-0 wrap-anywhere">{categoryText(marker, names)}</p>
@@ -69,7 +69,7 @@ function PopupBody({ marker, names }: { marker: AdminReportMarker; names: Marker
       <p className="!m-0 wrap-anywhere">{teamText(marker, names)}</p>
       <p className="!m-0">{visibilityText(marker)}</p>
       <p className="!mb-0">
-        <Link ref={link} className={`${linkClass} !text-laut-700`} to={ADMIN_PATHS.reportDetail(marker.id)}>
+        <Link ref={link} className={`${linkClass} !text-ink`} to={ADMIN_PATHS.reportDetail(marker.id)}>
           Buka detail laporan
         </Link>
       </p>
@@ -132,7 +132,7 @@ export function ReportMap({ markers, names, fitKey }: {
   return (
     <>
       {tileFailed && (
-        <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">
+        <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
           <p>Peta dasar tidak dapat dimuat. Data laporan tetap tersedia di mode daftar.</p>
           <button
             type="button"
@@ -146,10 +146,10 @@ export function ReportMap({ markers, names, fitKey }: {
       {/* `isolate` keeps Leaflet's high z-index values under the header and sidebar. */}
       <div
         role="region" aria-label="Peta titik laporan"
-        className="relative isolate z-0 overflow-hidden rounded-card border border-kapur-200 [&_.leaflet-marker-icon:focus-visible]:rounded-full [&_.leaflet-marker-icon:focus-visible]:outline-3 [&_.leaflet-marker-icon:focus-visible]:outline-offset-2 [&_.leaflet-marker-icon:focus-visible]:outline-laut-600"
+        className="admin-map relative isolate z-0 overflow-hidden rounded-card border border-rule [&_.leaflet-marker-icon:focus-visible]:rounded-full [&_.leaflet-marker-icon:focus-visible]:outline-3 [&_.leaflet-marker-icon:focus-visible]:outline-offset-2 [&_.leaflet-marker-icon:focus-visible]:outline-asphalt"
       >
         {/* No zoom animation: Leaflet throws if the page is left while one is still running. */}
-        <MapContainer center={CENTER} zoom={12} zoomAnimation={false} className="h-[60vh] min-h-72 w-full">
+        <MapContainer center={CENTER} zoom={12} zoomAnimation={false} className="h-[calc(100dvh-24rem)] min-h-[360px] w-full">
           <TileLayer
             key={tileAttempt}
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

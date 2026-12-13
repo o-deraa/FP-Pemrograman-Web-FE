@@ -1,6 +1,6 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { SelectField } from "./fields";
-import { buttonClass, focusRing } from "./ui";
+import { buttonClass, focusRing, surfaceClass } from "./ui";
 
 export interface ExtraFilter {
   label: string;
@@ -23,13 +23,16 @@ interface ListToolbarProps<F extends string> {
   onFilterChange: (filter: F) => void;
   /** More filters after the main one; leave out to keep the single-filter layout. */
   extraFilters?: readonly ExtraFilter[];
-  /** Short explanation under the controls, e.g. where filtering happens. */
+  /** Short explanation under the controls; keep it under ten words. */
   note?: ReactNode;
 }
 
+/** Live search: waits for a pause in typing so the list filters as you type. */
+const SEARCH_DEBOUNCE_MS = 250;
+
 /**
- * Search (applied on submit, not per keystroke) plus one filter. The draft input
- * resets whenever the committed query changes, e.g. via back/forward.
+ * Search and one filter. Typing commits after a short pause, so there is no separate
+ * "Cari" button. The draft resets when the committed query changes (back/forward).
  */
 export function ListToolbar<F extends string>(props: ListToolbarProps<F>) {
   return <ListToolbarInner key={props.query} {...props} />;
@@ -41,21 +44,28 @@ function ListToolbarInner<F extends string>({
 }: ListToolbarProps<F>) {
   const [draft, setDraft] = useState(query);
   const searchId = useId();
+
+  useEffect(() => {
+    if (draft === query) return;
+    const timer = setTimeout(() => onSearch(draft), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [draft, query, onSearch]);
+
   return (
-    <div className="mb-4 rounded-card border border-kapur-200 bg-kapur-0 p-4">
+    <div className={`${surfaceClass} p-4`}>
       <form
         role="search"
         aria-label={searchLabel}
         className={extraFilters?.length
-          ? "grid gap-3 md:grid-cols-2 lg:grid-cols-4 lg:items-end"
+          ? "grid gap-3 md:grid-cols-2 lg:grid-cols-5 lg:items-end"
           : "flex flex-col gap-3 md:flex-row md:items-end"}
         onSubmit={(event) => {
           event.preventDefault();
           onSearch(draft);
         }}
       >
-        <div className={extraFilters?.length ? "md:col-span-2 lg:col-span-4" : "flex-1"}>
-          <label htmlFor={searchId} className="block text-sm font-medium text-kapur-900">{searchLabel}</label>
+        <div className={extraFilters?.length ? "md:col-span-2" : "flex-1"}>
+          <label htmlFor={searchId} className="mb-1.5 block text-xs font-semibold text-ink">{searchLabel}</label>
           <input
             id={searchId}
             type="search"
@@ -63,23 +73,20 @@ function ListToolbarInner<F extends string>({
             placeholder={searchPlaceholder}
             maxLength={searchMaxLength}
             onChange={(event) => setDraft(event.target.value)}
-            className={`mt-1 block w-full rounded-control border border-kapur-300 bg-kapur-0 px-3 py-2 text-sm ${focusRing}`}
+            className={`block w-full rounded-control border border-concrete bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-asphalt focus:outline-none focus:ring-2 focus:ring-asphalt/15 ${focusRing}`}
           />
         </div>
         <SelectField className={extraFilters?.length ? undefined : "md:w-48"} label={filterLabel} value={filter} options={filterOptions} onChange={onFilterChange} />
         {extraFilters?.map((extra) => (
           <SelectField key={extra.label} label={extra.label} value={extra.value} options={extra.options} onChange={extra.onChange} hint={extra.hint} />
         ))}
-        <div className="flex gap-2">
-          <button type="submit" className={buttonClass.primary}>Cari</button>
-          {query !== "" && (
-            <button type="button" className={buttonClass.secondary} onClick={() => onSearch("")}>
-              Hapus pencarian
-            </button>
-          )}
-        </div>
+        {draft !== "" && (
+          <button type="button" className={buttonClass.ghost} onClick={() => { setDraft(""); onSearch(""); }}>
+            Hapus<span className="sr-only"> pencarian</span>
+          </button>
+        )}
       </form>
-      {note && <p className="mt-3 text-xs text-kapur-500">{note}</p>}
+      {note && <p className="mt-3 text-xs text-ink-muted">{note}</p>}
     </div>
   );
 }

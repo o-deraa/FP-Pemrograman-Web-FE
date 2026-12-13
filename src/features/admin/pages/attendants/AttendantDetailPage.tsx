@@ -6,16 +6,17 @@ import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
 import type { CreateCardBody, CreatePlacementBody, UpdateAttendantBody, UpdateCardBody } from "../../api/types";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
-import { ActiveBadge } from "../../components/badges";
+import { ActiveBadge, CardStatusBadge } from "../../components/badges";
+import { Card, CardShell } from "../../components/cards";
 import { FlashMessage } from "../../components/FlashMessage";
 import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
-import { buttonClass } from "../../components/ui";
+import { buttonClass, cardHeaderClass, codeClass, tdClass, thClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useConfirmAction } from "../../hooks/useConfirmAction";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime, formatDay } from "../../utils/format";
 import { AttendantCardDialog, AttendantPlacementDialog, AttendantProfileDialog, type CardTarget, type PlacementTarget, type ProfileTarget } from "./AttendantDialogs";
-import { ATTENDANT_DISCLAIMER, CARD_STATUS_LABELS, CARD_STATUS_TEXT, PLACEMENT_RULES_TEXT, cardStatusLabel } from "./attendantText";
+import { CARD_NUMBER_NOTE, CARD_STATUS_LABELS, CARD_STATUS_TEXT, PLACEMENT_NOTE } from "./attendantText";
 
 export function AttendantDetailPage() {
   const gateway = useAdminGateway();
@@ -23,7 +24,7 @@ export function AttendantDetailPage() {
   if (!gateway) {
     return (
       <>
-        <AdminPageHeader title="Detail jukir" description="Profil, KTA, dan penempatan juru parkir simulasi." />
+        <AdminPageHeader title="Detail juru parkir" description="Profil, KTA, dan penempatan juru parkir simulasi." />
         <GatewayMissingState />
       </>
     );
@@ -72,6 +73,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   const cardRows = cards.data?.data ?? [];
   const placementRows = placements.data?.data ?? [];
   const openPlacement = placementRows.find((p) => !p.endAt) ?? null;
+  const latestCard = cardRows[0] ?? null;
 
   function askProfileUpdate(body: UpdateAttendantBody) {
     if (!report) return;
@@ -81,7 +83,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
       tone: body.isActive === false ? "danger" : "default",
       description: (
         <>
-          <p>Perubahan pada jukir <strong>{report.name}</strong>:</p>
+          <p>Perubahan pada juru parkir <strong>{report.name}</strong>:</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {body.name !== undefined && <li>Nama: {report.name} → <strong>{body.name}</strong></li>}
             {body.isActive !== undefined && (
@@ -89,13 +91,13 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             )}
           </ul>
           {body.isActive === false && (
-            <p className="mt-2">KTA, penempatan, dan riwayat laporan tetap tersimpan. Jukir nonaktif tidak dapat ditempatkan baru.</p>
+            <p className="mt-2">KTA, penempatan, dan riwayat laporan tetap tersimpan. Juru parkir nonaktif tidak dapat ditempatkan baru.</p>
           )}
         </>
       ),
       run: async () => {
         const res = await gateway.attendants.update(report.id, body);
-        return `Jukir "${res.data.name}" diperbarui.`;
+        return `Juru parkir "${res.data.name}" diperbarui.`;
       },
     });
   }
@@ -151,7 +153,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
     if (!report) return;
     const location = locationNames.get(body.locationId);
     confirmAction.ask({
-      title: "Tempatkan jukir?",
+      title: "Tempatkan juru parkir?",
       confirmLabel: "Tempatkan",
       description: (
         <>
@@ -160,7 +162,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             <li>Mulai: {formatDateTime(body.startAt)}</li>
             <li>Penempatan dibuat terbuka, tanpa tanggal akhir.</li>
           </ul>
-          <p className="mt-2">{PLACEMENT_RULES_TEXT}</p>
+          <p className="mt-2">Penempatan dibuat terbuka, tanpa tanggal akhir. Juru parkir nonaktif, lokasi tidak resmi aktif, atau KTA tidak berlaku akan ditolak server.</p>
         </>
       ),
       run: async () => {
@@ -192,8 +194,8 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
   return (
     <>
       <AdminPageHeader
-        title={report ? `${report.name} (${report.code})` : "Detail jukir"}
-        description="Profil, KTA, dan penempatan juru parkir simulasi. Data ini bukan penilaian status hukum seseorang."
+        title={report ? report.name : "Detail juru parkir"}
+        description={report ? report.code : "Profil, KTA, dan penempatan juru parkir simulasi."}
         actions={<Link to={backTo} className={buttonClass.secondary}>Kembali ke daftar</Link>}
       />
       <FlashMessage message={flash} onDismiss={() => setFlash(null)} />
@@ -208,38 +210,65 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
       )}
 
       {report && (
-        <div className="space-y-6">
-          <section aria-labelledby="profil-jukir" className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 id="profil-jukir" className="text-base font-semibold text-kapur-900">Profil</h2>
-              <button type="button" className={buttonClass.secondary} onClick={() => { setFlash(null); setProfileTarget({ mode: "edit", attendant: report }); }}>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Card
+            id="profil-jukir"
+            title="Profil"
+            className="lg:col-span-2"
+            actions={(
+              <button
+                type="button"
+                className={buttonClass.secondary}
+                onClick={() => { setFlash(null); setProfileTarget({ mode: "edit", attendant: report }); }}
+              >
                 Ubah profil
               </button>
-            </div>
-            <dl className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            )}
+          >
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium text-kapur-500">Kode jukir</dt>
-                <dd className="mt-0.5 text-sm text-kapur-900">{report.code}</dd>
+                <dt className="text-xs font-medium text-ink-muted">Kode juru parkir</dt>
+                <dd className="mt-1"><span className={codeClass}>{report.code}</span></dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-kapur-500">Profil</dt>
-                <dd className="mt-0.5"><ActiveBadge isActive={report.isActive} /></dd>
+                <dt className="text-xs font-medium text-ink-muted">Status</dt>
+                <dd className="mt-1"><ActiveBadge isActive={report.isActive} /></dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-kapur-500">KTA terbaru</dt>
-                <dd className="mt-0.5 text-sm text-kapur-900">{cardStatusLabel(report.cardStatus)}</dd>
+                <dt className="text-xs font-medium text-ink-muted">KTA terbaru</dt>
+                <dd className="mt-1">
+                  <CardStatusBadge status={report.cardStatus} />
+                  {latestCard && (
+                    <p className="mt-1.5 text-xs tabular-nums text-ink-muted">
+                      Berlaku sampai {formatDay(latestCard.validUntil)} WIB
+                    </p>
+                  )}
+                </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-kapur-500">Sumber data</dt>
-                <dd className="mt-0.5 text-sm text-kapur-900">{report.sourceType}</dd>
+                <dt className="text-xs font-medium text-ink-muted">Sumber data</dt>
+                <dd className="mt-1 text-sm text-ink">{report.sourceType}</dd>
               </div>
             </dl>
-            <p className="mt-4 rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">{ATTENDANT_DISCLAIMER}</p>
-          </section>
+          </Card>
 
-          <section aria-labelledby="kta-jukir" className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 id="kta-jukir" className="text-base font-semibold text-kapur-900">KTA</h2>
+          <Card id="penempatan-berjalan" title="Penempatan berjalan">
+            {openPlacement ? (
+              <>
+                <p className="text-sm font-medium text-ink">{locationName(openPlacement.locationId)}</p>
+                <p className="mt-1 text-xs text-ink-muted">Mulai {formatDateTime(openPlacement.startAt)}</p>
+              </>
+            ) : (
+              <p className="text-sm text-ink-muted">Belum ada penempatan berjalan.</p>
+            )}
+          </Card>
+
+          <CardShell className="lg:col-span-3">
+            <div className={cardHeaderClass}>
+              <div className="min-w-0">
+                <h2 id="kta-jukir" className="text-base font-semibold text-ink">KTA</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">{CARD_NUMBER_NOTE}</p>
+              </div>
               <button
                 type="button"
                 className={buttonClass.secondary}
@@ -249,56 +278,60 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
                 Catat KTA
               </button>
             </div>
-            <p className="mt-2 text-xs text-kapur-500">
-              Nomor lengkap hanya terlihat di konsol admin. Endpoint verifikasi publik tetap memakai nomor bertopeng.
-            </p>
-            {cards.status === "loading" && <LoadingState label="Memuat KTA…" headingLevel={3} />}
-            {cards.status === "error" && <ApiErrorState error={cards.error} onRetry={cards.reload} headingLevel={3} />}
-            {cards.status === "success" && cardRows.length === 0 && (
-              <EmptyState title="Belum ada KTA">Catat KTA pertama dengan tombol "Catat KTA".</EmptyState>
-            )}
-            {cards.status === "success" && cardRows.length > 0 && (
-              <div className="mt-3 overflow-x-auto">
-                <table className="min-w-full divide-y divide-kapur-200 text-sm">
-                  <caption className="sr-only">Riwayat KTA jukir, terbaru lebih dulu</caption>
-                  <thead className="bg-kapur-25 text-left text-kapur-700">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-semibold">Nomor</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Berlaku</th>
-                      <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-kapur-200">
-                    {cardRows.map((card) => (
-                      <tr key={card.id}>
-                        <th scope="row" className="px-4 py-3 text-left font-medium text-kapur-900">{card.cardNumber}</th>
-                        <td className="px-4 py-3">
-                          {CARD_STATUS_LABELS[card.status]}
-                          <span className="mt-0.5 block text-xs text-kapur-500">{CARD_STATUS_TEXT[card.status]}</span>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">{formatDay(card.validFrom)} – {formatDay(card.validUntil)}</td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            className={buttonClass.row}
-                            aria-label={`Ubah KTA ${card.cardNumber}`}
-                            onClick={() => { setFlash(null); setCardTarget({ mode: "edit", card }); }}
-                          >
-                            Ubah
-                          </button>
-                        </td>
+            <div className="px-5 py-4">
+              {cards.status === "loading" && <LoadingState label="Memuat KTA…" headingLevel={3} />}
+              {cards.status === "error" && <ApiErrorState error={cards.error} onRetry={cards.reload} headingLevel={3} />}
+              {cards.status === "success" && cardRows.length === 0 && (
+                <EmptyState title="Belum ada KTA">Catat KTA pertama dengan tombol "Catat KTA".</EmptyState>
+              )}
+              {cards.status === "success" && cardRows.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-rule text-sm">
+                    <caption className="sr-only">Riwayat KTA juru parkir, terbaru lebih dulu</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className={thClass}>Nomor</th>
+                        <th scope="col" className={thClass}>Status</th>
+                        <th scope="col" className={thClass}>Berlaku</th>
+                        <th scope="col" className={thClass}>Aksi</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                    </thead>
+                    <tbody className="divide-y divide-rule">
+                      {cardRows.map((card) => (
+                        <tr key={card.id} className="hover:bg-road-white/60">
+                          <th scope="row" className="px-4 py-3.5 text-left align-middle">
+                            <span className="font-mono text-xs font-medium text-ink">{card.cardNumber}</span>
+                          </th>
+                          <td className={tdClass}>
+                            {CARD_STATUS_LABELS[card.status]}
+                            <span className="mt-0.5 block text-xs text-ink-muted">{CARD_STATUS_TEXT[card.status]}</span>
+                          </td>
+                          <td className={`${tdClass} whitespace-nowrap`}>{formatDay(card.validFrom)} – {formatDay(card.validUntil)}</td>
+                          <td className={tdClass}>
+                            <button
+                              type="button"
+                              className={buttonClass.row}
+                              aria-label={`Ubah KTA ${card.cardNumber}`}
+                              onClick={() => { setFlash(null); setCardTarget({ mode: "edit", card }); }}
+                            >
+                              Ubah
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </CardShell>
 
-          <section aria-labelledby="penempatan-jukir" className="rounded-card border border-kapur-200 bg-kapur-0 p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 id="penempatan-jukir" className="text-base font-semibold text-kapur-900">Penempatan</h2>
+          <CardShell className="lg:col-span-3">
+            <div className={cardHeaderClass}>
+              <div className="min-w-0">
+                <h2 id="penempatan-jukir" className="text-base font-semibold text-ink">Penempatan</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">{PLACEMENT_NOTE}</p>
+              </div>
               <button
                 type="button"
                 className={buttonClass.secondary}
@@ -311,66 +344,69 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
                 Tempatkan
               </button>
             </div>
-            <p className="mt-2 text-xs text-kapur-500">{PLACEMENT_RULES_TEXT}</p>
-            {report.isActive === false && (
-              <p className="mt-2 text-xs text-st-ditinjau-fg">Profil nonaktif, jadi penempatan baru tidak dapat dibuat sampai profil diaktifkan.</p>
-            )}
-            {openPlacement && (
-              <p className="mt-2 text-xs text-kapur-500">
-                Satu penempatan masih berjalan. Akhiri dulu sebelum membuat penempatan baru.
-              </p>
-            )}
-            {placements.status === "loading" && <LoadingState label="Memuat penempatan…" headingLevel={3} />}
-            {placements.status === "error" && <ApiErrorState error={placements.error} onRetry={placements.reload} headingLevel={3} />}
-            {placements.status === "success" && placementRows.length === 0 && (
-              <EmptyState title="Belum ada penempatan">Jukir ini belum pernah ditempatkan.</EmptyState>
-            )}
-            {placements.status === "success" && placementRows.length > 0 && (
-              <div className="mt-3 overflow-x-auto">
-                <table className="min-w-full divide-y divide-kapur-200 text-sm">
-                  <caption className="sr-only">Riwayat penempatan jukir</caption>
-                  <thead className="bg-kapur-25 text-left text-kapur-700">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 font-semibold">Lokasi</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Mulai</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Berakhir</th>
-                      <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-kapur-200">
-                    {placementRows.map((placement) => (
-                      <tr key={placement.id}>
-                        <th scope="row" className="px-4 py-3 text-left font-medium text-kapur-900">
-                          {locationName(placement.locationId)}
-                        </th>
-                        <td className="whitespace-nowrap px-4 py-3">{formatDateTime(placement.startAt)}</td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          {placement.endAt ? formatDateTime(placement.endAt) : (
-                            <span className="font-medium text-st-selesai-fg">Masih berjalan</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          {!placement.endAt && (
-                            <button
-                              type="button"
-                              className={buttonClass.row}
-                              aria-label={`Akhiri penempatan di ${locationName(placement.locationId)}`}
-                              onClick={() => {
-                                setFlash(null);
-                                setPlacementTarget({ mode: "end", placement, locationName: locationName(placement.locationId) });
-                              }}
-                            >
-                              Akhiri
-                            </button>
-                          )}
-                        </td>
+            <div className="px-5 py-4">
+              {report.isActive === false && (
+                <p className="mb-3 rounded-control border border-marka bg-marka-tint px-3 py-2 text-xs text-asphalt">
+                  Profil nonaktif, jadi penempatan baru tidak dapat dibuat sampai profil diaktifkan.
+                </p>
+              )}
+              {openPlacement && (
+                <p className="mb-3 text-xs text-ink-muted">
+                  Satu penempatan masih berjalan. Akhiri dulu sebelum membuat penempatan baru.
+                </p>
+              )}
+              {placements.status === "loading" && <LoadingState label="Memuat penempatan…" headingLevel={3} />}
+              {placements.status === "error" && <ApiErrorState error={placements.error} onRetry={placements.reload} headingLevel={3} />}
+              {placements.status === "success" && placementRows.length === 0 && (
+                <EmptyState title="Belum ada penempatan">Juru parkir ini belum pernah ditempatkan.</EmptyState>
+              )}
+              {placements.status === "success" && placementRows.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="min-w-full divide-y divide-rule text-sm">
+                    <caption className="sr-only">Riwayat penempatan juru parkir</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className={thClass}>Lokasi</th>
+                        <th scope="col" className={thClass}>Mulai</th>
+                        <th scope="col" className={thClass}>Berakhir</th>
+                        <th scope="col" className={thClass}>Aksi</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                    </thead>
+                    <tbody className="divide-y divide-rule">
+                      {placementRows.map((placement) => (
+                        <tr key={placement.id} className="hover:bg-road-white/60">
+                          <th scope="row" className="px-4 py-3.5 text-left align-middle text-sm font-medium text-ink">
+                            {locationName(placement.locationId)}
+                          </th>
+                          <td className={`${tdClass} whitespace-nowrap`}>{formatDateTime(placement.startAt)}</td>
+                          <td className={`${tdClass} whitespace-nowrap`}>
+                            {placement.endAt ? formatDateTime(placement.endAt) : (
+                              <span className="font-medium text-mangrove">Masih berjalan</span>
+                            )}
+                          </td>
+                          <td className={tdClass}>
+                            {!placement.endAt && (
+                              <button
+                                type="button"
+                                className={buttonClass.row}
+                                aria-label={`Akhiri penempatan di ${locationName(placement.locationId)}`}
+                                onClick={() => {
+                                  setFlash(null);
+                                  setPlacementTarget({ mode: "end", placement, locationName: locationName(placement.locationId) });
+                                }}
+                              >
+                                Akhiri
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </CardShell>
         </div>
       )}
 

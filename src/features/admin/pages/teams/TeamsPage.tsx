@@ -5,23 +5,24 @@ import { useAdminGateway } from "../../api/GatewayContext";
 import type { CreateTeamBody, UpdateTeamBody } from "../../api/types";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
 import { ActiveBadge } from "../../components/badges";
+import { CardShell } from "../../components/cards";
 import { FlashMessage } from "../../components/FlashMessage";
 import { ListToolbar } from "../../components/ListToolbar";
 import { Pagination } from "../../components/Pagination";
 import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
-import { buttonClass } from "../../components/ui";
+import { buttonClass, tdClass, thClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useConfirmAction } from "../../hooks/useConfirmAction";
 import { useListParams } from "../../hooks/useListParams";
 import { matchesSearch, paginateClient } from "../../utils/clientList";
 import {
-  ACTIVE_FILTER_OPTIONS, ACTIVE_FILTERS, CLIENT_FILTER_NOTE, activeLabel, matchesActiveFilter, type ActiveFilter,
+  ACTIVE_FILTER_OPTIONS, ACTIVE_FILTERS, activeLabel, matchesActiveFilter, type ActiveFilter,
 } from "../shared/activeFilter";
 import { TeamFormDialog, type TeamFormTarget } from "./TeamFormDialog";
 import { TeamDeactivationNote, TeamLoad } from "./teamText";
 
 const PAGE_TITLE = "Tim lapangan";
-const PAGE_DESCRIPTION = "Kelola tim yang menerima penugasan laporan beserta kapasitasnya. Tim tidak dapat dihapus, hanya dinonaktifkan.";
+const PAGE_DESCRIPTION = "Tim penanganan lapangan. Tim dinonaktifkan, tidak dihapus.";
 
 export function TeamsPage() {
   const gateway = useAdminGateway();
@@ -149,7 +150,6 @@ function TeamsContent({ gateway }: { gateway: AdminGateway }) {
         filter={filter}
         filterOptions={ACTIVE_FILTER_OPTIONS}
         onFilterChange={setFilter}
-        note={CLIENT_FILTER_NOTE}
       />
 
       {list.status === "loading" && <LoadingState label="Memuat tim…" />}
@@ -166,29 +166,62 @@ function TeamsContent({ gateway }: { gateway: AdminGateway }) {
         </EmptyState>
       )}
       {hasData && filtered.length > 0 && (
-        <>
-          {list.refreshing && <p role="status" className="mb-2 text-sm text-kapur-500">Memperbarui daftar…</p>}
-          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-kapur-200 text-sm">
+        <CardShell>
+          {list.refreshing && <p role="status" className="px-5 pt-4 text-xs text-ink-muted">Memperbarui daftar…</p>}
+          <ul className="divide-y divide-rule lg:hidden">
+            {items.map((team) => (
+              <li key={team.id} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm font-medium text-ink">{team.name}</p>
+                  <ActiveBadge isActive={team.isActive} />
+                </div>
+                <div className="mt-2">
+                  <TeamLoad team={team} />
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={buttonClass.row}
+                    aria-label={`Ubah tim ${team.name}`}
+                    onClick={() => setFormTarget({ mode: "edit", team })}
+                  >
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    className={buttonClass.row}
+                    aria-label={`${team.isActive ? "Nonaktifkan" : "Aktifkan"} tim ${team.name}`}
+                    onClick={() => askToggle(team)}
+                  >
+                    {team.isActive ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto lg:block" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-rule text-sm">
               <caption className="sr-only">
                 Daftar tim lapangan, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-kapur-25 text-left text-kapur-700">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Penugasan aktif / kapasitas</th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
+                  <th scope="col" className={thClass}>Nama</th>
+                  <th scope="col" className={thClass}>Status</th>
+                  <th scope="col" className={thClass}>Penugasan aktif / kapasitas</th>
+                  <th scope="col" className={thClass}>Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-kapur-200">
+              <tbody className="divide-y divide-rule">
                 {items.map((team) => (
-                  <tr key={team.id}>
-                    <th scope="row" className="px-4 py-3 font-medium text-kapur-900">{team.name}</th>
-                    <td className="px-4 py-3"><ActiveBadge isActive={team.isActive} /></td>
-                    <td className="px-4 py-3"><TeamLoad team={team} /></td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
+                  <tr key={team.id} className="hover:bg-road-white/60">
+                    <th scope="row" className="px-4 py-3.5 text-left align-middle text-sm font-medium text-ink">
+                      {team.name}
+                    </th>
+                    <td className={tdClass}><ActiveBadge isActive={team.isActive} /></td>
+                    <td className={tdClass}><TeamLoad team={team} /></td>
+                    <td className={tdClass}>
+                      <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           className={buttonClass.row}
@@ -212,8 +245,10 @@ function TeamsContent({ gateway }: { gateway: AdminGateway }) {
               </tbody>
             </table>
           </div>
-          <Pagination label="Halaman daftar tim" pagination={pagination} onPageChange={setPage} />
-        </>
+          <div className="border-t border-rule px-5 py-4">
+            <Pagination label="Halaman daftar tim" pagination={pagination} onPageChange={setPage} />
+          </div>
+        </CardShell>
       )}
 
       <TeamFormDialog

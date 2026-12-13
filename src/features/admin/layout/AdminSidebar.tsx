@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { ADMIN_NAV, ADMIN_NAV_GROUPS, type AdminNavItem } from "../navigation";
 import { ADMIN_PATHS } from "../paths";
-import { buttonClass, focusRing } from "../components/ui";
+import { focusRingOnDark } from "../components/ui";
 import { Icon } from "../components/icons";
 
 interface AdminSidebarProps {
@@ -10,13 +10,16 @@ interface AdminSidebarProps {
   /** Drawer state; ignored on desktop where the sidebar is always visible. */
   open: boolean;
   isDesktop: boolean;
-  /** Icon rail instead of the full 248 px sidebar. Desktop only. */
+  /** Icon rail instead of the full 256 px sidebar. Desktop only. */
   collapsed: boolean;
   onToggleCollapsed: () => void;
   onClose: () => void;
 }
 
-/** One navigation row. Icon, label, and an active state that is more than a colour. */
+/**
+ * One navigation row on asphalt. The active row is a road marking: lighter block,
+ * road-paint text, and a dashed rule along the bottom edge.
+ */
 function NavRow({ item, collapsed, onNavigate }: { item: AdminNavItem; collapsed: boolean; onNavigate?: () => void }) {
   return (
     <li>
@@ -26,13 +29,13 @@ function NavRow({ item, collapsed, onNavigate }: { item: AdminNavItem; collapsed
         onClick={onNavigate}
         title={collapsed ? item.label : undefined}
         className={({ isActive }) =>
-          `relative flex h-10 items-center gap-3 rounded-control px-3 text-sm transition-colors motion-reduce:transition-none ${focusRing} ${
+          `flex h-10 items-center gap-3 rounded-control border-b-2 px-3 text-sm transition-colors motion-reduce:transition-none ${focusRingOnDark} ${
             collapsed ? "justify-center" : ""
           } ${isActive
-            ? "border-l-[3px] border-laut-600 bg-laut-50 pl-2.5 font-semibold text-laut-700"
-            : "border-l-[3px] border-transparent text-kapur-700 hover:bg-kapur-100 hover:text-kapur-900"}`}
+            ? "border-dashed border-marka bg-asphalt-2 font-medium text-marka"
+            : "border-transparent text-road-white/70 hover:bg-asphalt-2 hover:text-road-white"}`}
       >
-        <Icon name={item.icon} size={20} />
+        <Icon name={item.icon} size={18} className="shrink-0" />
         <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
       </NavLink>
     </li>
@@ -57,24 +60,32 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
 
   return (
     <>
-      {isDrawerOpen && <div aria-hidden="true" className="fixed inset-0 z-30 bg-kapur-900/40" onClick={onClose} />}
+      {isDrawerOpen && <div aria-hidden="true" className="fixed inset-0 z-30 bg-asphalt/60" onClick={onClose} />}
       <aside
         id={id}
         inert={!isDesktop && !open}
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-kapur-200 bg-kapur-0 transition-transform motion-reduce:transition-none lg:sticky lg:top-[60px] lg:z-auto lg:h-[calc(100dvh-60px)] lg:w-full lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-asphalt-2 bg-asphalt text-road-white transition-transform motion-reduce:transition-none lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100dvh-5.75rem)] lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
-        }`}
+        } ${rail ? "lg:w-[72px]" : "lg:w-64"}`}
       >
-        <div className="flex items-center justify-between border-b border-kapur-200 px-4 py-3 lg:hidden">
-          <span className="font-display text-sm font-semibold text-kapur-900">Menu admin</span>
-          <button ref={closeRef} type="button" className={buttonClass.ghost} onClick={onClose}>
+        <div className="flex shrink-0 items-center justify-between border-b border-asphalt-2 px-4 py-3 lg:hidden">
+          <span className="text-sm font-semibold text-road-white">Menu admin</span>
+          <button
+            ref={closeRef}
+            type="button"
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-control text-road-white/80 hover:bg-asphalt-2 hover:text-road-white ${focusRingOnDark}`}
+            onClick={onClose}
+          >
             <Icon name="close" />
             <span className="sr-only">Tutup menu</span>
           </button>
         </div>
 
-        <nav aria-label="Navigasi admin" className={`flex-1 space-y-6 overflow-y-auto p-3 ${rail ? "px-2" : ""}`}>
-          <ul className="space-y-1">
+        <nav
+          aria-label="Navigasi admin"
+          className={`min-h-0 flex-1 space-y-1 overflow-y-auto pb-3 ${rail ? "px-2" : "px-3"}`}
+        >
+          <ul className="space-y-1 pt-3">
             {ADMIN_NAV.filter((item) => item.group === null).map((item) => (
               <NavRow key={item.id} item={item} collapsed={rail} onNavigate={isDrawerOpen ? onClose : undefined} />
             ))}
@@ -85,13 +96,20 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
             return (
               <div key={group}>
                 {rail ? (
-                  <hr className="mx-2 border-kapur-200" />
+                  <hr className="mx-1 mt-3 mb-2 border-asphalt-2" />
                 ) : (
-                  <h2 id={headingId} className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-kapur-500">
+                  <h2
+                    id={headingId}
+                    className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wider text-road-white/45 uppercase"
+                  >
                     {group}
                   </h2>
                 )}
-                <ul aria-labelledby={rail ? undefined : headingId} aria-label={rail ? group : undefined} className="mt-1 space-y-1">
+                <ul
+                  aria-labelledby={rail ? undefined : headingId}
+                  aria-label={rail ? group : undefined}
+                  className="space-y-1"
+                >
                   {ADMIN_NAV.filter((item) => item.group === group).map((item) => (
                     <NavRow key={item.id} item={item} collapsed={rail} onNavigate={isDrawerOpen ? onClose : undefined} />
                   ))}
@@ -101,15 +119,17 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
           })}
         </nav>
 
-        <div className="hidden border-t border-kapur-200 p-3 lg:block">
+        {/* Pinned to the sidebar floor; `shrink-0` keeps it off the clipped edge. */}
+        <div className="hidden shrink-0 border-t border-asphalt-2 p-3 lg:block">
           <button
             type="button"
             onClick={onToggleCollapsed}
             aria-expanded={!collapsed}
-            className={`${buttonClass.ghost} w-full ${rail ? "justify-center px-0" : "justify-start"}`}
+            className={`flex h-9 w-full items-center gap-2 rounded-control text-sm text-road-white/70 hover:bg-asphalt-2 hover:text-road-white ${focusRingOnDark} ${
+              rail ? "justify-center px-0" : "justify-start px-2"}`}
           >
-            <Icon name="panelLeft" />
-            <span className={rail ? "sr-only" : ""}>{collapsed ? "Bentangkan menu" : "Ciutkan menu"}</span>
+            <Icon name="panelLeft" size={18} />
+            <span className={rail ? "sr-only" : "truncate"}>{collapsed ? "Bentangkan menu" : "Ciutkan menu"}</span>
           </button>
         </div>
       </aside>

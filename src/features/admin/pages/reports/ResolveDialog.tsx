@@ -46,10 +46,10 @@ function FilePreview({ file }: { file: File }) {
   return (
     <figure className="mt-2">
       {url && !broken && (
-        <img src={url} alt="Pratinjau foto bukti yang dipilih" className="max-h-48 w-full rounded-control border border-kapur-200 bg-kapur-100 object-contain" onError={() => setBroken(true)} />
+        <img src={url} alt="Pratinjau foto bukti yang dipilih" className="max-h-48 w-full rounded-control border border-rule bg-road-white object-contain" onError={() => setBroken(true)} />
       )}
-      {broken && <p className="rounded-control bg-kapur-100 p-3 text-sm text-kapur-500">Pratinjau tidak dapat ditampilkan.</p>}
-      <figcaption className="mt-1 text-xs wrap-anywhere text-kapur-500">
+      {broken && <p className="rounded-control bg-road-white p-3 text-sm text-ink-muted">Pratinjau tidak dapat ditampilkan.</p>}
+      <figcaption className="mt-1 text-xs wrap-anywhere text-ink-muted">
         {file.name} · {(file.size / 1_048_576).toFixed(2)} MiB
       </figcaption>
     </figure>
@@ -113,14 +113,14 @@ function ResolveForm({ report, gateway, onPendingChange, onClose, onDone, onStal
   const hintId = `${fileId}-hint`;
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-control border border-st-ditinjau-fg bg-st-ditinjau-bg p-3 text-sm text-st-ditinjau-fg">
+      <div className="rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
         <p>
           Status laporan <strong>{report.publicCode}</strong> berubah dari {REPORT_LABELS[report.status]} menjadi{" "}
           <strong>{REPORT_LABELS.SELESAI}</strong>.
         </p>
         <p className="mt-2">
           {REPORT_LABELS.SELESAI} adalah status akhir: tidak dapat dibatalkan, dan penugasan tim yang aktif ditutup.
-          Menyelesaikan laporan bukan putusan bahwa juru parkir bersalah atau tidak bersalah.
+          Status ini menandai penanganan selesai, bukan putusan resmi.
         </p>
       </div>
 
@@ -139,8 +139,8 @@ function ResolveForm({ report, gateway, onPendingChange, onClose, onDone, onStal
       />
 
       <div>
-        <label htmlFor={fileId} className="block text-sm font-medium text-kapur-900">
-          Foto bukti tindak lanjut<span className="text-st-invalid-fg" aria-hidden="true"> *</span>
+        <label htmlFor={fileId} className="block text-sm font-medium text-ink">
+          Foto bukti tindak lanjut<span className="text-bata" aria-hidden="true"> *</span>
         </label>
         <input
           id={fileId}
@@ -151,16 +151,16 @@ function ResolveForm({ report, gateway, onPendingChange, onClose, onDone, onStal
           aria-required="true"
           aria-invalid={errors.file ? true : undefined}
           aria-describedby={errors.file ? `${hintId} ${errorId}` : hintId}
-          className={`mt-1 block w-full text-sm text-kapur-900 file:mr-3 file:rounded-control file:border file:border-kapur-300 file:bg-kapur-0 file:px-3 file:py-2 file:text-sm file:font-semibold ${focusRing}`}
+          className={`mt-1 block w-full text-sm text-ink file:mr-3 file:rounded-control file:border file:border-concrete file:bg-surface file:px-3 file:py-2 file:text-sm file:font-semibold ${focusRing}`}
         />
-        <p id={hintId} className="mt-1 text-xs text-kapur-500">
+        <p id={hintId} className="mt-1 text-xs text-ink-muted">
           Satu foto JPEG, PNG, atau WebP, maksimal 10 MiB. Foto bersifat privat, tidak tampil ke publik.
         </p>
-        {errors.file && <p id={errorId} className="mt-1 text-sm font-medium text-st-invalid-fg">{errors.file}</p>}
+        {errors.file && <p id={errorId} className="mt-1 text-sm font-medium text-bata">{errors.file}</p>}
         {file && <FilePreview file={file} />}
       </div>
 
-      {pending && <p role="status" className="text-sm text-kapur-700">Mengunggah foto dan menyimpan…</p>}
+      {pending && <p role="status" className="text-sm text-ink">Mengunggah foto dan menyimpan…</p>}
       {requestError !== null && <InlineAlert error={requestError} />}
       <div className="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" className={buttonClass.secondary} onClick={onClose} disabled={pending}>Batal</button>

@@ -10,7 +10,8 @@ export type IconName =
   | "globe" | "clock" | "alert" | "tag" | "pin" | "pinOff" | "pause"
   | "archive" | "copy" | "menu" | "close" | "chevronDown" | "refresh"
   | "filter" | "lock" | "image" | "search" | "arrowLeft"
-  | "grid" | "list" | "store" | "users" | "panelLeft";
+  | "grid" | "list" | "store" | "users" | "panelLeft"
+  | "info" | "minusCircle";
 
 const PATHS: Record<IconName, ReactElement> = {
   inbox: <><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5 5h14l1 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4l1-8Z" /></>,
@@ -43,6 +44,8 @@ const PATHS: Record<IconName, ReactElement> = {
   store: <><path d="M4 9.5V19h16V9.5" /><path d="M3 9.5 4.8 5h14.4L21 9.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" /></>,
   users: <><circle cx="9" cy="8" r="3.25" /><path d="M3 20c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" /><path d="M16 5.2a3.25 3.25 0 0 1 0 6.1" /><path d="M17.5 14.9c2.1.6 3.5 2.4 3.5 5.1" /></>,
   panelLeft: <><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M9.5 4.5v15" /></>,
+  info: <><circle cx="12" cy="12" r="8" /><path d="M12 11v5.5" /><circle cx="12" cy="8.2" r=".9" fill="currentColor" stroke="none" /></>,
+  minusCircle: <><circle cx="12" cy="12" r="8" /><path d="M8.5 12h7" /></>,
 };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {

@@ -8,10 +8,10 @@ interface AdminDialogProps {
   /** Set to false while a request is pending, so Escape cannot close the dialog. */
   dismissible?: boolean;
   /**
-   * `drawer` slides the same native dialog in from the right, for the master data forms
-   * (spec 5.1). Confirmation and workflow dialogs stay centred.
+   * `drawer` slides the same native dialog in from the right, for the master data forms.
+   * `wide` is a centred split-view dialog for the publication editor.
    */
-  variant?: "dialog" | "drawer";
+  variant?: "dialog" | "drawer" | "wide";
   children: ReactNode;
 }
 
@@ -43,8 +43,17 @@ export function AdminDialog({ open, title, onClose, dismissible = true, variant 
   }, [open]);
 
   const shell = variant === "drawer"
-    ? "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-[min(560px,100vw)] rounded-none border-l border-kapur-200 shadow-e3"
-    : "m-auto max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] rounded-dialog shadow-e3";
+    ? "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-[min(560px,100vw)] rounded-none border-l border-rule shadow-card"
+    : variant === "wide"
+      ? "m-auto w-[min(48rem,calc(100vw-2rem))] max-w-3xl rounded-dialog border border-rule p-0 shadow-card"
+      : "m-auto max-h-[90vh] w-[min(34rem,calc(100vw-2rem))] rounded-dialog border border-rule p-0 shadow-card";
+
+  const body = variant === "wide" ? children : (
+    <div className="p-6">
+      <h2 id={titleId} className="font-display text-lg font-semibold text-ink">{title}</h2>
+      <div className="mt-3 break-words">{children}</div>
+    </div>
+  );
 
   return (
     <dialog
@@ -54,13 +63,15 @@ export function AdminDialog({ open, title, onClose, dismissible = true, variant 
         event.preventDefault();
         if (dismissible) onClose();
       }}
-      className={`${shell} overflow-y-auto bg-kapur-0 p-0 text-kapur-900 backdrop:bg-kapur-900/40`}
+      className={`${shell} bg-surface p-0 text-ink backdrop:bg-asphalt/60 ${variant === "wide" ? "overflow-hidden" : "overflow-y-auto"}`}
     >
       {open && (
-        <div className="p-5 sm:p-6">
-          <h2 id={titleId} className="text-lg font-semibold text-kapur-900">{title}</h2>
-          <div className="mt-3 break-words">{children}</div>
-        </div>
+        <>
+          {variant === "wide" && (
+            <h2 id={titleId} className="sr-only">{title}</h2>
+          )}
+          {body}
+        </>
       )}
     </dialog>
   );
