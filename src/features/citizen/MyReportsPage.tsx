@@ -9,7 +9,7 @@ import { formatDate, STATUS_TEXT } from "./reportLabels";
 import { Pager, Status, useApi } from "./useApi";
 
 const createButtonClass =
-  "inline-flex items-center gap-2 rounded-control bg-marka px-4 py-2.5 text-sm font-semibold text-asphalt shadow-sm transition-colors hover:brightness-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt";
+  "inline-flex items-center gap-2 rounded-control bg-marka px-4 py-2.5 text-sm font-semibold text-on-accent shadow-sm transition-colors hover:brightness-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt";
 
 export function MyReportsPage() {
   const [filter, setFilter] = useState({ status: "", page: 1 });

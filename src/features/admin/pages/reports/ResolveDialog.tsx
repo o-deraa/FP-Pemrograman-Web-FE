@@ -113,7 +113,7 @@ function ResolveForm({ report, gateway, onPendingChange, onClose, onDone, onStal
   const hintId = `${fileId}-hint`;
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
+      <div className="rounded-control border border-marka bg-marka-tint p-3 text-sm text-accent-ink-text">
         <p>
           Status laporan <strong>{report.publicCode}</strong> berubah dari {REPORT_LABELS[report.status]} menjadi{" "}
           <strong>{REPORT_LABELS.SELESAI}</strong>.

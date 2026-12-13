@@ -31,7 +31,7 @@ const inputClass =
 const labelClass = "block text-xs font-semibold text-ink";
 const fieldErrorClass = "mt-1 text-xs font-medium text-bata";
 const submitClass =
-  "inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-medium text-asphalt transition-colors hover:brightness-[0.94] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:brightness-[0.94] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt disabled:cursor-not-allowed disabled:opacity-50";
 
 type FieldErrors = { name?: string; email?: string; password?: string; confirm?: string };
 

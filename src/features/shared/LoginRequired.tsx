@@ -54,7 +54,7 @@ export function LoginRequired({ children }: { children: React.ReactNode }) {
           </p>
           <Link
             to={loginHref}
-            className="mt-5 inline-flex items-center justify-center gap-2 rounded-control bg-asphalt px-5 py-2.5 text-sm font-semibold text-road-white transition-colors hover:bg-asphalt-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+            className="mt-5 inline-flex items-center justify-center gap-2 rounded-control bg-asphalt px-5 py-2.5 text-sm font-semibold text-on-chrome transition-colors hover:bg-asphalt-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
           >
             <Icon name="lock" size={16} /> Masuk
           </Link>

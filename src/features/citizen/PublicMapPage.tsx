@@ -119,7 +119,7 @@ export function PublicMapPage() {
                 <div className="min-w-0 space-y-0.5">
                   <span className="block font-mono text-xs text-ink-muted">{m.publicCode}</span>
                   <Link
-                    className="font-semibold text-ink underline-offset-2 hover:text-asphalt hover:underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+                    className="font-semibold text-ink underline-offset-2 hover:text-primary hover:underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
                     to={ROUTES.reportDetail(m.id)}
                   >
                     {m.title}

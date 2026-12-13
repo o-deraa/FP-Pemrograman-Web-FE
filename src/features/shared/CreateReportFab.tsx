@@ -44,7 +44,7 @@ export function CreateReportFab() {
       to={target}
       aria-label={label}
       title={label}
-      className="fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full border border-marka bg-marka text-asphalt shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt active:scale-95"
+      className="fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full border border-marka bg-marka text-on-accent shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt active:scale-95"
     >
       <Icon name="plus" size={26} strokeWidth={2.25} />
     </Link>

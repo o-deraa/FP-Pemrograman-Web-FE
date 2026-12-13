@@ -12,7 +12,9 @@ import { Status, useApi } from "./useApi";
 const MAX_FILES = 3;
 const MAX_SIZE = 10 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
-const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2";
+// Tokens, not raw palette classes: bg-white with no text colour left the field white-on-white in dark mode.
+const field =
+  "mt-1 block w-full rounded-control border border-border-strong bg-surface p-2 text-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 export function CreateReportPage() {
   const categories = useApi<ApiData<Category[]>>(API_ENDPOINTS.categories);
@@ -181,7 +183,7 @@ export function CreateReportPage() {
         </fieldset>
 
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
-        <button type="submit" disabled={busy} className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50">{busy ? "Mengirim..." : "Kirim laporan"}</button>
+        <button type="submit" disabled={busy} className="rounded-control bg-accent px-4 py-2 font-semibold text-on-accent transition-colors hover:brightness-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Mengirim..." : "Kirim laporan"}</button>
       </form>
     </main>
   );

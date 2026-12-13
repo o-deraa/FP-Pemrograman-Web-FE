@@ -171,12 +171,12 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                 onClick={() => setFilter(tab.id)}
                 className={`inline-flex min-h-9 items-center gap-2 rounded-control border px-3 text-sm whitespace-nowrap transition-colors ${focusRing} ${
                   active
-                    ? "border-asphalt bg-asphalt font-medium text-road-white"
+                    ? "border-asphalt bg-asphalt font-medium text-on-chrome"
                     : "border-transparent text-ink-muted hover:border-rule hover:bg-road-white hover:text-ink"}`}
               >
                 {tab.label}
                 {count !== undefined && (
-                  <span className={`text-xs tabular-nums ${active ? "text-road-white/70" : "text-ink-muted"}`}>{count}</span>
+                  <span className={`text-xs tabular-nums ${active ? "text-on-chrome/70" : "text-ink-muted"}`}>{count}</span>
                 )}
               </button>
             );
@@ -188,7 +188,7 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
             <Icon name="filter" size={15} className="text-ink-muted" />
             Filter lanjutan
             {advancedActive > 0 && (
-              <span className="rounded-full bg-marka px-2 py-0.5 text-xs font-semibold tabular-nums text-asphalt">{advancedActive}</span>
+              <span className="rounded-full bg-marka px-2 py-0.5 text-xs font-semibold tabular-nums text-on-accent">{advancedActive}</span>
             )}
             <Icon name="chevronDown" size={15} className="ml-auto text-ink-muted transition-transform group-open:rotate-180" />
           </summary>
@@ -347,7 +347,7 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
                             <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                               {category ?? "—"}
                               {report.duplicateOfReportId && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-marka bg-marka-tint px-2 py-0.5 text-[11px] font-medium text-asphalt">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-marka bg-marka-tint px-2 py-0.5 text-[11px] font-medium text-accent-ink-text">
                                   <Icon name="alert" size={11} />
                                   Duplikat
                                 </span>

@@ -42,7 +42,7 @@ export function ReportDetailPage() {
       return (
         <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
           <nav aria-label="Breadcrumb" className="text-sm text-ink-muted">
-            <Link to={ROUTES.publicReports} className="text-asphalt underline underline-offset-2 hover:text-road-blue">
+            <Link to={ROUTES.publicReports} className="text-primary underline underline-offset-2 hover:text-road-blue">
               Peta Laporan
             </Link>
             <span aria-hidden="true"> › </span>
@@ -63,7 +63,7 @@ export function ReportDetailPage() {
     return (
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">
         <nav aria-label="Breadcrumb" className="text-sm text-ink-muted">
-          <Link to={ROUTES.publicReports} className="text-asphalt underline underline-offset-2 hover:text-road-blue">
+          <Link to={ROUTES.publicReports} className="text-primary underline underline-offset-2 hover:text-road-blue">
             Peta Laporan
           </Link>
           <span aria-hidden="true"> › </span>

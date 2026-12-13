@@ -89,7 +89,7 @@ function ParkingPopup({ location, count }: { location: ParkingLocation; count: n
       {count > 0 && <p className="text-xs text-ink-muted">{count} laporan tayang</p>}
       <Link
         to={`${ROUTES.publicReports}?locationId=${encodeURIComponent(location.id)}`}
-        className="inline-block text-xs font-medium text-asphalt underline underline-offset-2 hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+        className="inline-block text-xs font-medium text-primary underline underline-offset-2 hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
       >
         Lihat laporan
       </Link>

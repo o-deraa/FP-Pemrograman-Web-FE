@@ -29,7 +29,7 @@ export function ActiveBadge({ isActive }: { isActive: boolean }) {
       Aktif
     </span>
   ) : (
-    <span className={`${CHIP_BASE} border-concrete bg-transparent text-asphalt`}>
+    <span className={`${CHIP_BASE} border-concrete bg-transparent text-primary`}>
       <Icon name="pause" size={13} className="shrink-0" />
       Nonaktif
     </span>
@@ -51,7 +51,7 @@ export function CardStatusBadge({ status }: { status: CardStatus | null }) {
   }
   const label = status === "DIBEKUKAN" ? "Dibekukan" : "Dicabut";
   return (
-    <span className={`${CHIP_BASE} border-marka bg-marka-tint text-asphalt`}>
+    <span className={`${CHIP_BASE} border-marka bg-marka-tint text-accent-ink-text`}>
       <Icon name="alert" size={13} className="shrink-0" />
       {label}
     </span>
@@ -62,7 +62,7 @@ export function CardStatusBadge({ status }: { status: CardStatus | null }) {
   return (
     <span
       className={`inline-flex items-center rounded-control border px-1.5 py-0.5 font-mono text-[11px] font-medium tracking-wide uppercase ${
-        onDark ? "border-road-white/30 text-road-white/80" : "border-rule text-ink-muted"
+        onDark ? "border-road-white/30 text-on-chrome/80" : "border-rule text-ink-muted"
       }`}
     >
       {children}

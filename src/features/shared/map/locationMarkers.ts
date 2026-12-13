@@ -11,16 +11,17 @@ export function parkingLocationIcon({ count = 0, selected = false }: { count?: n
   const cached = cache.get(key);
   if (cached) return cached;
 
+  // Token vars, not literals: the P marker must follow the theme like everything else.
   const ring = selected
-    ? "box-shadow: 0 0 0 2px #f5c400, 0 0 0 6px rgba(245, 196, 0, 0.35);"
-    : "box-shadow: 0 0 0 1px rgba(28, 30, 33, 0.18);";
+    ? "box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent);"
+    : "box-shadow: 0 0 0 1px var(--border-strong);";
   const badge =
     count > 0
-      ? `<span style="position:absolute;top:0;right:0;display:flex;min-width:16px;height:16px;align-items:center;justify-content:center;border-radius:999px;background:#f5c400;color:#1c1e21;font-size:10px;font-weight:700;line-height:1;padding:0 3px;border:1px solid #ffffff">${count}</span>`
+      ? `<span style="position:absolute;top:0;right:0;display:flex;min-width:16px;height:16px;align-items:center;justify-content:center;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;line-height:1;padding:0 3px;border:1px solid var(--bg-surface)">${count}</span>`
       : "";
 
   const html = `<span style="position:relative;display:flex;width:44px;height:44px;align-items:center;justify-content:center">
-    <span style="display:flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:4px;background:#2f5d8a;color:#ffffff;font-weight:700;font-size:15px;line-height:1;${ring}">P</span>
+    <span style="display:flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:4px;background:var(--p-marker-fill);color:var(--p-marker-ink);font-weight:700;font-size:15px;line-height:1;${ring}">P</span>
     ${badge}
   </span>`;
 

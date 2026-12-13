@@ -20,14 +20,14 @@ export function AdminBreadcrumb({ items }: { items: AdminCrumb[] }) {
             {crumb.path ? (
               <Link
                 to={`${crumb.path}${crumb.path === ADMIN_PATHS.reports && queueSearch ? queueSearch : ""}`}
-                className={`truncate text-road-white/70 underline decoration-road-white/30 decoration-1 underline-offset-4 hover:text-road-white hover:decoration-road-white ${focusRingOnDark}`}
+                className={`truncate text-on-chrome/70 underline decoration-road-white/30 decoration-1 underline-offset-4 hover:text-on-chrome hover:decoration-road-white ${focusRingOnDark}`}
               >
                 {crumb.label}
               </Link>
             ) : (
-              <span className="truncate text-road-white/70">{crumb.label}</span>
+              <span className="truncate text-on-chrome/70">{crumb.label}</span>
             )}
-            <span aria-hidden="true" className="text-road-white/30">/</span>
+            <span aria-hidden="true" className="text-on-chrome/30">/</span>
           </li>
         ))}
       </ol>

@@ -8,7 +8,7 @@ import type { Team } from "../../../../types/api";
 export function TeamDeactivationNote({ team }: { team: Team }) {
   const active = team.activeAssignmentCount;
   return (
-    <div className="mt-3 rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
+    <div className="mt-3 rounded-control border border-marka bg-marka-tint p-3 text-sm text-accent-ink-text">
       {active !== undefined && active > 0 ? (
         <p>
           Tim ini masih memiliki <strong>{active} penugasan aktif</strong>. Penugasan tetap tercatat dan

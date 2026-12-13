@@ -210,7 +210,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className={`rounded-control border p-3 text-sm ${rejecting ? "border-marka bg-marka-tint text-asphalt" : "border-rule bg-road-white text-ink"}`}>
+      <div className={`rounded-control border p-3 text-sm ${rejecting ? "border-marka bg-marka-tint text-accent-ink-text" : "border-rule bg-road-white text-ink"}`}>
         {consequence[action]}
       </div>
       {action === "reject" && (

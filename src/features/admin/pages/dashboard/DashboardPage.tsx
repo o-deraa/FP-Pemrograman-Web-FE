@@ -127,7 +127,7 @@ function DashboardContent({ gateway }: { gateway: AdminGateway }) {
           <Icon name="filter" size={16} className="text-ink-muted" />
           Filter
           {activeFilters > 0 && (
-            <span className="rounded-full bg-marka px-2 py-0.5 text-xs font-semibold tabular-nums text-asphalt">
+            <span className="rounded-full bg-marka px-2 py-0.5 text-xs font-semibold tabular-nums text-on-accent">
               {activeFilters}
             </span>
           )}
@@ -168,7 +168,7 @@ function DashboardContent({ gateway }: { gateway: AdminGateway }) {
       {dashboard.status === "success" && dashboard.data && (
         <>
           {dashboard.error !== undefined && (
-            <p role="alert" className="rounded-card border border-marka bg-marka-tint p-4 text-sm wrap-anywhere text-asphalt">
+            <p role="alert" className="rounded-card border border-marka bg-marka-tint p-4 text-sm wrap-anywhere text-accent-ink-text">
               Gagal memperbarui angka: {describeAdminError(dashboard.error).message} Angka di bawah adalah hasil terakhir.
             </p>
           )}

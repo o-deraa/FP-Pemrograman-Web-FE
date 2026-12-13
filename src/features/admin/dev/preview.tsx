@@ -119,7 +119,7 @@ interface ToolbarProps {
 function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onApiChange }: ToolbarProps) {
   const { pathname } = useLocation();
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b-4 border-marka bg-asphalt px-4 py-2 text-xs text-road-white">
+    <div className="flex flex-wrap items-center gap-2 border-b-4 border-marka bg-asphalt px-4 py-2 text-xs text-on-chrome">
       <strong>PREVIEW DEV · MOCK</strong>
       <label className="flex items-center gap-1">
         Skenario

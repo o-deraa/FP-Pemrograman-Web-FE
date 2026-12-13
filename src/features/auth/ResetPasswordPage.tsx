@@ -121,7 +121,7 @@ export function ResetPasswordPage() {
           </div>
           <Link
             to={ROUTES.forgotPassword}
-            className="mt-4 inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-medium text-asphalt"
+            className="mt-4 inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-medium text-primary"
           >
             Minta tautan baru
           </Link>
@@ -183,7 +183,7 @@ export function ResetPasswordPage() {
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-medium text-asphalt transition-colors hover:brightness-[0.94] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center rounded-control border border-marka bg-marka px-4 py-2 text-sm font-medium text-primary transition-colors hover:brightness-[0.94] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? "Memproses…" : "Atur ulang kata sandi"}
           </button>

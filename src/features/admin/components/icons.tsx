@@ -12,7 +12,8 @@ export type IconName =
   | "filter" | "lock" | "image" | "search" | "arrowLeft"
   | "grid" | "list" | "store" | "users" | "panelLeft"
   | "info" | "minusCircle"
-  | "plus" | "user";
+  | "plus" | "user"
+  | "sun";
 
 export const PATHS: Record<IconName, ReactElement> = {
   inbox: <><path d="M4 13h4l1.5 3h5L16 13h4" /><path d="M5 5h14l1 8v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4l1-8Z" /></>,
@@ -49,6 +50,7 @@ export const PATHS: Record<IconName, ReactElement> = {
   minusCircle: <><circle cx="12" cy="12" r="8" /><path d="M8.5 12h7" /></>,
   plus: <><path d="M12 5.5v13M5.5 12h13" /></>,
   user: <><circle cx="12" cy="8" r="3.4" /><path d="M5.2 20c0-3.4 3-5.9 6.8-5.9s6.8 2.5 6.8 5.9" /></>,
+  sun: <><circle cx="12" cy="12" r="4.2" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>,
 };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {

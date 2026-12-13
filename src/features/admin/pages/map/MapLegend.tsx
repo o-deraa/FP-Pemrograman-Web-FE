@@ -31,7 +31,7 @@ export function MapLegend() {
             </li>
           ))}
           <li className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="grid h-4 min-w-4 place-items-center rounded-full border border-asphalt bg-marka px-0.5 text-[8px] font-bold text-asphalt">2</span>
+            <span aria-hidden="true" className="grid h-4 min-w-4 place-items-center rounded-full border border-border-strong bg-marka px-0.5 text-[8px] font-bold text-on-accent">2</span>
             Titik bertumpuk
           </li>
         </ul>
