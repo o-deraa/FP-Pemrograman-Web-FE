@@ -5,6 +5,7 @@ import { PUBLICATION_LOCKED_TEXT } from "../reports/publicationRules";
 export interface MarkerNames {
   categories: ReadonlyMap<string, string>;
   teams: ReadonlyMap<string, string>;
+  locations: ReadonlyMap<string, string>;
 }
 
 export const categoryText = (marker: AdminReportMarker, names: MarkerNames) =>
@@ -14,6 +15,15 @@ export const categoryText = (marker: AdminReportMarker, names: MarkerNames) =>
 export function teamText(marker: AdminReportMarker, names: MarkerNames): string {
   if (!marker.teamId) return "Tidak ada penugasan aktif";
   return `Salah satu tim: ${names.teams.get(marker.teamId) ?? "nama tidak tersedia"}`;
+}
+
+/**
+ * The parking location a report links to. A report may link none, and a linked one may be
+ * missing from the loaded page of master data; neither hides the point.
+ */
+export function locationText(marker: AdminReportMarker, names: MarkerNames): string {
+  if (!marker.locationId) return "Tidak menautkan lokasi parkir";
+  return names.locations.get(marker.locationId) ?? "Nama lokasi tidak tersedia";
 }
 
 /** Same rule as the public map: approved, and a status that may be published. */

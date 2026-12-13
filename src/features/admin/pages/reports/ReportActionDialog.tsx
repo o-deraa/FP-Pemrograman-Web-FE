@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiRequestError } from "../../../../api/client";
 import { REJECTION_REASONS, REPORT_LABELS, type RejectionReason } from "../../../../constants/domain";
-import type { AdminReportDetail, Id, PublicReportSummary } from "../../../../types/api";
+import type { AdminReportDetail, AdminReportSummary, Id, PublicReportSummary } from "../../../../types/api";
 import type { AdminGateway } from "../../api/gateway";
 import type { ReportDecisionBody } from "../../api/types";
 import { AdminDialog } from "../../components/AdminDialog";
@@ -80,7 +80,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
   const [noteInput, setNoteInput] = useState("");
   const [reason, setReason] = useState<Exclude<RejectionReason, "DUPLIKAT"> | "">("");
   const [errors, setErrors] = useState<{ note?: string; reason?: string; canonical?: string }>({});
-  const [canonical, setCanonical] = useState<PublicReportSummary | null>(null);
+  const [canonical, setCanonical] = useState<PublicReportSummary | AdminReportSummary | null>(null);
   // Canonical reports the server refused in this dialog; they cannot be picked again.
   const [rejectedIds, setRejectedIds] = useState<ReadonlySet<Id>>(new Set());
   const [requestError, setRequestError] = useState<unknown>(null);
@@ -181,7 +181,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
           {to} adalah status akhir dalam alur laporan: tidak ada tahap lanjutan dan tidak ada jalan kembali ke {from}.
         </p>
         <p className="mt-2">
-          Menolak berarti laporan tidak ditindaklanjuti. Ini bukan putusan bahwa juru parkir bersalah atau tidak bersalah.
+          Menolak berarti laporan tidak ditindaklanjuti lebih lanjut.
         </p>
         <p className="mt-2">Untuk laporan duplikat, gunakan "Tolak sebagai duplikat".</p>
       </>
@@ -194,8 +194,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
           tidak ada tahap lanjutan dan tidak ada jalan kembali ke {from}.
         </p>
         <p className="mt-2">
-          Menolak sebagai duplikat berarti kejadiannya sudah ditangani lewat laporan kanonis. Ini bukan putusan bahwa juru
-          parkir bersalah atau tidak bersalah.
+          Menolak sebagai duplikat berarti kejadiannya sudah ditangani lewat laporan kanonis.
         </p>
       </>
     ),
@@ -211,7 +210,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
 
   return (
     <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <div className={`rounded-lg border p-3 text-sm ${rejecting ? "border-amber-300 bg-amber-50 text-amber-950" : "border-slate-200 bg-slate-50 text-slate-800"}`}>
+      <div className={`rounded-control border p-3 text-sm ${rejecting ? "border-marka bg-marka-tint text-asphalt" : "border-rule bg-road-white text-ink"}`}>
         {consequence[action]}
       </div>
       {action === "reject" && (
@@ -245,7 +244,7 @@ function ActionForm({ action, report, gateway, onPendingChange, onClose, onDone,
               setErrors((e) => ({ ...e, canonical: undefined }));
             }}
           />
-          <p role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
+          <p role="status" className="rounded-control bg-road-white p-3 text-sm text-ink">
             {canonical
               ? <>Laporan kanonis terpilih: <strong>{canonical.publicCode}</strong> ({canonical.title})</>
               : "Belum ada laporan kanonis yang dipilih."}

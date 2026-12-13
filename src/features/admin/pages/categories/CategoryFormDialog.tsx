@@ -31,7 +31,7 @@ export function diffCategory(category: Category, name: string, isActive: boolean
 export function CategoryFormDialog({ target, existing, onClose, onSubmitCreate, onSubmitUpdate }: CategoryFormDialogProps) {
   const title = target?.mode === "edit" ? "Ubah kategori" : "Tambah kategori";
   return (
-    <AdminDialog open={target !== null} title={title} onClose={onClose}>
+    <AdminDialog open={target !== null} title={title} onClose={onClose} variant="drawer">
       {target && (
         <CategoryForm
           key={target.mode === "edit" ? target.category.id : "create"}
@@ -96,9 +96,9 @@ function CategoryForm({
           hint="Menonaktifkan tidak menghapus kategori dan tidak memutus laporan lama. Kategori nonaktif tidak ditawarkan di form laporan masyarakat."
         />
       ) : (
-        <p className="text-xs text-slate-600">Status awal kategori baru ditentukan oleh server.</p>
+        <p className="text-xs text-ink-muted">Status awal kategori baru ditentukan oleh server.</p>
       )}
-      {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}
+      {unchanged && <p className="text-sm text-ink">Belum ada perubahan untuk disimpan.</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" className={buttonClass.secondary} onClick={onClose}>Batal</button>
         <button type="submit" className={buttonClass.primary} disabled={unchanged}>

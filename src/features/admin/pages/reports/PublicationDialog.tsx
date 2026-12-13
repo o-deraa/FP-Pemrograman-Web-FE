@@ -35,7 +35,7 @@ interface PublicationDialogProps {
 export function PublicationDialog({ open, report, gateway, onClose, onDone, onConflict }: PublicationDialogProps) {
   const [pending, setPending] = useState(false);
   return (
-    <AdminDialog open={open} title="Atur publikasi" onClose={onClose} dismissible={!pending}>
+    <AdminDialog open={open} title="Atur publikasi" onClose={onClose} dismissible={!pending} variant="wide">
       <PublicationFormBody
         report={report}
         gateway={gateway}
@@ -114,100 +114,114 @@ function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-slate-700">
-        Laporan <strong>{report.publicCode}</strong>. Perubahan publikasi tidak mengubah status laporan.
-      </p>
-
-      <div>
-        <label className="flex items-start gap-2 text-sm font-medium text-slate-800">
-          <input
-            type="checkbox"
-            checked={form.publishLocation}
-            disabled={pending}
-            aria-describedby={`${pointId}-hint`}
-            onChange={(event) => setForm((f) => ({ ...f, publishLocation: event.target.checked }))}
-            className={`mt-0.5 h-4 w-4 shrink-0 accent-teal-700 ${focusRing}`}
-          />
-          Tampilkan titik lokasi persis ke publik
-        </label>
-        <p id={`${pointId}-hint`} className="mt-1 pl-6 text-xs text-slate-600">
-          Koordinat kejadian: <span className="tabular-nums">{report.latitude}, {report.longitude}</span>
-        </p>
-        {report.publishLocation && !form.publishLocation && (
-          <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm text-amber-950">
-            Titik lokasi akan ditarik dari tampilan publik setelah disimpan. Koordinat asli tidak berubah.
+    <form noValidate onSubmit={handleSubmit} className="flex max-h-[90vh] flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-rule px-6 py-4">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-ink">Atur publikasi</h2>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Laporan <span className="font-mono">{report.publicCode}</span> · status laporan tidak berubah
           </p>
-        )}
+        </div>
       </div>
 
-      <div>
-        <p className="mb-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-          Teks ini tampil ke publik. Tulis hasil suntingan Anda, jangan menyalin uraian asli. Jangan memuat identitas
-          pelapor, NIK, alamat rumah, nomor pribadi, atau riwayat tuduhan terhadap seseorang. Laporan tetap berlabel
-          dugaan pelanggaran.
-        </p>
-        <TextAreaField
-          label="Teks publik"
-          rows={6}
-          value={form.text}
-          disabled={pending}
-          error={errors.text}
-          hint={`Opsional, maksimal ${PUBLIC_TEXT_MAX} karakter (sekarang ${textLength}). Kosongkan untuk tidak menampilkan teks.`}
-          onChange={(text) => {
-            setForm((f) => ({ ...f, text }));
-            setErrors((e) => ({ ...e, text: undefined }));
-          }}
-        />
-        {changes.publicDescription === null && (
-          <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm text-amber-950">
-            Teks publik akan ditarik setelah disimpan.
-          </p>
-        )}
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-7">
+            <div>
+              <label className="flex items-start gap-2 text-sm font-medium text-ink">
+                <input
+                  type="checkbox"
+                  checked={form.publishLocation}
+                  disabled={pending}
+                  aria-describedby={`${pointId}-hint`}
+                  onChange={(event) => setForm((f) => ({ ...f, publishLocation: event.target.checked }))}
+                  className={`mt-0.5 h-4 w-4 shrink-0 accent-asphalt ${focusRing}`}
+                />
+                Tampilkan titik lokasi persis ke publik
+              </label>
+              <p id={`${pointId}-hint`} className="mt-1 pl-6 text-xs text-ink-muted">
+                Koordinat kejadian: <span className="tabular-nums">{report.latitude}, {report.longitude}</span>
+              </p>
+              {report.publishLocation && !form.publishLocation && (
+                <p className="mt-2 rounded-control border border-marka bg-marka-tint px-3 py-2 text-sm text-asphalt">
+                  Titik lokasi akan ditarik dari tampilan publik setelah disimpan. Koordinat asli tidak berubah.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <p className="mb-3 rounded-control border border-marka bg-marka-tint px-3 py-2 text-xs text-asphalt">
+                Teks ini tampil ke publik. Jangan memuat identitas pelapor, NIK, alamat, atau nomor pribadi.
+              </p>
+              <TextAreaField
+                label="Teks publik"
+                rows={8}
+                value={form.text}
+                disabled={pending}
+                error={errors.text}
+                hint={`Opsional, maksimal ${PUBLIC_TEXT_MAX} karakter (sekarang ${textLength}). Kosongkan untuk tidak menampilkan teks.`}
+                onChange={(text) => {
+                  setForm((f) => ({ ...f, text }));
+                  setErrors((e) => ({ ...e, text: undefined }));
+                }}
+              />
+              {changes.publicDescription === null && (
+                <p className="mt-2 rounded-control border border-marka bg-marka-tint px-3 py-2 text-sm text-asphalt">
+                  Teks publik akan ditarik setelah disimpan.
+                </p>
+              )}
+            </div>
+
+            <TextAreaField
+              label="Alasan perubahan"
+              required
+              value={reason}
+              disabled={pending}
+              error={errors.reason}
+              hint={`Wajib, maksimal ${REASON_MAX} karakter. Dicatat di audit log, tidak tampil ke publik.`}
+              onChange={(value) => {
+                setReason(value);
+                setErrors((e) => ({ ...e, reason: undefined }));
+              }}
+            />
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-0">
+              <PublicationPreview
+                report={report}
+                publishLocation={form.publishLocation}
+                publicDescription={changes.publicDescription !== undefined ? changes.publicDescription : (report.publicDescription ?? null)}
+                hasChanges={summary.length > 0}
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <TextAreaField
-        label="Alasan perubahan"
-        required
-        value={reason}
-        disabled={pending}
-        error={errors.reason}
-        hint={`Wajib, maksimal ${REASON_MAX} karakter. Dicatat di audit log, tidak tampil ke publik.`}
-        onChange={(value) => {
-          setReason(value);
-          setErrors((e) => ({ ...e, reason: undefined }));
-        }}
-      />
-
-      <PublicationPreview
-        report={report}
-        publishLocation={form.publishLocation}
-        publicDescription={changes.publicDescription !== undefined ? changes.publicDescription : (report.publicDescription ?? null)}
-        hasChanges={summary.length > 0}
-      />
-
-      <div role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
-        {summary.length === 0 ? "Belum ada perubahan." : (
-          <>
-            <p className="font-semibold">Yang akan disimpan:</p>
-            <ul className="mt-1 list-disc pl-5">
-              {summary.map((line) => <li key={line}>{line}</li>)}
-            </ul>
-          </>
-        )}
-      </div>
-
-      {requestError !== null && <InlineAlert error={requestError} />}
-      <div className="flex flex-wrap justify-end gap-2 pt-2">
-        <button type="button" className={buttonClass.secondary} onClick={onClose} disabled={pending}>Batal</button>
-        <button
-          type="submit"
-          className={buttonClass.primary}
-          disabled={pending || summary.length === 0}
-          aria-busy={pending || undefined}
-        >
-          {pending ? "Menyimpan…" : "Simpan publikasi"}
-        </button>
+      <div className="shrink-0 border-t border-rule bg-surface px-6 py-4">
+        <div role="status" className="mb-3 text-xs text-ink-muted">
+          {summary.length === 0 ? "Belum ada perubahan." : (
+            <>
+              <p className="font-semibold text-ink">Yang akan disimpan:</p>
+              <ul className="mt-1 list-disc pl-5">
+                {summary.map((line) => <li key={line}>{line}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+        {requestError !== null && <div className="mb-3"><InlineAlert error={requestError} /></div>}
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className={buttonClass.secondary} onClick={onClose} disabled={pending}>Batal</button>
+          <button
+            type="submit"
+            className={buttonClass.primary}
+            disabled={pending || summary.length === 0}
+            aria-busy={pending || undefined}
+          >
+            {pending ? "Menyimpan…" : "Simpan publikasi"}
+          </button>
+        </div>
       </div>
     </form>
   );

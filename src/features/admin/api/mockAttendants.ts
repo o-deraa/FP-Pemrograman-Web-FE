@@ -101,7 +101,7 @@ export function createMockAttendants(respond: MockRespond, refs: MockAttendantRe
 
   function requireAttendant(id: string): Attendant {
     const found = attendants.find((a) => a.id === id);
-    if (!found) throw notFound("Jukir tidak ditemukan.");
+    if (!found) throw notFound("Juru parkir tidak ditemukan.");
     return found;
   }
 
@@ -147,11 +147,11 @@ export function createMockAttendants(respond: MockRespond, refs: MockAttendantRe
     create: async (body: CreateAttendantBody, options) => respond("write", options, () => {
       const code = body.code.trim().toUpperCase();
       const name = body.name.trim();
-      if (code === "") throw invalid("code", "Kode jukir wajib diisi.");
+      if (code === "") throw invalid("code", "Kode juru parkir wajib diisi.");
       if (code.length > 64) throw invalid("code", "Kode maksimal 64 karakter.");
       if (name.length < 2) throw invalid("name", "Nama minimal 2 karakter.");
       if (name.length > 120) throw invalid("name", "Nama maksimal 120 karakter.");
-      if (attendants.some((a) => a.code === code)) throw conflict(`Kode jukir ${code} sudah dipakai.`);
+      if (attendants.some((a) => a.code === code)) throw conflict(`Kode juru parkir ${code} sudah dipakai.`);
       const created: Attendant = {
         id: crypto.randomUUID(), code, name, isActive: true, cardStatus: null, currentLocations: [], sourceType: "SIMULASI",
       };
@@ -232,7 +232,7 @@ export function createMockAttendants(respond: MockRespond, refs: MockAttendantRe
 
     createPlacement: async (id, body: CreatePlacementBody, options) => respond("write", options, () => {
       const attendant = requireAttendant(id);
-      if (!attendant.isActive) throw conflict("Jukir nonaktif tidak dapat ditempatkan.");
+      if (!attendant.isActive) throw conflict("Juru parkir nonaktif tidak dapat ditempatkan.");
       const location = refs.locations.find((l) => l.id === body.locationId);
       if (!location) throw notFound("Lokasi tidak ditemukan.");
       if (location.status !== "RESMI_AKTIF") throw conflict("Lokasi tidak berstatus RESMI_AKTIF.");
@@ -240,7 +240,7 @@ export function createMockAttendants(respond: MockRespond, refs: MockAttendantRe
       const day = body.startAt.slice(0, 10);
       const covers = cards.some((c) => c.attendantId === id && c.status === "AKTIF"
         && c.validFrom <= day && day <= c.validUntil);
-      if (!covers) throw conflict("Jukir tidak memiliki KTA aktif yang berlaku pada startAt.");
+      if (!covers) throw conflict("Juru parkir tidak memiliki KTA aktif yang berlaku pada startAt.");
       const overlaps = placements.some((p) => p.attendantId === id
         && (p.endAt == null || new Date(p.endAt) > new Date(body.startAt)));
       if (overlaps) throw conflict("Penempatan bertumpang tindih dengan penempatan lain.");

@@ -1,6 +1,9 @@
 import { useCallback, useId, useState } from "react";
 import type { ReportStatus } from "../../../../constants/domain";
-import type { AdminReportDetail, Id, PublicReportSummary } from "../../../../types/api";
+import type { AdminReportDetail, AdminReportSummary, Id, PublicReportSummary } from "../../../../types/api";
+/** The queue search returns admin rows; only the public fields are read here. */
+/** The queue search returns admin rows; only the public fields are read here. */
+type CandidateSummary = PublicReportSummary | AdminReportSummary;
 import type { AdminGateway } from "../../api/gateway";
 import { ApiErrorState, LoadingState } from "../../components/states";
 import { buttonClass, focusRing } from "../../components/ui";
@@ -16,7 +19,7 @@ const SEARCH_LIMIT = 10;
  * Why a report cannot be the canonical one, or `null` when the contract allows it:
  * not the report itself, an eligible status, and not a duplicate of another report.
  */
-export function canonicalProblem(candidate: PublicReportSummary, reportId: Id, rejectedIds: ReadonlySet<Id>): string | null {
+export function canonicalProblem(candidate: CandidateSummary, reportId: Id, rejectedIds: ReadonlySet<Id>): string | null {
   if (candidate.id === reportId) return "Laporan ini sendiri";
   if (rejectedIds.has(candidate.id)) return "Ditolak server sebagai laporan kanonis";
   if (!CANONICAL_STATUSES.includes(candidate.status)) return "Status belum terverifikasi";
@@ -27,8 +30,8 @@ export function canonicalProblem(candidate: PublicReportSummary, reportId: Id, r
 interface DuplicatePickerProps {
   report: AdminReportDetail;
   gateway: AdminGateway;
-  selected: PublicReportSummary | null;
-  onSelect: (candidate: PublicReportSummary) => void;
+  selected: CandidateSummary | null;
+  onSelect: (candidate: CandidateSummary) => void;
   /** Ids the server refused with INVALID_CANONICAL_REPORT during this dialog. */
   rejectedIds: ReadonlySet<Id>;
   disabled: boolean;
@@ -69,31 +72,31 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
     setSearchTerm(term);
   }
 
-  const option = (candidate: PublicReportSummary) => {
+  const option = (candidate: CandidateSummary) => {
     const problem = canonicalProblem(candidate, report.id, rejectedIds);
     const sameCategory = candidate.categoryId === report.categoryId;
     const inputId = `${groupName}-${candidate.id}`;
     return (
-      <li key={candidate.id} className={`rounded-lg border p-3 ${selected?.id === candidate.id ? "border-teal-600 bg-teal-50" : "border-slate-200 bg-white"}`}>
+      <li key={candidate.id} className={`rounded-control border p-3 ${selected?.id === candidate.id ? "border-asphalt bg-marka-tint" : "border-rule bg-surface"}`}>
         <div className="flex items-start gap-3">
           <input
             id={inputId}
             type="radio"
             name={groupName}
-            className={`mt-1 h-4 w-4 shrink-0 accent-teal-700 ${focusRing}`}
+            className={`mt-1 h-4 w-4 shrink-0 accent-asphalt ${focusRing}`}
             checked={selected?.id === candidate.id}
             disabled={disabled || problem !== null}
             onChange={() => onSelect(candidate)}
           />
           <label htmlFor={inputId} className="min-w-0 flex-1 text-sm">
-            <span className="block wrap-anywhere font-medium text-slate-900">{candidate.title}</span>
-            <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <span className="block wrap-anywhere font-medium text-ink">{candidate.title}</span>
+            <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
               <span>{candidate.publicCode}</span>
               <ReportStatusBadge status={candidate.status} />
               <span>Kejadian {formatDateTime(candidate.occurredAt)}</span>
             </span>
-            {sameCategory && <span className="mt-1 block text-xs text-slate-700">Kecocokan: kategori sama</span>}
-            {problem && <span className="mt-1 block text-xs font-medium text-red-700">Tidak dapat dipilih: {problem}</span>}
+            {sameCategory && <span className="mt-1 block text-xs text-ink">Kecocokan: kategori sama</span>}
+            {problem && <span className="mt-1 block text-xs font-medium text-bata">Tidak dapat dipilih: {problem}</span>}
           </label>
         </div>
       </li>
@@ -104,24 +107,24 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
 
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="space-y-3">
-      <legend className="text-sm font-medium text-slate-800">
-        Laporan kanonis <span className="text-red-700" aria-hidden="true">*</span>
+      <legend className="text-sm font-medium text-ink">
+        Laporan kanonis <span className="text-bata" aria-hidden="true">*</span>
       </legend>
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-ink-muted">
         Laporan kanonis adalah laporan pertama yang sudah diverifikasi untuk kejadian yang sama (status Terverifikasi,
         Ditugaskan, Ditindaklanjuti, atau Selesai, dan bukan duplikat). Kandidat di bawah hanya saran dari server; periksa
         bahwa kejadiannya memang sama. Kejadian baru di lokasi yang sama bukan duplikat.
       </p>
-      {error && <p id={errorId} className="text-sm font-medium text-red-700">{error}</p>}
+      {error && <p id={errorId} className="text-sm font-medium text-bata">{error}</p>}
 
       <section aria-label="Kandidat dari server">
-        <h3 className="mb-2 text-sm font-semibold text-slate-900">Kandidat dari server</h3>
+        <h3 className="mb-2 text-sm font-semibold text-ink">Kandidat dari server</h3>
         {candidates.status === "loading" && <LoadingState label="Memuat kandidat duplikat…" headingLevel={3} />}
         {candidates.status === "error" && <ApiErrorState error={candidates.error} onRetry={candidates.reload} headingLevel={3} />}
         {candidates.status === "success" && candidates.data && (
           candidates.data.data.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-sm text-slate-700">
-              Server tidak menemukan kandidat laporan kanonis untuk laporan ini. Jika Anda yakin ini duplikat,
+            <p className="rounded-control border border-dashed border-concrete bg-road-white p-3 text-sm text-ink-muted">
+              Tidak ada kandidat laporan kanonis untuk laporan ini. Jika Anda yakin ini duplikat,
               cari laporan kanonisnya dengan kode di bawah. Jika tidak ada, gunakan alasan penolakan lain.
             </p>
           ) : <ul className="space-y-2">{candidates.data.data.map(option)}</ul>
@@ -129,7 +132,7 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
       </section>
 
       <section aria-label="Cari laporan kanonis">
-        <h3 className="mb-2 text-sm font-semibold text-slate-900">Cari berdasarkan kode</h3>
+        <h3 className="mb-2 text-sm font-semibold text-ink">Cari berdasarkan kode</h3>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="sr-only" htmlFor={`${groupName}-search`}>Kode atau judul laporan kanonis</label>
           <input
@@ -142,12 +145,12 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
             onKeyDown={(event) => {
               if (event.key === "Enter") submitSearch(event);
             }}
-            className={`block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm ${focusRing}`}
+            className={`block w-full rounded-control border border-concrete bg-surface px-3 py-2 text-sm ${focusRing}`}
           />
           <button type="button" className={buttonClass.secondary} disabled={disabled} onClick={submitSearch}>Cari</button>
         </div>
-        <p className="mt-1 text-xs text-slate-600">Hanya laporan berstatus Terverifikasi, Ditugaskan, Ditindaklanjuti, atau Selesai yang dicari.</p>
-        {searchError && <p className="mt-1 text-sm font-medium text-red-700">{searchError}</p>}
+        <p className="mt-1 text-xs text-ink-muted">Hanya laporan berstatus Terverifikasi, Ditugaskan, Ditindaklanjuti, atau Selesai yang dicari.</p>
+        {searchError && <p className="mt-1 text-sm font-medium text-bata">{searchError}</p>}
         {searchTerm !== null && (
           <div className="mt-2">
             {/* While a new search runs, the old results are hidden: they belong to the previous term. */}
@@ -155,12 +158,12 @@ export function DuplicatePicker({ report, gateway, selected, onSelect, rejectedI
             {search.status === "error" && <ApiErrorState error={search.error} onRetry={search.reload} headingLevel={3} />}
             {search.status === "success" && !search.refreshing && (
               searchItems.length === 0
-                ? <p className="text-sm text-slate-700">Tidak ada laporan berstatus terverifikasi atau sesudahnya yang cocok dengan "{searchTerm}".</p>
+                ? <p className="text-sm text-ink">Tidak ada laporan berstatus terverifikasi atau sesudahnya yang cocok dengan "{searchTerm}".</p>
                 : (
                   <>
                     <ul className="space-y-2">{searchItems.map(option)}</ul>
                     {(search.data?.meta.pagination.total ?? 0) > SEARCH_LIMIT && (
-                      <p className="mt-1 text-xs text-slate-600">Menampilkan {SEARCH_LIMIT} hasil pertama. Perjelas kode laporan.</p>
+                      <p className="mt-1 text-xs text-ink-muted">Menampilkan {SEARCH_LIMIT} hasil pertama. Perjelas kode laporan.</p>
                     )}
                   </>
                 )

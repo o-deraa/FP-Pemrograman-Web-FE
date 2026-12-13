@@ -18,21 +18,19 @@ export function LocationStatusHelp() {
   return (
     <>
       <span className="block">
-        <strong>{LOCATION_STATUS_LABELS.RESMI_AKTIF}</strong>: lokasi sudah disahkan (dalam data simulasi) dan
-        bisa dipakai untuk penempatan juru parkir.
+        <strong>{LOCATION_STATUS_LABELS.RESMI_AKTIF}</strong>: boleh dipakai untuk penempatan.
       </span>
       <span className="mt-1 block">
-        <strong>{LOCATION_STATUS_LABELS.MENUNGGU_VERIFIKASI}</strong>: lokasi sudah tercatat tetapi belum disahkan.
-        Belum bisa dipakai untuk penempatan, dan verifikasi juru parkir di sini menampilkan lokasi tidak aktif.
+        <strong>{LOCATION_STATUS_LABELS.MENUNGGU_VERIFIKASI}</strong>: belum bisa dipakai penempatan.
       </span>
     </>
   );
 }
 
 const BADGE_CLASS: Record<LocationStatus, string> = {
-  RESMI_AKTIF: "bg-emerald-100 text-emerald-900",
-  MENUNGGU_VERIFIKASI: "bg-amber-100 text-amber-900",
-  NONAKTIF: "bg-slate-200 text-slate-700",
+  RESMI_AKTIF: "border border-mangrove text-mangrove",
+  MENUNGGU_VERIFIKASI: "border border-marka bg-marka-tint text-asphalt",
+  NONAKTIF: "border border-concrete text-ink",
 };
 
 export function LocationStatusBadge({ status }: { status: LocationStatus }) {
@@ -46,7 +44,7 @@ export function LocationStatusBadge({ status }: { status: LocationStatus }) {
 /** Shown in every confirmation that sets a location to NONAKTIF. */
 export function LocationDeactivationNote() {
   return (
-    <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-950">
+    <div className="mt-3 rounded-control border border-marka bg-marka-tint p-3 text-asphalt">
       <p>
         Lokasi <strong>tidak dihapus</strong>, hanya berstatus Nonaktif. Riwayat laporan dan
         riwayat penempatan juru parkir di lokasi ini tidak terhapus.

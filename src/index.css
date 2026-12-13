@@ -1,2 +1,101 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss";
-body { background:#f8fafc; color:#0f172a; font-family:system-ui, sans-serif; }
+
+/*
+ * "Marka Jalan" palette. Semantic names only: components never use raw hex.
+ * Declared on :root so tests and tooling can read the same values.
+ */
+:root {
+  --asphalt: #1c1e21;
+  --asphalt-2: #2a2d31;
+  --road-white: #f4f2ec;
+  --surface: #ffffff;
+  --rule: #dad6ca;
+  --rule-strong: #b5b0a3;
+  --ink: #1c1e21;
+  --ink-muted: #5e635f;
+  --marka: #f5c400;
+  --marka-tint: #fbefb8;
+  --mangrove: #2e6b55;
+  --mangrove-tint: #ddede5;
+  --bata: #b8402a;
+  --bata-tint: #f6e0d9;
+  --concrete: #8a8f94;
+}
+
+@theme inline {
+  --color-asphalt: var(--asphalt);
+  --color-asphalt-2: var(--asphalt-2);
+  --color-road-white: var(--road-white);
+  --color-surface: var(--surface);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-marka: var(--marka);
+  --color-marka-tint: var(--marka-tint);
+  --color-mangrove: var(--mangrove);
+  --color-mangrove-tint: var(--mangrove-tint);
+  --color-bata: var(--bata);
+  --color-bata-tint: var(--bata-tint);
+  --color-concrete: var(--concrete);
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 14px;
+
+  --shadow-card: 0 1px 2px 0 rgb(28 30 33 / 0.06);
+}
+
+@layer base {
+  body {
+    background: var(--road-white);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  .admin-shell {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .admin-shell ::selection {
+    background: var(--marka-tint);
+    color: var(--ink);
+  }
+
+  /* Muted basemap: OSM tiles fade into the page so markers read first. Attribution stays. */
+  .admin-map .leaflet-tile-pane {
+    filter: grayscale(0.85) contrast(1.05);
+  }
+
+  .admin-map .leaflet-control-attribution {
+    background: rgb(255 255 255 / 0.85);
+    color: var(--ink-muted);
+    font-size: 10px;
+  }
+
+  .admin-map .leaflet-popup-content-wrapper {
+    border-radius: var(--radius-card);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *,
+  .admin-shell *::before,
+  .admin-shell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

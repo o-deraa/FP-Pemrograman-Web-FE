@@ -4,11 +4,12 @@ import type { AdminGateway } from "../../api/gateway";
 import { useAdminGateway } from "../../api/GatewayContext";
 import type { CreateParkingLocationBody, UpdateParkingLocationBody } from "../../api/types";
 import { AdminPageHeader } from "../../components/AdminPageHeader";
+import { CardShell } from "../../components/cards";
 import { FlashMessage } from "../../components/FlashMessage";
 import { ListToolbar } from "../../components/ListToolbar";
 import { Pagination } from "../../components/Pagination";
 import { ApiErrorState, EmptyState, GatewayMissingState, LoadingState } from "../../components/states";
-import { buttonClass } from "../../components/ui";
+import { buttonClass, codeClass, tdClass, thClass } from "../../components/ui";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useConfirmAction } from "../../hooks/useConfirmAction";
 import { useListParams } from "../../hooks/useListParams";
@@ -27,7 +28,7 @@ const FILTER_OPTIONS: readonly { value: LocationFilter; label: string }[] = [
 
 const PAGE_SIZE = 10;
 const PAGE_TITLE = "Lokasi parkir";
-const PAGE_DESCRIPTION = "Kelola titik parkir. Lokasi tidak dapat dihapus, hanya diubah statusnya menjadi Nonaktif.";
+const PAGE_DESCRIPTION = "Lokasi dinonaktifkan, tidak dihapus.";
 
 export function LocationsPage() {
   const gateway = useAdminGateway();
@@ -166,12 +167,11 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
         filter={filter}
         filterOptions={FILTER_OPTIONS}
         onFilterChange={setFilter}
-        note="Semua data lokasi bersumber SIMULASI, bukan data resmi. Pencarian, filter, dan halaman diproses di server; urutan mengikuti server."
       />
 
       {list.status === "loading" && <LoadingState label="Memuat lokasi…" />}
       {list.status === "error" && <ApiErrorState error={list.error} onRetry={list.reload} />}
-      {hasData && list.refreshing && <p role="status" className="mb-2 text-sm text-slate-600">Memperbarui daftar…</p>}
+      {hasData && list.refreshing && <p role="status" className="text-xs text-ink-muted">Memperbarui daftar…</p>}
       {hasData && pagination && pagination.total === 0 && !filtered && (
         <EmptyState title="Belum ada lokasi">Tambahkan lokasi pertama dengan tombol "Tambah lokasi".</EmptyState>
       )}
@@ -192,34 +192,71 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
         </EmptyState>
       )}
       {hasData && pagination && items.length > 0 && (
-        <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" aria-busy={list.refreshing || undefined}>
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
+        <CardShell>
+          <ul className="divide-y divide-rule lg:hidden">
+            {items.map((location) => (
+              <li key={location.id} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 text-sm font-medium text-ink">{location.name}</p>
+                  <LocationStatusBadge status={location.status} />
+                </div>
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                  <span className={codeClass}>{location.code}</span>
+                  <span className="tabular-nums">{location.latitude}, {location.longitude}</span>
+                  <span className="font-medium">{location.sourceType}</span>
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={buttonClass.row}
+                    aria-label={`Ubah lokasi ${location.name}`}
+                    onClick={() => setFormTarget({ mode: "edit", location })}
+                  >
+                    Ubah
+                  </button>
+                  {location.status !== "NONAKTIF" && (
+                    <button
+                      type="button"
+                      className={buttonClass.row}
+                      aria-label={`Nonaktifkan lokasi ${location.name}`}
+                      onClick={() => askDeactivate(location)}
+                    >
+                      Nonaktifkan
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto lg:block" aria-busy={list.refreshing || undefined}>
+            <table className="min-w-full divide-y divide-rule text-sm">
               <caption className="sr-only">
                 Daftar lokasi parkir simulasi, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}
               </caption>
-              <thead className="bg-slate-50 text-left text-slate-700">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Nama</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Kode</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Status</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Koordinat</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Sumber</th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold">Aksi</th>
+                  <th scope="col" className={thClass}>Nama</th>
+                  <th scope="col" className={thClass}>Kode</th>
+                  <th scope="col" className={thClass}>Status</th>
+                  <th scope="col" className={thClass}>Koordinat</th>
+                  <th scope="col" className={thClass}>Sumber</th>
+                  <th scope="col" className={thClass}>Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-rule">
                 {items.map((location) => (
-                  <tr key={location.id}>
-                    <th scope="row" className="min-w-48 px-4 py-3 text-left font-medium text-slate-900">
+                  <tr key={location.id} className="hover:bg-road-white/60">
+                    <th scope="row" className="min-w-48 px-4 py-3.5 text-left align-middle text-sm font-medium text-ink">
                       {location.name}
                     </th>
-                    <td className="whitespace-nowrap px-4 py-3">{location.code}</td>
-                    <td className="px-4 py-3"><LocationStatusBadge status={location.status} /></td>
-                    <td className="whitespace-nowrap px-4 py-3 tabular-nums">{location.latitude}, {location.longitude}</td>
-                    <td className="px-4 py-3 text-xs font-semibold text-amber-900">{location.sourceType}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
+                    <td className={`${tdClass} whitespace-nowrap`}>
+                      <span className={codeClass}>{location.code}</span>
+                    </td>
+                    <td className={tdClass}><LocationStatusBadge status={location.status} /></td>
+                    <td className={`${tdClass} whitespace-nowrap tabular-nums`}>{location.latitude}, {location.longitude}</td>
+                    <td className={`${tdClass} text-xs font-medium text-ink-muted`}>{location.sourceType}</td>
+                    <td className={tdClass}>
+                      <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
                           className={buttonClass.row}
@@ -245,8 +282,10 @@ function LocationsContent({ gateway }: { gateway: AdminGateway }) {
               </tbody>
             </table>
           </div>
-          <Pagination label="Halaman daftar lokasi" pagination={pagination} onPageChange={setPage} />
-        </>
+          <div className="border-t border-rule px-5 py-4">
+            <Pagination label="Halaman daftar lokasi" pagination={pagination} onPageChange={setPage} />
+          </div>
+        </CardShell>
       )}
 
       <LocationFormDialog

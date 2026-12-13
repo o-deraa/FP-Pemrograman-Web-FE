@@ -27,7 +27,7 @@ export interface AdminRoutesProps {
   /**
    * Data source for admin pages. Omit it to use the real backend through the shared
    * `apiFetch`. Pass the mock only together with `dataMode="mock"`; `null` (or mock
-   * mode without a gateway) makes D2 pages show "Adapter API belum tersedia".
+   * mode without a gateway) makes D2 pages show "Sumber data belum tersedia".
    */
   gateway?: AdminGateway | null;
   loginPath?: string;

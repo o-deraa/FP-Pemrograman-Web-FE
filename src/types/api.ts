@@ -63,6 +63,17 @@ export interface PublicReportSummary {
 export interface OwnerReportSummary extends Omit<PublicReportSummary, "view"> {
   view: "OWNER";
 }
+/**
+ * ADMIN list row: the public fields plus the three admin-only ones the queue shows.
+ * `publishLocation` is the stored intent to publish the location, not confirmation that the
+ * point is visible; visibility also needs an approval timestamp and a publishable status.
+ */
+export interface AdminReportSummary extends Omit<PublicReportSummary, "view"> {
+  view: "ADMIN";
+  parkingLocationId: Id | null;
+  teamId: Id | null;
+  publishLocation: boolean;
+}
 export interface PublicStatusLog {
   view: "PUBLIC";
   id: Id; fromStatus?: ReportStatus | null;
@@ -96,7 +107,7 @@ export interface AdminReportDetail extends PrivateReportFields {
 }
 export type ReportDetail = OwnerReportDetail | AdminReportDetail;
 export type ReportResponseDetail = PublicReportDetail | ReportDetail;
-export type ReportSummary = PublicReportSummary | OwnerReportSummary;
+export type ReportSummary = PublicReportSummary | OwnerReportSummary | AdminReportSummary;
 export interface CreateReportFields {
   title: string; description: string; categoryId: Id;
   parkingLocationId?: Id; attendantId?: Id;

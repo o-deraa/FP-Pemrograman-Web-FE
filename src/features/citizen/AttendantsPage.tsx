@@ -29,8 +29,8 @@ export function AttendantsPage() {
     <main className="mx-auto max-w-5xl space-y-4 p-4">
       <h1 className="text-2xl font-bold">Juru Parkir</h1>
       <form key={`${params}|${locations.loading}`} onSubmit={search} className="flex flex-wrap gap-2">
-        <input name="code" aria-label="Kode jukir" placeholder="Kode" defaultValue={code} className={field} />
-        <input name="name" aria-label="Nama jukir" placeholder="Nama" defaultValue={name} className={field} />
+        <input name="code" aria-label="Kode juru parkir" placeholder="Kode" defaultValue={code} className={field} />
+        <input name="name" aria-label="Nama juru parkir" placeholder="Nama" defaultValue={name} className={field} />
         <select name="locationId" aria-label="Lokasi" defaultValue={locationId} className={field}>
           <option value="">Semua lokasi</option>
           {locations.data?.data.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}

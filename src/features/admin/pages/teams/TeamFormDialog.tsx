@@ -31,7 +31,7 @@ export function diffTeam(team: Team, name: string, isActive: boolean, capacity: 
 export function TeamFormDialog({ target, existing, onClose, onSubmitCreate, onSubmitUpdate }: TeamFormDialogProps) {
   const title = target?.mode === "edit" ? "Ubah tim" : "Tambah tim";
   return (
-    <AdminDialog open={target !== null} title={title} onClose={onClose}>
+    <AdminDialog open={target !== null} title={title} onClose={onClose} variant="drawer">
       {target && (
         <TeamForm
           key={target.mode === "edit" ? target.team.id : "create"}
@@ -46,13 +46,14 @@ export function TeamFormDialog({ target, existing, onClose, onSubmitCreate, onSu
   );
 }
 
+/** Limits from the contract; long helpers stay under ten words. */
 function capacityHint(team: Team | null): string {
-  if (!team) return "Jumlah maksimal penugasan aktif sekaligus. Bilangan bulat, minimal 1.";
+  if (!team) return "Bilangan bulat, minimal 1.";
   const active = team.activeAssignmentCount;
   if (active === undefined) {
-    return "Bilangan bulat, minimal 1. Jumlah penugasan aktif tidak dikirim server; server akan menolak (409) jika kapasitas di bawah jumlah itu.";
+    return "Bilangan bulat, minimal 1.";
   }
-  return `Bilangan bulat. Tim ini sedang memiliki ${active} penugasan aktif, jadi kapasitas minimal ${Math.max(1, active)}.`;
+  return `Minimal ${Math.max(1, active)}: sebanyak penugasan aktif saat ini.`;
 }
 
 function TeamForm({
@@ -122,9 +123,9 @@ function TeamForm({
           hint="Tim nonaktif tidak menerima penugasan baru. Menonaktifkan tetap boleh walau tim masih memiliki penugasan aktif; penugasan itu tetap dapat diselesaikan."
         />
       ) : (
-        <p className="text-xs text-slate-600">Status awal tim baru ditentukan oleh server.</p>
+        <p className="text-xs text-ink-muted">Status awal tim baru ditentukan oleh server.</p>
       )}
-      {unchanged && <p className="text-sm text-slate-700">Belum ada perubahan untuk disimpan.</p>}
+      {unchanged && <p className="text-sm text-ink">Belum ada perubahan untuk disimpan.</p>}
       <div className="flex flex-wrap justify-end gap-2 pt-2">
         <button type="button" className={buttonClass.secondary} onClick={onClose}>Batal</button>
         <button type="submit" className={buttonClass.primary} disabled={unchanged}>

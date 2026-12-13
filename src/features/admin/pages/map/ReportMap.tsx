@@ -5,12 +5,12 @@ import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "re
 import { Link } from "react-router-dom";
 import { REPORT_LABELS } from "../../../../constants/domain";
 import type { AdminReportMarker } from "../../api/types";
-import { linkClass } from "../../components/ui";
+import { buttonClass, linkClass } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
 import { formatDateTime } from "../../utils/format";
 import { ReportStatusBadge } from "../reports/reportText";
 import { groupMarkers, spreadOffsets, type MarkerGroup } from "./markerGroups";
-import { categoryText, teamText, visibilityText, type MarkerNames } from "./markerText";
+import { categoryText, locationText, teamText, visibilityText, type MarkerNames } from "./markerText";
 import { stackIcon, statusIcon } from "./statusMarker";
 
 /** Surabaya, the same start as the shared maps. */
@@ -60,15 +60,16 @@ function PopupBody({ marker, names }: { marker: AdminReportMarker; names: Marker
     link.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div className="space-y-1 text-sm text-slate-800">
+    <div className="space-y-1 text-sm text-ink">
       <p className="font-semibold wrap-anywhere">{marker.publicCode} · {marker.title}</p>
       <p><ReportStatusBadge status={marker.status} /></p>
       <p className="!m-0 wrap-anywhere">{categoryText(marker, names)}</p>
       <p className="!m-0">Kejadian {formatDateTime(marker.occurredAt)}</p>
+      <p className="!m-0 wrap-anywhere">{locationText(marker, names)}</p>
       <p className="!m-0 wrap-anywhere">{teamText(marker, names)}</p>
       <p className="!m-0">{visibilityText(marker)}</p>
       <p className="!mb-0">
-        <Link ref={link} className={`${linkClass} !text-teal-800`} to={ADMIN_PATHS.reportDetail(marker.id)}>
+        <Link ref={link} className={`${linkClass} !text-ink`} to={ADMIN_PATHS.reportDetail(marker.id)}>
           Buka detail laporan
         </Link>
       </p>
@@ -112,6 +113,8 @@ export function ReportMap({ markers, names, fitKey }: {
   fitKey: string | null;
 }) {
   const [tileFailed, setTileFailed] = useState(false);
+  // Re-mounting the tile layer is the only way to ask Leaflet to fetch a failed tile again.
+  const [tileAttempt, setTileAttempt] = useState(0);
   const groups = useMemo(() => groupMarkers(markers), [markers]);
   /** The stack that is currently spread, identified by its coordinate. */
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -129,18 +132,26 @@ export function ReportMap({ markers, names, fitKey }: {
   return (
     <>
       {tileFailed && (
-        <p role="alert" className="mb-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-          Sebagian peta dasar gagal dimuat. Titik dan daftar di bawah tetap bisa dipakai.
-        </p>
+        <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
+          <p>Peta dasar tidak dapat dimuat. Data laporan tetap tersedia di mode daftar.</p>
+          <button
+            type="button"
+            onClick={() => { setTileFailed(false); setTileAttempt((attempt) => attempt + 1); }}
+            className={`${buttonClass.secondary} h-8`}
+          >
+            Coba lagi
+          </button>
+        </div>
       )}
       {/* `isolate` keeps Leaflet's high z-index values under the header and sidebar. */}
       <div
         role="region" aria-label="Peta titik laporan"
-        className="relative isolate z-0 overflow-hidden rounded-xl border border-slate-200 [&_.leaflet-marker-icon:focus-visible]:rounded-full [&_.leaflet-marker-icon:focus-visible]:outline-3 [&_.leaflet-marker-icon:focus-visible]:outline-offset-2 [&_.leaflet-marker-icon:focus-visible]:outline-teal-700"
+        className="admin-map relative isolate z-0 overflow-hidden rounded-card border border-rule [&_.leaflet-marker-icon:focus-visible]:rounded-full [&_.leaflet-marker-icon:focus-visible]:outline-3 [&_.leaflet-marker-icon:focus-visible]:outline-offset-2 [&_.leaflet-marker-icon:focus-visible]:outline-asphalt"
       >
         {/* No zoom animation: Leaflet throws if the page is left while one is still running. */}
-        <MapContainer center={CENTER} zoom={12} zoomAnimation={false} className="h-[60vh] min-h-72 w-full">
+        <MapContainer center={CENTER} zoom={12} zoomAnimation={false} className="h-[calc(100dvh-24rem)] min-h-[360px] w-full">
           <TileLayer
+            key={tileAttempt}
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             eventHandlers={{ loading: () => setTileFailed(false), tileerror: () => setTileFailed(true) }}

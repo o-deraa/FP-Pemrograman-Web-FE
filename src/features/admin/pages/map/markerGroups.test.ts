@@ -14,6 +14,7 @@ const marker = (id: string, latitude: number, longitude: number): AdminReportMar
   publishLocation: true,
   locationApproved: true,
   teamId: null,
+  locationId: null,
 });
 
 describe("groupMarkers", () => {
