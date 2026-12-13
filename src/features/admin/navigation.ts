@@ -19,7 +19,7 @@ export interface AdminNavItem {
 export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = ["Operasional", "Data master"];
 
 export const ADMIN_NAV: readonly AdminNavItem[] = [
-  { id: "dashboard", label: "Dasbor", path: ADMIN_PATHS.dashboard, group: null, icon: "grid" },
+  { id: "dashboard", label: "Dashboard", path: ADMIN_PATHS.dashboard, group: null, icon: "grid" },
   { id: "reports", label: "Antrean laporan", path: ADMIN_PATHS.reports, group: "Operasional", icon: "list" },
   { id: "map", label: "Peta laporan", path: ADMIN_PATHS.map, group: "Operasional", icon: "pin" },
   { id: "categories", label: "Kategori laporan", path: ADMIN_PATHS.categories, group: "Data master", icon: "tag" },

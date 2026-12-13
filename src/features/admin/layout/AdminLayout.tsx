@@ -29,7 +29,7 @@ const COLLAPSE_KEY = "jp.admin.sidebarCollapsed";
 
 /** Bottom navigation, spec 3.1: three targets, the fourth opens the rest. */
 const BOTTOM_NAV: readonly { id: string; label: string; path: string; icon: IconName }[] = [
-  { id: "dashboard", label: "Dasbor", path: ADMIN_PATHS.dashboard, icon: "grid" },
+  { id: "dashboard", label: "Dashboard", path: ADMIN_PATHS.dashboard, icon: "grid" },
   { id: "reports", label: "Antrean", path: ADMIN_PATHS.reports, icon: "list" },
   { id: "map", label: "Peta", path: ADMIN_PATHS.map, icon: "pin" },
 ];
