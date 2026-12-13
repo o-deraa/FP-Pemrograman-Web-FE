@@ -123,31 +123,6 @@ function ProfileMenu({ name, email, role }: { name: string; email: string; role:
   );
 }
 
-/**
- * Floating action button for creating a report. Fixed bottom-right, so a phone user can reach it
- * with a thumb without scrolling to a link.
- *
- * Signed out it routes to /masuk with returnTo=/laporan/buat, so the intent survives sign-in
- * instead of dropping the user on a generic landing page.
- */
-function CreateReportFab() {
-  const { user } = useAuth();
-  const target = user
-    ? ROUTES.createReport
-    : `${ROUTES.masuk}?returnTo=${encodeURIComponent(ROUTES.createReport)}`;
-
-  return (
-    <Link
-      to={target}
-      aria-label={user ? "Buat laporan baru" : "Masuk untuk membuat laporan"}
-      title={user ? "Buat laporan baru" : "Masuk untuk membuat laporan"}
-      className="fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full border border-marka bg-marka text-asphalt shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt active:scale-95"
-    >
-      <Icon name="plus" size={26} strokeWidth={2.25} />
-    </Link>
-  );
-}
-
 export function Layout() {
   const { user } = useAuth();
   const [error] = useState<string | null>(null);
@@ -226,7 +201,6 @@ export function Layout() {
         }
       />
 
-      <CreateReportFab />
     </div>
   );
 }
