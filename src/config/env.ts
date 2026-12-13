@@ -38,4 +38,13 @@ export const ENV = {
   configError: api.error,
   appName: (import.meta.env.VITE_APP_NAME as string | undefined) || "Jaga Parkir",
   demoMode: (import.meta.env.VITE_DEMO_MODE as string | undefined) !== "false",
+  /**
+   * Password-reset pages. Off unless VITE_FEATURE_PASSWORD_RESET=true, because the backend routes
+   * are implemented but not yet migrated or merged (see AUTH_CONTRACT.md). With the flag off, no
+   * reset link is rendered and no reset request is ever sent.
+   */
+  featurePasswordReset: (import.meta.env.VITE_FEATURE_PASSWORD_RESET as string | undefined) === "true",
+  /** Minimum password length, mirroring the backend rule (AUTH_CONTRACT.md answer 3). */
+  passwordMinLength: 8,
+  passwordMaxLength: 128,
 } as const;
