@@ -222,7 +222,37 @@ function QueueContent({ gateway }: { gateway: AdminGateway }) {
       )}
       {hasData && pagination && items.length > 0 && (
         <>
-          <div className="overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0" aria-busy={list.refreshing || undefined}>
+          <ul className="space-y-2 md:hidden">
+            {items.map((report) => (
+              <li key={report.id} className="rounded-card border border-kapur-200 bg-kapur-0 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    to={ADMIN_PATHS.reportDetail(report.id)}
+                    state={linkState}
+                    className={`font-mono text-xs font-medium text-laut-700 underline underline-offset-2 ${focusRing}`}
+                  >
+                    {report.publicCode}
+                  </Link>
+                  <ReportStatusBadge status={report.status} />
+                </div>
+                <Link
+                  to={ADMIN_PATHS.reportDetail(report.id)}
+                  state={linkState}
+                  className="mt-1.5 block font-medium text-kapur-900 hover:text-laut-700"
+                >
+                  {report.title}
+                </Link>
+                <p className="mt-1 text-xs text-kapur-500">
+                  {categoryNames.get(report.categoryId) ?? "Kategori tidak dikenal"}
+                  {report.duplicateOfReportId ? " · Duplikat" : ""}
+                </p>
+                <p className="mt-1 text-xs text-kapur-500">
+                  Kejadian {formatDateTime(report.occurredAt)} · Diajukan {formatDateTime(report.createdAt)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-card border border-kapur-200 bg-kapur-0 md:block" aria-busy={list.refreshing || undefined}>
             <table className="min-w-full divide-y divide-kapur-200 text-sm">
               <caption className="sr-only">
                 Antrean laporan dugaan pelanggaran, halaman {pagination.page} dari {Math.max(pagination.totalPages, 1)}

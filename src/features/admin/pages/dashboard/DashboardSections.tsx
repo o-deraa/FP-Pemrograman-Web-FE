@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { REPORT_LABELS, REPORT_STATUSES } from "../../../../constants/domain";
+import { REPORT_LABELS, REPORT_STATUSES, type ReportStatus } from "../../../../constants/domain";
 import type { Category, DashboardStats, RepeatLocation } from "../../../../types/api";
 import { focusRing, linkClass } from "../../components/ui";
 import { ADMIN_PATHS } from "../../paths";
@@ -56,6 +56,43 @@ function CountList({ rows }: { rows: readonly { key: string; label: string; valu
   );
 }
 
+
+/** Status family colour per bar segment; the table under it carries the same numbers. */
+const BAR_CLASS: Record<ReportStatus, string> = {
+  DIAJUKAN: "bg-st-diajukan-fg",
+  DITINJAU: "bg-st-ditinjau-fg",
+  TERVERIFIKASI: "bg-st-teverifikasi-fg",
+  DITUGASKAN: "bg-st-ditugaskan-fg",
+  DITINDAKLANJUTI: "bg-st-ditindaklanjuti-fg",
+  SELESAI: "bg-st-selesai-fg",
+  DITOLAK: "bg-st-ditolak-fg",
+};
+
+/**
+ * Distribution bar (spec 4.1). Decorative for assistive technology because the table below
+ * lists every status with its count, so the bar is never the only reading of the data.
+ */
+function StatusBar({ byStatus }: { byStatus: Partial<Record<ReportStatus, number>> }) {
+  const total = REPORT_STATUSES.reduce((sum, status) => sum + (byStatus[status] ?? 0), 0);
+  if (total === 0) return null;
+  return (
+    <div aria-hidden="true" className="mb-4 flex h-3 w-full overflow-hidden rounded-full bg-kapur-100">
+      {REPORT_STATUSES.map((status) => {
+        const value = byStatus[status] ?? 0;
+        if (value === 0) return null;
+        return (
+          <span
+            key={status}
+            title={`${REPORT_LABELS[status]}: ${value}`}
+            className={`${BAR_CLASS[status]} block h-full`}
+            style={{ width: `${Math.round((value / total) * 1000) / 10}%` }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 /** Totals exactly as the server sends them; nothing is added up or derived here. */
 export function StatsSections({ stats, categories }: { stats: DashboardStats; categories: readonly Category[] }) {
   // Names come from the category list; only categories the server counted are shown.
@@ -106,6 +143,7 @@ export function StatsSections({ stats, categories }: { stats: DashboardStats; ca
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card id="status" title="Menurut status penanganan">
+          <StatusBar byStatus={stats.byStatus} />
           <CountList
             rows={REPORT_STATUSES.map((status) => ({ key: status, label: REPORT_LABELS[status], value: stats.byStatus[status] ?? 0 }))}
           />
