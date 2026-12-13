@@ -15,7 +15,7 @@ import { formatDateTime, wibDayEnd, wibDayStart } from "../../utils/format";
 import { loadDashboard } from "./dashboardData";
 import { RepeatLocationsSection, StatsSections } from "./DashboardSections";
 
-const TITLE = "Dasbor";
+const TITLE = "Dashboard";
 const DESCRIPTION = "Ringkasan laporan dan operasional.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
