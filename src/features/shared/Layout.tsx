@@ -5,6 +5,7 @@ import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../admin/components/icons";
 import { SimulationFooter, SimulationPill } from "../admin/components/notices";
+import { Logo } from "./Logo";
 
 /*
  * Layout-neutral nav state: every item keeps the same weight, size and 2 px bottom
@@ -169,12 +170,7 @@ export function Layout() {
       <header className="border-b border-asphalt-2 bg-asphalt text-road-white">
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-3">
-            <Link
-              to={ROUTES.home}
-              className="inline-block border-b-[3px] border-dashed border-marka pb-0.5 font-display text-base font-bold tracking-[0.08em] text-road-white uppercase focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marka"
-            >
-              JAGA PARKIR
-            </Link>
+            <Logo to={ROUTES.home} label="Jaga Parkir, beranda" />
             <SimulationPill onDark />
           </div>
 

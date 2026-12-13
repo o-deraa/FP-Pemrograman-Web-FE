@@ -6,3 +6,6 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+# Source logo: 6.2 MB master kept locally; public/ holds the derived, optimized assets.
+JAGAPARKIR_LOGO.png

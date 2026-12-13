@@ -12,6 +12,7 @@ import { ADMIN_NAV, getAdminBreadcrumbs, getAdminPageLabel } from "../navigation
 import { ADMIN_PATHS } from "../paths";
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
 import { AdminSidebar } from "./AdminSidebar";
+import { Logo } from "../../shared/Logo";
 
 export type AdminDataMode = "live" | "mock";
 
@@ -41,20 +42,9 @@ function readCollapsed(): boolean {
   }
 }
 
-/** Road-sign wordmark: display font, wide tracking, dashed road-paint rule beneath. */
+/** App mark, shared with the public shell. The dashed underline belonged to the text wordmark. */
 function Wordmark() {
-  return (
-    <Link
-      to={ADMIN_PATHS.dashboard}
-      className={`group flex shrink-0 flex-col rounded-control ${focusRingOnDark}`}
-      aria-label={`${ENV.appName} — konsol admin`}
-    >
-      <span className="font-display text-sm font-bold tracking-[0.08em] text-road-white uppercase">
-        {ENV.appName}
-      </span>
-      <span aria-hidden="true" className="mt-1 block h-0 w-full border-t-[3px] border-dashed border-marka transition-colors group-hover:border-road-white" />
-    </Link>
-  );
+  return <Logo to={ADMIN_PATHS.dashboard} label={`${ENV.appName} — konsol admin`} height="h-8" />;
 }
 
 export function AdminLayout({ user, dataMode, headerActions }: AdminLayoutProps) {
