@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { SessionExpiryWarning } from "../auth/SessionExpiryWarning";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
 import { SimulationFooter, SimulationPill } from "../admin/components/notices";
@@ -72,12 +73,21 @@ export function Layout() {
               </NavLink>
             )}
             {!user ? (
-              <NavLink
-                to={ROUTES.login}
-                className={navLinkClass}
-              >
-                Masuk
-              </NavLink>
+              <>
+                <NavLink
+                  to={`${ROUTES.masuk}?returnTo=${encodeURIComponent(ROUTES.createReport)}`}
+                  className={navLinkClass}
+                  title="Masuk untuk membuat laporan. Laporan akan tersimpan di riwayat akun Anda."
+                >
+                  + Buat laporan
+                </NavLink>
+                <NavLink
+                  to={ROUTES.masuk}
+                  className={navLinkClass}
+                >
+                  Masuk
+                </NavLink>
+              </>
             ) : (
               <button
                 type="button"
@@ -99,15 +109,16 @@ export function Layout() {
 
       <div className="flex-1">
         <Outlet />
+        <SessionExpiryWarning />
       </div>
 
       <SimulationFooter
         rightAction={
           <Link
-            to={ROUTES.adminDashboard}
+            to={ROUTES.masuk}
             className="text-xs text-asphalt underline underline-offset-2 transition-colors hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
           >
-            Masuk admin
+            Masuk
           </Link>
         }
       />

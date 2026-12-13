@@ -52,7 +52,7 @@ export function describeAdminError(error: unknown): AdminErrorInfo {
     const base = { status, code };
     if (status === 401) {
       return { ...base, kind: "unauthenticated", retryable: false, title: "Sesi berakhir",
-        message: "Sesi Anda sudah berakhir atau belum masuk. Silakan masuk kembali sebagai admin." };
+        message: "Sesi Anda telah berakhir. Masuk kembali untuk melanjutkan." };
     }
     if (status === 403 && code === "CSRF_INVALID") {
       return { ...base, kind: "csrf", retryable: true, title: "Token keamanan kedaluwarsa",
