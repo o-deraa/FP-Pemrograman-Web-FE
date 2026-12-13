@@ -1,2 +1,14 @@
 <!doctype html>
-<html lang="id"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Jaga Parkir</title><!-- The source logo is dark navy, so the tab icon is baked onto the app's light surface; a transparent one would vanish on a dark tab strip. --><link rel="icon" href="/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><meta name="theme-color" content="#1C1E21"/></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="id"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Jaga Parkir</title><!-- The source logo is dark navy, so the tab icon is baked onto the app's light surface; a transparent one would vanish on a dark tab strip. --><link rel="icon" href="/favicon.ico" sizes="any"/><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"/><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/><meta name="theme-color" content="#F4F2EC"/><!--
+      Applies the stored theme before first paint, so the page never flashes light then dark.
+      A CSP would need the sha256 of this inline block in script-src; see the theme report.
+    --><script>
+      (function () {
+        var stored;
+        try { stored = localStorage.getItem("jp-theme"); } catch (e) { stored = null; }
+        var dark = stored === "dark" || (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (stored === "dark" || stored === "light") document.documentElement.dataset.theme = stored;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#0E0F11" : "#F4F2EC");
+      })();
+    </script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

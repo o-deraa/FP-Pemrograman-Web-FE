@@ -29,7 +29,7 @@ export function LocationStatusHelp() {
 
 const BADGE_CLASS: Record<LocationStatus, string> = {
   RESMI_AKTIF: "border border-mangrove text-mangrove",
-  MENUNGGU_VERIFIKASI: "border border-marka bg-marka-tint text-asphalt",
+  MENUNGGU_VERIFIKASI: "border border-marka bg-marka-tint text-accent-ink-text",
   NONAKTIF: "border border-concrete text-ink",
 };
 
@@ -44,7 +44,7 @@ export function LocationStatusBadge({ status }: { status: LocationStatus }) {
 /** Shown in every confirmation that sets a location to NONAKTIF. */
 export function LocationDeactivationNote() {
   return (
-    <div className="mt-3 rounded-control border border-marka bg-marka-tint p-3 text-asphalt">
+    <div className="mt-3 rounded-control border border-marka bg-marka-tint p-3 text-accent-ink-text">
       <p>
         Lokasi <strong>tidak dihapus</strong>, hanya berstatus Nonaktif. Riwayat laporan dan
         riwayat penempatan juru parkir di lokasi ini tidak terhapus.

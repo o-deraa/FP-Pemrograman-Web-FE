@@ -136,7 +136,7 @@ export function LocationsPage() {
                           <Link
                             to={`${ROUTES.publicReports}?locationId=${encodeURIComponent(loc.id)}`}
                             onClick={(event) => event.stopPropagation()}
-                            className="text-xs font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
+                            className="text-xs font-medium text-primary underline underline-offset-2 hover:text-road-blue"
                           >
                             {count} laporan tayang
                           </Link>

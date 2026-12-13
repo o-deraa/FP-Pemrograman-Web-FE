@@ -5,11 +5,16 @@ import { Icon } from "../../admin/components/icons";
 /** Everything a public map legend can contain. Entries are identical on every page. */
 export type LegendEntry = "location" | PublicReportStatus | "stack";
 
-const SQUARE = "rounded-[4px] bg-road-blue text-white";
+const SQUARE = "rounded-[4px] bg-status-assigned-icon text-on-status-icon";
 const STATUS_FILL: Record<PublicReportStatus, string> = {
-  TERVERIFIKASI: "bg-asphalt",
-  DITANGANI: "bg-bata",
-  SELESAI: "bg-mangrove",
+  TERVERIFIKASI: "bg-status-verified-icon",
+  DITANGANI: "bg-status-progress-icon",
+  SELESAI: "bg-status-done-icon",
+};
+const STATUS_INK: Record<PublicReportStatus, string> = {
+  TERVERIFIKASI: "text-on-verified-icon",
+  DITANGANI: "text-on-status-icon",
+  SELESAI: "text-on-status-icon",
 };
 
 /** 28 px square with a white P: the parking sign, same as the Leaflet location marker. */
@@ -31,10 +36,10 @@ function StatusSwatch({ status, size = 28 }: { status: PublicReportStatus; size?
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white ${STATUS_FILL[status]}`}
-      style={{ width: size, height: size, boxShadow: "0 1px 2px 0 rgb(28 30 33 / 0.25)" }}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-surface ${STATUS_FILL[status]} ${STATUS_INK[status]}`}
+      style={{ width: size, height: size }}
     >
-      <Icon name={meta.icon} size={Math.round(size * 0.57)} strokeWidth={2} style={{ color: "#ffffff" }} />
+      <Icon name={meta.icon} size={Math.round(size * 0.57)} strokeWidth={2}  />
     </span>
   );
 }
@@ -44,7 +49,7 @@ function StackSwatch({ count = 3, size = 30 }: { count?: number; size?: number }
   return (
     <span
       aria-hidden="true"
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-marka font-bold leading-none text-asphalt"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-marka font-bold leading-none text-on-accent"
       style={{ width: size, height: size, fontSize: 12 }}
     >
       {count}

@@ -46,7 +46,7 @@ function AdminApp() {
     <AdminRoutes session={session} loginPath={loginPath} headerActions={
       <button
         type="button"
-        className="inline-flex items-center justify-center rounded-control border border-road-white/30 px-3.5 py-2 text-sm font-medium text-road-white transition-colors hover:bg-asphalt-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka"
+        className="inline-flex items-center justify-center rounded-control border border-road-white/30 px-3.5 py-2 text-sm font-medium text-on-chrome transition-colors hover:bg-asphalt-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka"
         onClick={handleLogout}
       >
         {logoutError ? "Gagal, coba lagi" : "Keluar"}
@@ -93,7 +93,7 @@ export default function App() {
           <Route path={ROUTES.createReport} element={<CreateReportPage />} />
         </Route>
 
-        <Route path="*" element={<main className="mx-auto max-w-6xl px-4 py-8 text-sm text-ink">Halaman tidak ditemukan. <Link className="text-asphalt underline underline-offset-2 hover:text-road-blue" to={ROUTES.home}>Kembali ke beranda</Link></main>} />
+        <Route path="*" element={<main className="mx-auto max-w-6xl px-4 py-8 text-sm text-ink">Halaman tidak ditemukan. <Link className="text-primary underline underline-offset-2 hover:text-road-blue" to={ROUTES.home}>Kembali ke beranda</Link></main>} />
       </Route>
       </Routes>
       {/* Mounted once, outside <Routes>, so every page gets it and no new route can forget it. */}

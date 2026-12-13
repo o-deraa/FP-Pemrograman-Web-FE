@@ -1,67 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss";
-
-/*
- * "Marka Jalan" palette. Semantic names only: components never use raw hex.
- * Declared on :root so tests and tooling can read the same values.
- */
-:root {
-  --asphalt: #1c1e21;
-  --asphalt-2: #2a2d31;
-  --road-white: #f4f2ec;
-  --surface: #ffffff;
-  --rule: #dad6ca;
-  --rule-strong: #b5b0a3;
-  --ink: #1c1e21;
-  --ink-muted: #5e635f;
-  --marka: #f5c400;
-  --marka-tint: #fbefb8;
-  --mangrove: #2e6b55;
-  --mangrove-tint: #ddede5;
-  --bata: #b8402a;
-  --bata-tint: #f6e0d9;
-  --concrete: #8a8f94;
-  /* Status indicator hues, distinct from the attention/done palette. */
-  --ochre: #d9730d;
-  --road-blue: #2f5d8a;
-  /* Icon-only status colours: darker than the marka button yellow so 3:1 holds. */
-  --marka-ink: #a67c00;
-  --ochre-ink: #b85c0a;
-  --concrete-ink: #81868b;
-}
-
-@theme inline {
-  --color-asphalt: var(--asphalt);
-  --color-asphalt-2: var(--asphalt-2);
-  --color-road-white: var(--road-white);
-  --color-surface: var(--surface);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-marka: var(--marka);
-  --color-marka-tint: var(--marka-tint);
-  --color-mangrove: var(--mangrove);
-  --color-mangrove-tint: var(--mangrove-tint);
-  --color-bata: var(--bata);
-  --color-bata-tint: var(--bata-tint);
-  --color-concrete: var(--concrete);
-  --color-ochre: var(--ochre);
-  --color-road-blue: var(--road-blue);
-  --color-marka-ink: var(--marka-ink);
-  --color-ochre-ink: var(--ochre-ink);
-  --color-concrete-ink: var(--concrete-ink);
-
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
-
-  --radius-control: 6px;
-  --radius-card: 10px;
-  --radius-dialog: 14px;
-
-  --shadow-card: 0 1px 2px 0 rgb(28 30 33 / 0.06);
-}
+@import "./styles/theme.css";
 
 @layer base {
   /*
@@ -81,8 +20,8 @@
   }
 
   body {
-    background: var(--road-white);
-    color: var(--ink);
+    background: var(--bg-page);
+    color: var(--text-primary);
     font-family: var(--font-sans);
   }
 
@@ -94,30 +33,95 @@
   }
 
   .admin-shell ::selection {
-    background: var(--marka-tint);
-    color: var(--ink);
+    background: var(--accent-tint);
+    color: var(--text-primary);
   }
 
-  /* Muted basemap: OSM tiles fade into the page so markers read first. Attribution stays. */
-  .admin-map .leaflet-tile-pane,
-  .public-map .leaflet-tile-pane {
-    filter: grayscale(0.85) contrast(1.05);
-  }
+}
 
-  .admin-map .leaflet-control-attribution,
-  .public-map .leaflet-control-attribution {
-    background: rgb(255 255 255 / 0.85);
-    color: var(--ink-muted);
-    font-size: 10px;
-  }
+/*
+ * Leaflet chrome, intentionally outside any @layer: leaflet.css is imported per map component and
+ * lands in the components layer, which would beat a @layer base rule regardless of source order.
+ * Unlayered declarations win over every layer, so these always apply.
+ */
+/* Light basemap: OSM tiles fade into the page so markers read first. Attribution stays. */
+.admin-map .leaflet-tile-pane,
+.public-map .leaflet-tile-pane {
+  filter: grayscale(0.85) contrast(1.05);
+}
 
-  .admin-map .leaflet-popup-content-wrapper,
-  .public-map .leaflet-popup-content-wrapper {
-    border-radius: var(--radius-card);
-    border: 1px solid var(--rule);
-    box-shadow: var(--shadow-card);
-    color: var(--ink);
+.admin-map .leaflet-container,
+.public-map .leaflet-container {
+  background: var(--bg-sunk);
+}
+
+.admin-map .leaflet-control-attribution,
+.public-map .leaflet-control-attribution {
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-size: 10px;
+  border: 1px solid var(--border);
+}
+
+.admin-map .leaflet-control-attribution a,
+.public-map .leaflet-control-attribution a {
+  color: var(--text-muted);
+}
+
+/* Leaflet ships white chrome by default; every surface is re-pointed at the tokens. */
+.admin-map .leaflet-popup-content-wrapper,
+.public-map .leaflet-popup-content-wrapper,
+.admin-map .leaflet-popup-tip,
+.public-map .leaflet-popup-tip {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.admin-map .leaflet-popup-content-wrapper,
+.public-map .leaflet-popup-content-wrapper {
+  border-radius: var(--radius-card);
+}
+
+.admin-map .leaflet-bar a,
+.public-map .leaflet-bar a {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  border-bottom-color: var(--border);
+}
+
+.admin-map .leaflet-bar a:hover,
+.public-map .leaflet-bar a:hover,
+.admin-map .leaflet-bar a:focus,
+.public-map .leaflet-bar a:focus {
+  background: var(--bg-sunk);
+  color: var(--text-primary);
+}
+
+.admin-map .leaflet-bar,
+.public-map .leaflet-bar {
+  border: 1px solid var(--border);
+}
+
+.admin-map .leaflet-control-scale-line,
+.public-map .leaflet-control-scale-line {
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+}
+
+/* Dark basemap: invert the tile pane only, so markers and controls keep their own colours. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .admin-map .leaflet-tile-pane,
+  :root:not([data-theme="light"]) .public-map .leaflet-tile-pane {
+    filter: grayscale(1) invert(1) brightness(0.8) contrast(0.95);
   }
+}
+
+[data-theme="dark"] .admin-map .leaflet-tile-pane,
+[data-theme="dark"] .public-map .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) brightness(0.8) contrast(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,260 @@
+/*
+ * "Marka Jalan" theme tokens.
+ *
+ * Three blocks define the same token set: :root (light), [data-theme="dark"], and the
+ * prefers-color-scheme block for the case where the visitor has made no choice. The parity test
+ * in src/styles/themeTokens.test.ts fails if any token is missing from one of them.
+ *
+ * Components never use raw hex. They use these names through Tailwind utilities
+ * (bg-surface, text-muted, border-border, ...) or through var() in the Leaflet markup.
+ *
+ * The `--legacy-*` aliases at the bottom of each block keep the existing component classes
+ * (bg-asphalt, text-ink, border-rule, ...) working without editing 72 files; each one resolves
+ * to a semantic token, so both naming schemes follow the theme.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-page: #f4f2ec;
+  --bg-surface: #ffffff;
+  --bg-raised: #ffffff;
+  --bg-sunk: #eceae2;
+  --bg-chrome: #1c1e21;
+  --bg-chrome-hover: #2a2d31;
+
+  /* Text */
+  --text-primary: #1c1e21;
+  --text-muted: #5b605c;
+  --text-on-chrome: #f4f2ec;
+
+  /* Lines */
+  --border: #dad6ca;
+  --border-strong: #8a8577;
+  --focus-ring: #1c1e21;
+
+  /* Accent */
+  --accent: #f5c400;
+  --on-accent: #1c1e21;
+  --accent-tint: #fbefb8;
+  --accent-ink: #a67c00;
+  --accent-ink-text: #1c1e21;
+
+  /* Status */
+  --review-icon: #b85c0a;
+  --verified-icon: #1c1e21;
+  --assigned-icon: #2f5d8a;
+  --progress-icon: #b8402a;
+  --done-icon: #2e6b55;
+  --done-tint: #ddede5;
+  --rejected-icon: #81868b;
+  --invalid-text: #a93a26;
+  --invalid-tint: #f6e0d9;
+
+  /* Map */
+  --p-marker-fill: #2f5d8a;
+  --p-marker-ink: #ffffff;
+  --on-status-icon: #ffffff;
+  --on-verified-icon: #f4f2ec;
+
+  --shadow-card: 0 1px 2px 0 rgb(28 30 33 / 0.06);
+
+}
+
+/* No stored choice: follow the OS, unless the visitor explicitly picked light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg-page: #141619;
+    --bg-surface: #1c1e22;
+    --bg-raised: #25282d;
+    --bg-sunk: #2c3036;
+    --bg-chrome: #0e0f11;
+    --bg-chrome-hover: #1c1e22;
+
+    --text-primary: #f4f2ec;
+    --text-muted: #a9aeb5;
+    --text-on-chrome: #f4f2ec;
+
+    --border: #33373e;
+    --border-strong: #8f959e;
+    --focus-ring: #f5c400;
+
+    --accent: #f5c400;
+    --on-accent: #1c1e21;
+    --accent-tint: #3a3112;
+    --accent-ink: #f5c400;
+    --accent-ink-text: #fbefb8;
+
+    --review-icon: #e89a4a;
+    --verified-icon: #f4f2ec;
+    --assigned-icon: #7fa7cf;
+    --progress-icon: #e8795e;
+    --done-icon: #6fbf9c;
+    --done-tint: #1f3a2f;
+    --rejected-icon: #9ba1a8;
+    --invalid-text: #e8795e;
+    --invalid-tint: #3d221b;
+
+    --p-marker-fill: #7fa7cf;
+    --p-marker-ink: #141619;
+    --on-status-icon: #141619;
+    --on-verified-icon: #141619;
+
+    /* Shadows do not read in dark mode; separation comes from the border token. */
+    --shadow-card: none;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #141619;
+  --bg-surface: #1c1e22;
+  --bg-raised: #25282d;
+  --bg-sunk: #2c3036;
+  --bg-chrome: #0e0f11;
+  --bg-chrome-hover: #1c1e22;
+
+  --text-primary: #f4f2ec;
+  --text-muted: #a9aeb5;
+  --text-on-chrome: #f4f2ec;
+
+  --border: #33373e;
+  --border-strong: #8f959e;
+  --focus-ring: #f5c400;
+
+  --accent: #f5c400;
+  --on-accent: #1c1e21;
+  --accent-tint: #3a3112;
+  --accent-ink: #f5c400;
+  --accent-ink-text: #fbefb8;
+
+  --review-icon: #e89a4a;
+  --verified-icon: #f4f2ec;
+  --assigned-icon: #7fa7cf;
+  --progress-icon: #e8795e;
+  --done-icon: #6fbf9c;
+  --done-tint: #1f3a2f;
+  --rejected-icon: #9ba1a8;
+  --invalid-text: #e8795e;
+  --invalid-tint: #3d221b;
+
+  --p-marker-fill: #7fa7cf;
+  --p-marker-ink: #141619;
+  --on-status-icon: #141619;
+  --on-verified-icon: #141619;
+
+  --shadow-card: none;
+}
+
+/* Explicit light choice: :root already holds the light values, this only pins color-scheme. */
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/*
+ * Legacy aliases -> semantic tokens. Theme-independent by construction (each one is a var()
+ * indirection), so a single block covers all three modes and cannot drift out of sync.
+ */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --asphalt: var(--bg-chrome);
+  --asphalt-2: var(--bg-chrome-hover);
+  --road-white: var(--bg-page);
+  --surface: var(--bg-surface);
+  --rule: var(--border);
+  --rule-strong: var(--border-strong);
+  --ink: var(--text-primary);
+  --ink-muted: var(--text-muted);
+  --marka: var(--accent);
+  --marka-tint: var(--accent-tint);
+  --marka-ink: var(--accent-ink);
+  --mangrove: var(--done-icon);
+  --mangrove-tint: var(--done-tint);
+  --bata: var(--progress-icon);
+  --bata-tint: var(--invalid-tint);
+  --concrete: var(--rejected-icon);
+  --concrete-ink: var(--rejected-icon);
+  --ochre: var(--review-icon);
+  --ochre-ink: var(--review-icon);
+  --road-blue: var(--assigned-icon);
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  /* Surfaces */
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-sunk: var(--bg-sunk);
+  --color-chrome: var(--bg-chrome);
+  --color-chrome-hover: var(--bg-chrome-hover);
+
+  /* Text */
+  --color-primary: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-on-chrome: var(--text-on-chrome);
+
+  /* Lines */
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-focus-ring: var(--focus-ring);
+
+  /* Accent */
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-ink-text: var(--accent-ink-text);
+
+  /* Status */
+  --color-status-review-icon: var(--review-icon);
+  --color-status-verified-icon: var(--verified-icon);
+  --color-status-assigned-icon: var(--assigned-icon);
+  --color-status-progress-icon: var(--progress-icon);
+  --color-status-done-icon: var(--done-icon);
+  --color-status-done-tint: var(--done-tint);
+  --color-status-rejected-icon: var(--rejected-icon);
+  --color-status-invalid-text: var(--invalid-text);
+  --color-status-invalid-tint: var(--invalid-tint);
+  --color-p-marker-fill: var(--p-marker-fill);
+  --color-on-status-icon: var(--on-status-icon);
+  --color-on-verified-icon: var(--on-verified-icon);
+  --color-p-marker-ink: var(--p-marker-ink);
+
+  /* Legacy names kept so existing components resolve to the same tokens. */
+  --color-asphalt: var(--asphalt);
+  --color-asphalt-2: var(--asphalt-2);
+  --color-road-white: var(--road-white);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-marka: var(--marka);
+  --color-marka-tint: var(--marka-tint);
+  --color-marka-ink: var(--marka-ink);
+  --color-mangrove: var(--mangrove);
+  --color-mangrove-tint: var(--mangrove-tint);
+  --color-bata: var(--bata);
+  --color-bata-tint: var(--bata-tint);
+  --color-concrete: var(--concrete);
+  --color-concrete-ink: var(--concrete-ink);
+  --color-ochre: var(--ochre);
+  --color-ochre-ink: var(--ochre-ink);
+  --color-road-blue: var(--road-blue);
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-dialog: 14px;
+
+  --shadow-card: var(--shadow-card);
+}

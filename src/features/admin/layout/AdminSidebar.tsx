@@ -33,7 +33,7 @@ function NavRow({ item, collapsed, onNavigate }: { item: AdminNavItem; collapsed
             collapsed ? "justify-center" : ""
           } ${isActive
             ? "border-dashed border-marka bg-asphalt-2 font-medium text-marka"
-            : "border-transparent text-road-white/70 hover:bg-asphalt-2 hover:text-road-white"}`}
+            : "border-transparent text-on-chrome/70 hover:bg-asphalt-2 hover:text-on-chrome"}`}
       >
         <Icon name={item.icon} size={18} className="shrink-0" />
         <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
@@ -64,16 +64,16 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
       <aside
         id={id}
         inert={!isDesktop && !open}
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-asphalt-2 bg-asphalt text-road-white transition-transform motion-reduce:transition-none lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100dvh-4rem)] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-hidden border-r border-asphalt-2 bg-asphalt text-on-chrome transition-transform motion-reduce:transition-none lg:sticky lg:top-16 lg:z-auto lg:h-[calc(100dvh-4rem)] lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         } ${rail ? "lg:w-[72px]" : "lg:w-64"}`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-asphalt-2 px-4 py-3 lg:hidden">
-          <span className="text-sm font-semibold text-road-white">Menu admin</span>
+          <span className="text-sm font-semibold text-on-chrome">Menu admin</span>
           <button
             ref={closeRef}
             type="button"
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-control text-road-white/80 hover:bg-asphalt-2 hover:text-road-white ${focusRingOnDark}`}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-control text-on-chrome/80 hover:bg-asphalt-2 hover:text-on-chrome ${focusRingOnDark}`}
             onClick={onClose}
           >
             <Icon name="close" />
@@ -100,7 +100,7 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
                 ) : (
                   <h2
                     id={headingId}
-                    className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wider text-road-white/45 uppercase"
+                    className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wider text-on-chrome/45 uppercase"
                   >
                     {group}
                   </h2>
@@ -125,7 +125,7 @@ export function AdminSidebar({ id, open, isDesktop, collapsed, onToggleCollapsed
             type="button"
             onClick={onToggleCollapsed}
             aria-expanded={!collapsed}
-            className={`flex h-9 w-full items-center gap-2 rounded-control text-sm text-road-white/70 hover:bg-asphalt-2 hover:text-road-white ${focusRingOnDark} ${
+            className={`flex h-9 w-full items-center gap-2 rounded-control text-sm text-on-chrome/70 hover:bg-asphalt-2 hover:text-on-chrome ${focusRingOnDark} ${
               rail ? "justify-center px-0" : "justify-start px-2"}`}
           >
             <Icon name="panelLeft" size={18} />

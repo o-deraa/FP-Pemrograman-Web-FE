@@ -180,7 +180,7 @@ function EditForm({ location, onClose, onSubmit }: EditFormProps) {
         hint={`Maksimal ${LIMITS.addressNote} karakter. Kosongkan kolom ini untuk menghapus catatan alamat.`}
       />
       {noteEmptied && (
-        <p role="status" className="text-sm font-medium text-asphalt">
+        <p role="status" className="text-sm font-medium text-primary">
           Catatan alamat akan dihapus setelah disimpan.
         </p>
       )}

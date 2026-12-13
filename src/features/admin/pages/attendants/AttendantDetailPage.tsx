@@ -346,7 +346,7 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
             </div>
             <div className="px-5 py-4">
               {report.isActive === false && (
-                <p className="mb-3 rounded-control border border-marka bg-marka-tint px-3 py-2 text-xs text-asphalt">
+                <p className="mb-3 rounded-control border border-marka bg-marka-tint px-3 py-2 text-xs text-accent-ink-text">
                   Profil nonaktif, jadi penempatan baru tidak dapat dibuat sampai profil diaktifkan.
                 </p>
               )}

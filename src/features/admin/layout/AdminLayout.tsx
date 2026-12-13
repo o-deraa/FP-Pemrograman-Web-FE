@@ -13,6 +13,7 @@ import { ADMIN_PATHS } from "../paths";
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
 import { AdminSidebar } from "./AdminSidebar";
 import { Logo } from "../../shared/Logo";
+import { ThemeMenu } from "../../shared/ThemeMenu";
 
 export type AdminDataMode = "live" | "mock";
 
@@ -125,20 +126,20 @@ export function AdminLayout({ user, dataMode, headerActions }: AdminLayoutProps)
           event.preventDefault();
           mainRef.current?.focus();
         }}
-        className={`sr-only z-50 rounded-control bg-marka px-4 py-2 font-semibold text-asphalt ${focusRing} focus:not-sr-only focus:fixed focus:top-4 focus:left-4`}
+        className={`sr-only z-50 rounded-control bg-marka px-4 py-2 font-semibold text-on-accent ${focusRing} focus:not-sr-only focus:fixed focus:top-4 focus:left-4`}
       >
         Lewati ke konten utama
       </a>
 
       <header
         inert={contentInert}
-        className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-asphalt-2 bg-asphalt px-4 text-road-white md:px-6"
+        className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-asphalt-2 bg-asphalt px-4 text-on-chrome md:px-6"
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <button
             ref={toggleRef}
             type="button"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-control text-road-white/80 hover:bg-asphalt-2 hover:text-road-white lg:hidden ${focusRingOnDark}`}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-control text-on-chrome/80 hover:bg-asphalt-2 hover:text-on-chrome lg:hidden ${focusRingOnDark}`}
             aria-controls={SIDEBAR_ID}
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen(true)}
@@ -155,11 +156,12 @@ export function AdminLayout({ user, dataMode, headerActions }: AdminLayoutProps)
           <div className="hidden sm:block">
             <SimulationPill onDark />
           </div>
+          <ThemeMenu />
           <div className="hidden items-center gap-2.5 md:flex">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-marka font-display text-xs font-semibold text-asphalt">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-marka font-display text-xs font-semibold text-on-accent">
               {user.name.slice(0, 1).toUpperCase()}
             </span>
-            <span className="hidden max-w-40 truncate text-sm font-medium text-road-white lg:block">{user.name}</span>
+            <span className="hidden max-w-40 truncate text-sm font-medium text-on-chrome lg:block">{user.name}</span>
             <NeutralChip onDark>ADMIN</NeutralChip>
           </div>
           {dataMode === "mock" && <MockBadge />}

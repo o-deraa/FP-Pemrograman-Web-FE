@@ -132,7 +132,7 @@ export function ReportMap({ markers, names, fitKey }: {
   return (
     <>
       {tileFailed && (
-        <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
+        <div role="alert" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-control border border-marka bg-marka-tint p-3 text-sm text-accent-ink-text">
           <p>Peta dasar tidak dapat dimuat. Data laporan tetap tersedia di mode daftar.</p>
           <button
             type="button"

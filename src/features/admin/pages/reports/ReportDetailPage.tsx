@@ -167,14 +167,14 @@ function DetailContent({ gateway, id }: { gateway: AdminGateway; id: string }) {
       <FlashMessage message={flash} onDismiss={() => setFlash(null)} />
       {detail.refreshing && <p role="status" className="text-xs text-ink-muted">Memperbarui laporan…</p>}
       {staleMessage && (
-        <div role="alert" className="rounded-card border border-marka bg-marka-tint p-4 text-sm text-asphalt">
+        <div role="alert" className="rounded-card border border-marka bg-marka-tint p-4 text-sm text-accent-ink-text">
           <p className="font-semibold">Status laporan sudah berubah (409)</p>
           <p className="mt-1">{staleMessage}</p>
           <p className="mt-1">Data laporan sudah dimuat ulang. Periksa status terbaru sebelum bertindak.</p>
         </div>
       )}
       {publicationConflict && (
-        <div role="alert" className="wrap-anywhere rounded-card border border-marka bg-marka-tint p-4 text-sm text-asphalt">
+        <div role="alert" className="wrap-anywhere rounded-card border border-marka bg-marka-tint p-4 text-sm text-accent-ink-text">
           {publicationConflict}
         </div>
       )}

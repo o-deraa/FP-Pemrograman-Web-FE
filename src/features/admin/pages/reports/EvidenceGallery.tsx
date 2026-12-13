@@ -63,7 +63,7 @@ export function EvidenceGallery({ evidence, onReload, reloading }: EvidenceGalle
         })}
       </ul>
       {anyFailed && (
-        <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-control border border-marka bg-marka-tint p-3 text-sm text-asphalt">
+        <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-control border border-marka bg-marka-tint p-3 text-sm text-accent-ink-text">
           <span>Sebagian foto gagal dimuat. Muat ulang untuk meminta tautan baru.</span>
           <button type="button" className={buttonClass.secondary} onClick={onReload} disabled={reloading}>
             {reloading ? "Memuat ulang…" : "Muat ulang bukti"}

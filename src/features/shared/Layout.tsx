@@ -6,6 +6,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../admin/components/icons";
 import { SimulationFooter, SimulationPill } from "../admin/components/notices";
 import { Logo } from "./Logo";
+import { ThemeMenu } from "./ThemeMenu";
 
 /*
  * Layout-neutral nav state: every item keeps the same weight, size and 2 px bottom
@@ -15,8 +16,8 @@ const navItemClass = "whitespace-nowrap border-b-2 px-1 py-1 text-sm font-medium
 const navLinkClass = (isActive: boolean) =>
   `${navItemClass} ${
     isActive
-      ? "border-marka text-road-white"
-      : "border-transparent text-road-white hover:border-marka/60"
+      ? "border-marka text-on-chrome"
+      : "border-transparent text-on-chrome hover:border-marka/60"
   } focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka`;
 
 /**
@@ -84,12 +85,12 @@ function ProfileMenu({ name, email, role }: { name: string; email: string; role:
       >
         <span
           aria-hidden="true"
-          className="grid h-8 w-8 place-items-center rounded-full bg-marka font-display text-xs font-semibold text-asphalt"
+          className="grid h-8 w-8 place-items-center rounded-full bg-marka font-display text-xs font-semibold text-on-accent"
         >
           {name.slice(0, 1).toUpperCase()}
         </span>
-        <span className="hidden max-w-32 truncate text-sm font-medium text-road-white sm:block">{name}</span>
-        <Icon name="chevronDown" size={12} className="shrink-0 text-road-white/70" />
+        <span className="hidden max-w-32 truncate text-sm font-medium text-on-chrome sm:block">{name}</span>
+        <Icon name="chevronDown" size={12} className="shrink-0 text-on-chrome/70" />
       </button>
 
       {open && (
@@ -167,11 +168,12 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-road-white text-ink">
-      <header className="border-b border-asphalt-2 bg-asphalt text-road-white">
+      <header className="border-b border-asphalt-2 bg-asphalt text-on-chrome">
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-3">
             <Logo to={ROUTES.home} label="Jaga Parkir, beranda" />
             <SimulationPill onDark />
+            <ThemeMenu />
           </div>
 
           <nav aria-label="Utama" className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
@@ -227,7 +229,7 @@ export function Layout() {
           user ? undefined : (
             <Link
               to={ROUTES.masuk}
-              className="text-xs text-asphalt underline underline-offset-2 transition-colors hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+              className="text-xs text-primary underline underline-offset-2 transition-colors hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
             >
               Masuk
             </Link>

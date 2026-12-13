@@ -7,8 +7,9 @@ import { Icon, type IconName } from "../../components/icons";
  * so the seven statuses stay tellable apart in greyscale.
  *
  * Every colour here reaches 3:1 against surface, road-white and the marker fill it sits
- * on. DITOLAK is #81868B rather than the #8A8F94 it started as: that value only reached
- * 2.91:1 on road-white, so it was darkened instead of falling back to a dot.
+ * on. DITOLAK stays #81868B (light) instead of the #8A8F94 in the palette table: that value
+ * only reaches 2.91:1 on road-white, so it is darkened rather than falling back to a dot.
+ * Every token below is semantic, so the colour also flips with the theme.
  */
 interface StatusStyle {
   label: string;
@@ -24,13 +25,13 @@ interface StatusStyle {
 }
 
 export const STATUS_STYLE: Record<ReportStatus, StatusStyle> = {
-  DIAJUKAN: { label: REPORT_LABELS.DIAJUKAN, icon: "inbox", token: "var(--marka-ink)", hex: "#A67C00", markerFill: "marka", markerInk: "asphalt" },
-  DITINJAU: { label: REPORT_LABELS.DITINJAU, icon: "eye", token: "var(--ochre-ink)", hex: "#B85C0A", markerFill: "road-white", markerInk: "status" },
-  TERVERIFIKASI: { label: REPORT_LABELS.TERVERIFIKASI, icon: "shield", token: "var(--asphalt)", hex: "#1C1E21", markerFill: "road-white", markerInk: "status" },
-  DITUGASKAN: { label: REPORT_LABELS.DITUGASKAN, icon: "assign", token: "var(--road-blue)", hex: "#2F5D8A", markerFill: "road-white", markerInk: "status" },
-  DITINDAKLANJUTI: { label: REPORT_LABELS.DITINDAKLANJUTI, icon: "wrench", token: "var(--bata)", hex: "#B8402A", markerFill: "road-white", markerInk: "status" },
-  SELESAI: { label: REPORT_LABELS.SELESAI, icon: "check", token: "var(--mangrove)", hex: "#2E6B55", markerFill: "road-white", markerInk: "status" },
-  DITOLAK: { label: REPORT_LABELS.DITOLAK, icon: "xCircle", token: "var(--concrete-ink)", hex: "#81868B", markerFill: "road-white", markerInk: "status" },
+  DIAJUKAN: { label: REPORT_LABELS.DIAJUKAN, icon: "inbox", token: "var(--accent-ink)", hex: "#A67C00", markerFill: "marka", markerInk: "asphalt" },
+  DITINJAU: { label: REPORT_LABELS.DITINJAU, icon: "eye", token: "var(--review-icon)", hex: "#B85C0A", markerFill: "road-white", markerInk: "status" },
+  TERVERIFIKASI: { label: REPORT_LABELS.TERVERIFIKASI, icon: "shield", token: "var(--verified-icon)", hex: "#1C1E21", markerFill: "road-white", markerInk: "status" },
+  DITUGASKAN: { label: REPORT_LABELS.DITUGASKAN, icon: "assign", token: "var(--assigned-icon)", hex: "#2F5D8A", markerFill: "road-white", markerInk: "status" },
+  DITINDAKLANJUTI: { label: REPORT_LABELS.DITINDAKLANJUTI, icon: "wrench", token: "var(--progress-icon)", hex: "#B8402A", markerFill: "road-white", markerInk: "status" },
+  SELESAI: { label: REPORT_LABELS.SELESAI, icon: "check", token: "var(--done-icon)", hex: "#2E6B55", markerFill: "road-white", markerInk: "status" },
+  DITOLAK: { label: REPORT_LABELS.DITOLAK, icon: "xCircle", token: "var(--rejected-icon)", hex: "#81868B", markerFill: "road-white", markerInk: "status" },
 };
 
 /** Icon for a status in lists, chips and the stepper: 16 px, 1.5 stroke. */

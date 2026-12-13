@@ -10,7 +10,7 @@ export function InlineAlert({ error }: { error: unknown }) {
   const info = describeAdminError(error);
   return (
     <div role="alert" className="mt-4 flex items-start gap-3 rounded-card border border-marka bg-marka-tint px-4 py-3 text-sm text-ink">
-      <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-asphalt" />
+      <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-primary" />
       <div>
         <p className="font-semibold">
           {info.title}

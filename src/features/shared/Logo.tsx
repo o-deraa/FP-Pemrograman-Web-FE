@@ -11,7 +11,7 @@ export function Logo({
   to,
   label,
   height = "h-9",
-  textClass = "text-road-white",
+  textClass = "text-on-chrome",
   className = "",
 }: {
   to: string;

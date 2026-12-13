@@ -181,7 +181,7 @@ export function CreateReportPage() {
         </fieldset>
 
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
-        <button type="submit" disabled={busy} className="rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50">{busy ? "Mengirim..." : "Kirim laporan"}</button>
+        <button type="submit" disabled={busy} className="rounded-control bg-accent px-4 py-2 font-semibold text-on-accent transition-colors hover:brightness-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50">{busy ? "Mengirim..." : "Kirim laporan"}</button>
       </form>
     </main>
   );

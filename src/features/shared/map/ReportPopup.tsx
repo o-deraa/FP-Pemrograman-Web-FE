@@ -6,9 +6,9 @@ import { formatWibDate } from "../../admin/utils/format";
 import type { PublicMapMarkerItem } from "./PublicReportMap";
 
 const STATUS_FILL: Record<string, string> = {
-  TERVERIFIKASI: "bg-asphalt",
-  DITANGANI: "bg-bata",
-  SELESAI: "bg-mangrove",
+  TERVERIFIKASI: "bg-status-verified-icon text-on-verified-icon",
+  DITANGANI: "bg-status-progress-icon text-on-status-icon",
+  SELESAI: "bg-status-done-icon text-on-status-icon",
 };
 
 /** Status dot inside a popup row: same icon and colour as the marker it came from. */
@@ -19,7 +19,7 @@ export function PopupStatusIcon({ status }: { status: "TERVERIFIKASI" | "DITANGA
       aria-hidden="true"
       className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${STATUS_FILL[status]}`}
     >
-      <Icon name={meta.icon} size={12} strokeWidth={2} style={{ color: "#ffffff" }} />
+      <Icon name={meta.icon} size={12} strokeWidth={2}  />
     </span>
   );
 }
@@ -73,7 +73,7 @@ export function ReportPopupBody({
       {rest > 0 && (
         <Link
           to={filterHref}
-          className="block pt-1.5 text-xs font-medium text-asphalt underline underline-offset-2 hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+          className="block pt-1.5 text-xs font-medium text-primary underline underline-offset-2 hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
         >
           Lihat semua {items.length} laporan
         </Link>

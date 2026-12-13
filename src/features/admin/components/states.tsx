@@ -16,8 +16,8 @@ const TONE_CLASS: Record<Tone, string> = {
 
 const TONE_ICON_CLASS: Record<Tone, string> = {
   neutral: "bg-road-white text-ink-muted",
-  warning: "bg-marka-tint text-asphalt",
-  danger: "bg-marka-tint text-asphalt",
+  warning: "bg-marka-tint text-accent-ink-text",
+  danger: "bg-marka-tint text-accent-ink-text",
 };
 
 const TONE_ICON: Record<Tone, IconName> = { neutral: "inbox", warning: "clock", danger: "alert" };

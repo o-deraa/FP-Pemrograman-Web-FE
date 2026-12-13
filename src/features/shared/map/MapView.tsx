@@ -14,7 +14,8 @@ const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">Op
 /** Pin bulat yang tidak bergantung pada berkas gambar bawaan Leaflet. */
 export const pinIcon = divIcon({
   className: "",
-  html: '<div style="width:20px;height:20px;border-radius:50%;background:#0f766e;border:3px solid white;box-shadow:0 0 4px #000"></div>',
+  // Token vars so the pin follows the theme; the surface ring is what keeps it legible on both basemaps.
+  html: '<div style="width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--bg-surface)"></div>',
   iconSize: [20, 20],
   iconAnchor: [10, 10],
 });

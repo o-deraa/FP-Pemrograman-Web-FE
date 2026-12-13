@@ -49,7 +49,7 @@ export function Status({ loading, error, retry }: { loading: boolean; error?: Er
       </span>
       <button
         type="button"
-        className="font-medium text-asphalt underline underline-offset-2 hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+        className="font-medium text-primary underline underline-offset-2 hover:text-road-blue focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
         onClick={retry}
       >
         Coba lagi

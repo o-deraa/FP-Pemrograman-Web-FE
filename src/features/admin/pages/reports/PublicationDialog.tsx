@@ -143,14 +143,14 @@ function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone
                 Koordinat kejadian: <span className="tabular-nums">{report.latitude}, {report.longitude}</span>
               </p>
               {report.publishLocation && !form.publishLocation && (
-                <p className="mt-2 rounded-control border border-marka bg-marka-tint px-3 py-2 text-sm text-asphalt">
+                <p className="mt-2 rounded-control border border-marka bg-marka-tint px-3 py-2 text-sm text-accent-ink-text">
                   Titik lokasi akan ditarik dari tampilan publik setelah disimpan. Koordinat asli tidak berubah.
                 </p>
               )}
             </div>
 
             <div>
-              <p className="mb-3 rounded-control border border-marka bg-marka-tint px-3 py-2 text-xs text-asphalt">
+              <p className="mb-3 rounded-control border border-marka bg-marka-tint px-3 py-2 text-xs text-accent-ink-text">
                 Teks ini tampil ke publik. Jangan memuat identitas pelapor, NIK, alamat, atau nomor pribadi.
               </p>
               <TextAreaField
@@ -166,7 +166,7 @@ function PublicationFormBody({ report, gateway, onPendingChange, onClose, onDone
                 }}
               />
               {changes.publicDescription === null && (
-                <p className="mt-2 rounded-control border border-marka bg-marka-tint px-3 py-2 text-sm text-asphalt">
+                <p className="mt-2 rounded-control border border-marka bg-marka-tint px-3 py-2 text-sm text-accent-ink-text">
                   Teks publik akan ditarik setelah disimpan.
                 </p>
               )}

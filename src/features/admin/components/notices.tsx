@@ -42,7 +42,7 @@ export function SimulationPill({ onDark = false }: SimulationPillProps) {
   }, []);
 
   const summary = onDark
-    ? "flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-road-white/30 px-2.5 py-1 text-xs font-medium text-road-white/90 hover:border-road-white/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka [&::-webkit-details-marker]:hidden"
+    ? "flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-road-white/30 px-2.5 py-1 text-xs font-medium text-on-chrome/90 hover:border-road-white/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marka [&::-webkit-details-marker]:hidden"
     : "flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted hover:border-concrete focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt [&::-webkit-details-marker]:hidden";
 
   return (

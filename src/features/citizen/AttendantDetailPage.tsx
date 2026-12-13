@@ -58,7 +58,7 @@ export function AttendantDetailPage() {
   return (
     <main className="mx-auto max-w-2xl space-y-5 px-4 py-5">
       <nav aria-label="Breadcrumb" className="text-sm text-ink-muted">
-        <Link to={ROUTES.attendants} className="text-asphalt underline underline-offset-2 hover:text-road-blue">
+        <Link to={ROUTES.attendants} className="text-primary underline underline-offset-2 hover:text-road-blue">
           Juru Parkir
         </Link>
         {attendant && (
@@ -144,7 +144,7 @@ export function AttendantDetailPage() {
                         <li key={loc.id}>
                           <Link
                             to={`${ROUTES.locations}?search=${encodeURIComponent(loc.name)}`}
-                            className="text-sm text-asphalt underline underline-offset-2 hover:text-road-blue"
+                            className="text-sm text-primary underline underline-offset-2 hover:text-road-blue"
                           >
                             {loc.name}
                           </Link>

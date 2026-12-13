@@ -2,27 +2,31 @@ import { divIcon, type DivIcon } from "leaflet";
 import { PUBLIC_MARKER_STATUSES, type PublicMarkerStatus } from "./publicMapQuery";
 
 /**
- * Warna plus dua huruf, jadi status tidak pernah bergantung pada warna saja. Nama kelas
- * ditulis lengkap agar Tailwind tetap menghasilkannya.
+ * Fill comes from the status tokens and the two-letter code rides on top, so status never
+ * depends on colour alone. The outline is bg-surface, which is what keeps a marker legible
+ * against both the light basemap and the inverted dark one.
  */
-export const PUBLIC_STATUS_MARKS: Record<PublicMarkerStatus, { code: string; className: string }> = {
-  TERVERIFIKASI: { code: "TV", className: "bg-emerald-700" },
-  DITUGASKAN: { code: "TG", className: "bg-indigo-700" },
-  DITINDAKLANJUTI: { code: "TL", className: "bg-violet-700" },
-  SELESAI: { code: "SL", className: "bg-slate-600" },
+export const PUBLIC_STATUS_MARKS: Record<PublicMarkerStatus, { code: string; className: string; ink: string }> = {
+  // The disc is a surface and the code carries the status colour. Filling with the status colour
+  // looked wrong for TERVERIFIKASI, whose token is near-black in light mode: the disc went
+  // near-black and the code had to flip to light, an inversion no token pair expresses.
+  TERVERIFIKASI: { code: "TV", className: "bg-surface border-status-verified-icon", ink: "text-status-verified-icon" },
+  DITUGASKAN: { code: "TG", className: "bg-surface border-status-assigned-icon", ink: "text-status-assigned-icon" },
+  DITINDAKLANJUTI: { code: "TL", className: "bg-surface border-status-progress-icon", ink: "text-status-progress-icon" },
+  SELESAI: { code: "SL", className: "bg-surface border-status-done-icon", ink: "text-status-done-icon" },
 };
 
 export const MARK_CLASS =
-  "flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[11px] font-bold leading-none text-white shadow-md";
+  "flex h-7 w-7 items-center justify-center rounded-full border-2 text-[11px] font-bold leading-none";
 
-/** Marker tumpukan: jumlah laporan, karena statusnya berbeda-beda. */
+/** Marker tumpukan: jumlah laporan, memakai pasangan accent/on-accent di kedua mode. */
 const STACK_CLASS =
-  "flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white bg-teal-800 px-1 text-[11px] font-bold leading-none text-white shadow-md";
+  "flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-surface bg-accent px-1 text-[11px] font-bold leading-none text-on-accent";
 
 const ICON_SIZE: [number, number] = [28, 28];
 
 const statusHtml = (status: PublicMarkerStatus) =>
-  `<span aria-hidden="true" class="${MARK_CLASS} ${PUBLIC_STATUS_MARKS[status].className}">${PUBLIC_STATUS_MARKS[status].code}</span>`;
+  `<span aria-hidden="true" class="${MARK_CLASS} ${PUBLIC_STATUS_MARKS[status].className} ${PUBLIC_STATUS_MARKS[status].ink}">${PUBLIC_STATUS_MARKS[status].code}</span>`;
 
 /** Satu `divIcon` per status, dibuat sekali. Tanpa berkas gambar. */
 export const PUBLIC_STATUS_ICONS = Object.fromEntries(PUBLIC_MARKER_STATUSES.map((status) => [status, divIcon({

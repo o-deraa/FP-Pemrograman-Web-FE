@@ -143,7 +143,7 @@ export function AttendantsPage() {
                   <div className="flex items-center gap-4">
                     <PublicKtaChip status={a.cardStatus} />
                     <Link
-                      className="whitespace-nowrap font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
+                      className="whitespace-nowrap font-medium text-primary underline underline-offset-2 hover:text-road-blue"
                       to={ROUTES.attendantDetail(a.code)}
                     >
                       Lihat detail

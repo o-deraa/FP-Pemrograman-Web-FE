@@ -14,15 +14,15 @@ import { STATUS_STYLE } from "../reports/statusStyle";
  * static SVG here: one icon definition, no copy to drift.
  */
 const DISC_CLASS =
-  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-asphalt shadow-card";
+  "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-border-strong";
 
 const discClass = (status: ReportStatus) =>
-  `${DISC_CLASS} ${STATUS_STYLE[status].markerFill === "marka" ? "bg-marka" : "bg-road-white"}`;
+  `${DISC_CLASS} ${STATUS_STYLE[status].markerFill === "marka" ? "bg-marka" : "bg-surface"}`;
 
 const iconMarkup = (status: ReportStatus, size: number) => {
   const { icon, markerInk, token } = STATUS_STYLE[status];
   return renderToStaticMarkup(
-    <Icon name={icon} size={size} strokeWidth={1.5} style={{ color: markerInk === "asphalt" ? "var(--asphalt)" : token }} />,
+    <Icon name={icon} size={size} strokeWidth={1.5} style={{ color: markerInk === "asphalt" ? "var(--on-accent)" : token }} />,
   );
 };
 
@@ -35,7 +35,7 @@ const escape = (text: string) =>
  * the coordinate stays exactly at the disc's centre.
  */
 const statusHtml = (status: ReportStatus, code: string) =>
-  `<span class="relative flex h-11 w-11 items-center justify-center"><span aria-hidden="true" class="${discClass(status)}">${iconMarkup(status, 16)}</span><span class="absolute left-[36px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-surface/90 px-1 font-mono text-[9px] leading-tight text-ink">${escape(code)}</span></span>`;
+  `<span class="relative flex h-11 w-11 items-center justify-center"><span aria-hidden="true" class="${discClass(status)}">${iconMarkup(status, 16)}</span><span class="absolute left-[36px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-surface px-1 font-mono text-[9px] leading-tight text-primary">${escape(code)}</span></span>`;
 
 const icons = new Map<string, DivIcon>();
 
@@ -64,7 +64,7 @@ export const STATUS_LABEL: Record<ReportStatus, string> = REPORT_LABELS;
 /** Marker for a stack; stays a marka circle with an asphalt number. */
 export const stackIcon = (count: number) => divIcon({
   className: "",
-  html: `<span class="flex h-11 w-11 items-center justify-center"><span aria-hidden="true" class="flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-asphalt bg-marka px-1 text-[11px] font-bold leading-none text-asphalt shadow-card">${count}</span></span>`,
+  html: `<span class="flex h-11 w-11 items-center justify-center"><span aria-hidden="true" class="flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-border-strong bg-marka px-1 text-[11px] font-bold leading-none text-on-accent">${count}</span></span>`,
   iconSize: [44, 44],
   iconAnchor: [22, 22],
   popupAnchor: [0, -22],

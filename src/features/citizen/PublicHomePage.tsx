@@ -144,7 +144,7 @@ export function PublicHomePage() {
             </h2>
             <Link
               to={ROUTES.locations}
-              className="shrink-0 text-sm text-asphalt underline underline-offset-2 hover:text-road-blue"
+              className="shrink-0 text-sm text-primary underline underline-offset-2 hover:text-road-blue"
             >
               Lokasi Parkir
             </Link>
@@ -189,7 +189,7 @@ export function PublicHomePage() {
                     <div className="min-w-0">
                       <Link
                         to={`${ROUTES.locations}?search=${encodeURIComponent(loc.code)}`}
-                        className="font-medium text-asphalt underline underline-offset-2 hover:text-road-blue"
+                        className="font-medium text-primary underline underline-offset-2 hover:text-road-blue"
                       >
                         {loc.name}
                       </Link>
