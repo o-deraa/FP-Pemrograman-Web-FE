@@ -4,6 +4,7 @@ import { API_ENDPOINTS } from "../../api/endpoints";
 import { ROUTES } from "../../constants/routes";
 import type { ApiData, ApiList, Category, OwnerReportSummary } from "../../types/api";
 import { Icon } from "../admin/components/icons";
+import { StatusIcon } from "../admin/pages/reports/statusStyle";
 import { formatDate, STATUS_TEXT } from "./reportLabels";
 import { Pager, Status, useApi } from "./useApi";
 
@@ -60,17 +61,45 @@ export function MyReportsPage() {
           )}
 
           <ul className="space-y-3">
-            {list.data.data.map((r) => (
-              <li key={r.id} className="rounded-card border border-rule bg-surface p-4">
-                <Link className="font-semibold underline underline-offset-2 hover:text-road-blue" to={`/laporan/${r.id}`}>
-                  {r.title}
-                </Link>
-                <p className="text-sm text-ink-muted">
-                  {r.publicCode} · {STATUS_TEXT[r.status]} · {categories.data?.data.find((c) => c.id === r.categoryId)?.name}
-                </p>
-                <p className="text-sm">{formatDate(r.occurredAt)}</p>
-              </li>
-            ))}
+            {list.data.data.map((r) => {
+              const categoryName = categories.data?.data.find((c) => c.id === r.categoryId)?.name;
+              return (
+                <li key={r.id} className="rounded-card border border-rule bg-surface p-4">
+                  {/*
+                    Three levels instead of one run-on line: title + status, then the
+                    classification (category, code), then the date. Status keeps its own colour
+                    and icon from the shared status style, so the list reads the same way as the
+                    admin queue.
+                  */}
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      to={ROUTES.reportDetail(r.id)}
+                      className="text-base font-semibold leading-snug text-ink underline-offset-2 hover:text-road-blue hover:underline focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-asphalt"
+                    >
+                      {r.title}
+                    </Link>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium">
+                      <StatusIcon status={r.status} size={16} />
+                      <span>{STATUS_TEXT[r.status]}</span>
+                    </span>
+                  </div>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    {categoryName && (
+                      <span className="rounded-control border border-rule px-2 py-0.5 text-xs text-ink-muted">
+                        {categoryName}
+                      </span>
+                    )}
+                    <span className="font-mono text-xs text-ink-muted">{r.publicCode}</span>
+                  </div>
+
+                  <div className="mt-2 flex items-center gap-1.5 border-t border-rule pt-2 text-xs text-ink-muted">
+                    <Icon name="clock" size={13} className="shrink-0" />
+                    <span>{formatDate(r.occurredAt)}</span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
 
           <Pager
