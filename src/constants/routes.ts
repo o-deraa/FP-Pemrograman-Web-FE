@@ -10,6 +10,7 @@ export const ROUTES = {
   reportDetail: (id: string) => `/laporan/${encodeURIComponent(id)}`,
   createReport: "/laporan/buat",
   myReports: "/laporan-saya",
+  devNeonCheck: "/dev/neon-check",
   adminDashboard: "/admin",
   adminReports: "/admin/laporan",
   adminReportDetail: (id: string) => `/admin/laporan/${encodeURIComponent(id)}`,

@@ -9,11 +9,14 @@ import { AttendantsPage } from "./features/citizen/AttendantsPage";
 import { CreateReportPage } from "./features/citizen/CreateReportPage";
 import { LocationsPage } from "./features/citizen/LocationsPage";
 import { MyReportsPage } from "./features/citizen/MyReportsPage";
+import { PublicHomePage } from "./features/citizen/PublicHomePage";
 import { PublicMapPage } from "./features/citizen/PublicMapPage";
 import { ReportDetailPage } from "./features/citizen/ReportDetailPage";
 import { ConnectionPage } from "./features/shared/ConnectionPage";
 import { Layout } from "./features/shared/Layout";
 import { RequireRole } from "./features/shared/RequireRole";
+
+const ENABLE_DEV_CHECK = import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_CHECK === "true";
 
 /** Menjembatani AuthProvider bersama ke AdminGuard milik modul admin. */
 function AdminApp() {
@@ -42,7 +45,7 @@ export default function App() {
     <Routes>
       <Route path={`${ROUTES.adminDashboard}/*`} element={<AdminApp />} />
       <Route element={<Layout />}>
-        <Route path={ROUTES.home} element={<ConnectionPage />} />
+        <Route path={ROUTES.home} element={<PublicHomePage />} />
         <Route path={ROUTES.login} element={<AuthPage key="login" mode="login" />} />
         <Route path={ROUTES.register} element={<AuthPage key="register" mode="register" />} />
         <Route path={ROUTES.attendants} element={<AttendantsPage />} />
@@ -50,13 +53,14 @@ export default function App() {
         <Route path={ROUTES.locations} element={<LocationsPage />} />
         <Route path={ROUTES.publicReports} element={<PublicMapPage />} />
         <Route path="/laporan/:id" element={<ReportDetailPage />} />
+        {ENABLE_DEV_CHECK && <Route path={ROUTES.devNeonCheck} element={<ConnectionPage />} />}
 
         <Route element={<RequireRole role="MASYARAKAT" />}>
           <Route path={ROUTES.createReport} element={<CreateReportPage />} />
           <Route path={ROUTES.myReports} element={<MyReportsPage />} />
         </Route>
 
-        <Route path="*" element={<main className="p-6">Halaman tidak ditemukan. <Link className="underline" to={ROUTES.home}>Kembali</Link></main>} />
+        <Route path="*" element={<main className="mx-auto max-w-6xl px-4 py-8 text-sm text-ink">Halaman tidak ditemukan. <Link className="text-asphalt underline underline-offset-2 hover:text-road-blue" to={ROUTES.home}>Kembali ke beranda</Link></main>} />
       </Route>
     </Routes>
   );
