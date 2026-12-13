@@ -12,7 +12,9 @@ import { Status, useApi } from "./useApi";
 const MAX_FILES = 3;
 const MAX_SIZE = 10 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
-const field = "mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2";
+// Tokens, not raw palette classes: bg-white with no text colour left the field white-on-white in dark mode.
+const field =
+  "mt-1 block w-full rounded-control border border-border-strong bg-surface p-2 text-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 export function CreateReportPage() {
   const categories = useApi<ApiData<Category[]>>(API_ENDPOINTS.categories);

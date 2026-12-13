@@ -111,6 +111,21 @@
   border-color: var(--border-strong);
 }
 
+/*
+ * Placeholder colour, unlayered on purpose.
+ *
+ * Tailwind's preflight sets ::placeholder { color: currentColor } inside @layer base; in dark mode
+ * currentColor is the body's light text, invisible on a dark field. A rule of ours in the same
+ * layer loses on source order, and a `placeholder:` utility proved unreliable (the class was
+ * written but not generated, so it silently did nothing). Unlayered declarations win over every
+ * layer, so this is the one place the colour is decided.
+ */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
 /* Dark basemap: invert the tile pane only, so markers and controls keep their own colours. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .admin-map .leaflet-tile-pane,
