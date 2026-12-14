@@ -13,8 +13,8 @@ const LOC = { latitude: -7.263, longitude: 112.722 };
 
 describe("publicLocationLine", () => {
   it("names the registered location once the point is published", () => {
-    const line = publicLocationLine({ location: LOC, parkingLocationName: "Titik Parkir Simulasi 1" }, OCCURRED);
-    expect(line).toContain("Titik Parkir Simulasi 1");
+    const line = publicLocationLine({ location: LOC, parkingLocationName: "Titik Parkir Contoh 1" }, OCCURRED);
+    expect(line).toContain("Titik Parkir Contoh 1");
     expect(line).not.toContain("tidak tersedia");
   });
 

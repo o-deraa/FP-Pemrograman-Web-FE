@@ -170,7 +170,7 @@ export interface ListAttendantsQuery {
   limit: number;
 }
 
-/** POST /attendants (ADMIN). `sourceType` is always SIMULASI and is not sent. */
+/** POST /attendants (ADMIN). `sourceType` is always the single SourceType value and is not sent. */
 export interface CreateAttendantBody {
   code: string;
   name: string;

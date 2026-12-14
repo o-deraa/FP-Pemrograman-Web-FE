@@ -18,8 +18,8 @@ import {
 } from "../components/states";
 import "../../../index.css";
 
-const MOCK_ADMIN: User = { id: "00000000-0000-4000-8000-000000000001", name: "Admin Simulasi", email: "admin@contoh.invalid", role: "ADMIN" };
-const MOCK_CITIZEN: User = { id: "00000000-0000-4000-8000-000000000002", name: "Warga Simulasi", email: "warga@contoh.invalid", role: "MASYARAKAT" };
+const MOCK_ADMIN: User = { id: "00000000-0000-4000-8000-000000000001", name: "Admin Lapangan", email: "admin@contoh.invalid", role: "ADMIN" };
+const MOCK_CITIZEN: User = { id: "00000000-0000-4000-8000-000000000002", name: "Warga Contoh", email: "warga@contoh.invalid", role: "MASYARAKAT" };
 
 type Scenario = "admin" | "citizen" | "anonymous" | "loading" | "error" | "gallery";
 const SCENARIOS: Record<Scenario, string> = {
@@ -128,7 +128,7 @@ function Toolbar({ gatewayChoice, onGatewayChange, scenario, onChange, api, onAp
         </select>
       </label>
       <label className="flex items-center gap-1">
-        Simulasi API
+        Pratinjau API
         <select className="rounded bg-surface px-1 py-0.5 text-ink" value={api.scenario} onChange={(e) => onApiChange({ ...api, scenario: e.target.value as MockScenario })}>
           {Object.entries(API_SCENARIOS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>

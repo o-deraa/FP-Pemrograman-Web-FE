@@ -12,7 +12,7 @@ export function PrivacyPage() {
     <main className="mx-auto max-w-2xl px-4 py-10 text-ink">
       <h1 className="font-display text-2xl font-semibold tracking-tight">Kebijakan privasi</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Jaga Parkir adalah simulasi akademik, bukan layanan resmi Dishub. Halaman ini menjelaskan data
+        Jaga Parkir adalah aplikasi pelaporan warga untuk keperluan pembelajaran, bukan layanan resmi Dishub. Halaman ini menjelaskan data
         apa yang disimpan dan siapa yang dapat melihatnya.
       </p>
 
@@ -36,7 +36,7 @@ export function PrivacyPage() {
 
       <section className="mt-6 space-y-2">
         <h2 className="font-display text-lg font-semibold">Tujuan</h2>
-        <p className="text-sm leading-relaxed text-ink">Simulasi akademik.</p>
+        <p className="text-sm leading-relaxed text-ink">Pembelajaran dan pemantauan parkir.</p>
       </section>
 
       <section className="mt-6 space-y-2">

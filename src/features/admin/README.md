@@ -16,11 +16,11 @@ Komponen bersama: `components/ui.ts` (kelas tombol, tautan, permukaan kartu, hea
 
 Tema tunggal terang: tidak ada mode gelap. Bila sakelar diinginkan, seluruh kelas warna harus diuji ulang di kedua mode.
 
-Shell: topbar `h-16` asphalt dengan wordmark bergaris putus-putus marka, `SimulationPill`, nama pengguna, dan tombol "Keluar"; sidebar `w-64` yang bisa diciutkan ke `w-[72px]` dengan penanda aktif berupa garis putus-putus marka. Satu sistem pemberitahuan simulasi: pil di header dengan popover, ditambah satu strip di footer. Halaman peta: toolbar terpadu, sakelar Peta/Daftar di URL (`view`), filter status berupa chip toggle satu baris, legenda ringkas di `absolute bottom-4 left-4 z-[400]`, basemap diredam lewat `.admin-map .leaflet-tile-pane { filter: grayscale(...) }`.
+Shell: topbar `h-16` asphalt dengan wordmark bergaris putus-putus marka, `DataNotePill`, nama pengguna, dan tombol "Keluar"; sidebar `w-64` yang bisa diciutkan ke `w-[72px]` dengan penanda aktif berupa garis putus-putus marka. Satu sistem pemberitahuan data: pil di header dengan popover, ditambah satu catatan di footer. Halaman peta: toolbar terpadu, sakelar Peta/Daftar di URL (`view`), filter status berupa chip toggle satu baris, legenda ringkas di `absolute bottom-4 left-4 z-[400]`, basemap diredam lewat `.admin-map .leaflet-tile-pane { filter: grayscale(...) }`.
 
 Detail laporan: satu header terpadu (kode, status, judul, aksi), stepper enam langkah sebagai rel progres, dan galeri bukti `grid-cols-1 md:grid-cols-2 gap-4 aspect-video`. Dialog publikasi `max-w-3xl max-h-[90vh] flex flex-col` dengan header dan footer lengket.
 
-Teks wajib: "Juru parkir"/"Tambah juru parkir", "Status" (bukan "Profil"), nilai kosong "—", tab "Sedang diproses", "Dari tanggal"/"Sampai tanggal", "Lokasi berulang, 90 hari terakhir", "Kategori dinonaktifkan, tidak dihapus.", dan "Mode simulasi akademik. Data bukan hasil penegakan parkir resmi." Tidak memakai kata "terbukti", "pelanggar", "bersalah", atau "sanksi"; laporan disebut "laporan dugaan".
+Teks wajib: "Juru parkir"/"Tambah juru parkir", "Status" (bukan "Profil"), nilai kosong "—", tab "Sedang diproses", "Dari tanggal"/"Sampai tanggal", "Lokasi berulang, 90 hari terakhir", "Kategori dinonaktifkan, tidak dihapus.", dan "Data contoh untuk keperluan presentasi." Tidak memakai kata-kata yang menyatakan pelanggaran sebagai fakta; laporan disebut "laporan dugaan".
 
 Belum dikerjakan dari spesifikasi: state sesi A2 sampai A4 (butuh endpoint perpanjangan sesi yang belum ada di backend).
 

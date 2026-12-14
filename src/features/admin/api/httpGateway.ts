@@ -282,7 +282,7 @@ export function createHttpAdminGateway(request: AdminRequest): AdminGateway {
         API_ENDPOINTS.attendants,
         {
           method: "POST",
-          // No sourceType: the backend always stores SIMULASI.
+          // No sourceType: the backend always stores the single SourceType value.
           body: defined({ code: body.code, name: body.name }),
           signal: options?.signal,
         },

@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 /**
- * In-memory admin gateway for the dev preview. All data is fictional (SIMULASI).
+ * In-memory admin gateway for the dev preview. All data is synthetic.
  * It mimics the backend rules that matter to the UI (trim + unique name, 404,
  * 422 for empty or unknown fields, server-side paging of parking locations) and
  * can be told to fail on purpose.
@@ -32,18 +32,18 @@ export interface MockGatewayOptions {
 }
 
 const FORCED_ERRORS: Partial<Record<MockScenario, [number, string, string]>> = {
-  "401": [401, "UNAUTHENTICATED", "Sesi tidak valid (simulasi)."],
-  "403": [403, "FORBIDDEN", "Hanya ADMIN (simulasi)."],
-  "409": [409, "CONFLICT", "Data bentrok dengan data lain (simulasi)."],
-  "409-kanonis": [409, "INVALID_CANONICAL_REPORT", "Laporan rujukan kanonis tidak valid atau belum terverifikasi. (simulasi)"],
-  "409-publikasi": [409, "PUBLICATION_UNCHANGED", "Tidak ada perubahan pengaturan publikasi. (simulasi)"],
-  "409-status": [409, "INVALID_STATUS_TRANSITION", "Status laporan tidak mengizinkan tindakan ini. (simulasi)"],
-  "409-kapasitas": [409, "TEAM_CAPACITY_EXCEEDED", "Tim sudah mencapai batas kapasitas penugasan aktif. (simulasi)"],
-  "409-penugasan": [409, "ASSIGNMENT_CONFLICT", "Laporan sudah memiliki penugasan tim aktif. (simulasi)"],
-  "413": [413, "PAYLOAD_TOO_LARGE", "Berkas terlalu besar. (simulasi)"],
-  "429": [429, "RATE_LIMITED", "Terlalu banyak permintaan (simulasi)."],
-  "422": [422, "VALIDATION_ERROR", "Isian ditolak server (simulasi)."],
-  "503": [503, "DATABASE_UNAVAILABLE", "Database tidak tersedia (simulasi)."],
+  "401": [401, "UNAUTHENTICATED", "Sesi tidak valid."],
+  "403": [403, "FORBIDDEN", "Hanya ADMIN."],
+  "409": [409, "CONFLICT", "Data bentrok dengan data lain."],
+  "409-kanonis": [409, "INVALID_CANONICAL_REPORT", "Laporan rujukan kanonis tidak valid atau belum terverifikasi."],
+  "409-publikasi": [409, "PUBLICATION_UNCHANGED", "Tidak ada perubahan pengaturan publikasi."],
+  "409-status": [409, "INVALID_STATUS_TRANSITION", "Status laporan tidak mengizinkan tindakan ini."],
+  "409-kapasitas": [409, "TEAM_CAPACITY_EXCEEDED", "Tim sudah mencapai batas kapasitas penugasan aktif."],
+  "409-penugasan": [409, "ASSIGNMENT_CONFLICT", "Laporan sudah memiliki penugasan tim aktif."],
+  "413": [413, "PAYLOAD_TOO_LARGE", "Berkas terlalu besar."],
+  "429": [429, "RATE_LIMITED", "Terlalu banyak permintaan."],
+  "422": [422, "VALIDATION_ERROR", "Isian ditolak server."],
+  "503": [503, "DATABASE_UNAVAILABLE", "Database tidak tersedia."],
 };
 
 const RETRY_AFTER_SECONDS = 3;
@@ -95,11 +95,11 @@ const LOCATION_STATUS_VALUES: readonly LocationStatus[] = ["RESMI_AKTIF", "NONAK
 
 /** Fictional parking spots. 23 rows so that paging has three pages at limit 10. */
 const SEED_LOCATIONS: readonly ParkingLocation[] = [
-  "Taman Contoh", "Pasar Rekaan", "Alun-alun Simulasi", "Stasiun Fiktif", "Terminal Contoh",
-  "Perpustakaan Rekaan", "Balai Warga Simulasi", "Lapangan Fiktif", "Pusat Kuliner Contoh", "Museum Rekaan",
-  "Gedung Seni Simulasi", "Klinik Fiktif", "Kantor Pos Contoh", "Sentra UMKM Rekaan", "Dermaga Simulasi",
-  "Hutan Kota Fiktif", "Pasar Malam Contoh", "Gelanggang Rekaan", "Taman Baca Simulasi", "Pertokoan Fiktif",
-  "Halte Besar Contoh", "Kampus Rekaan", "Rumah Ibadah Simulasi",
+  "Taman Kota", "Pasar Pusat", "Alun-alun Kota", "Stasiun Pusat", "Terminal Kota",
+  "Perpustakaan Kota", "Balai Warga", "Lapangan Kota", "Pusat Kuliner", "Museum Kota",
+  "Gedung Seni", "Klinik Kota", "Kantor Pos", "Sentra UMKM", "Dermaga Kota",
+  "Hutan Kota", "Pasar Malam", "Gelanggang Kota", "Taman Baca", "Pertokoan",
+  "Halte Besar", "Kampus Kota", "Rumah Ibadah",
 ].map((place, i) => {
   const n = i + 1;
   const status: LocationStatus = n % 7 === 0 ? "NONAKTIF" : n % 5 === 0 ? "MENUNGGU_VERIFIKASI" : "RESMI_AKTIF";
@@ -207,7 +207,7 @@ export function createMockAdminGateway(options: MockGatewayOptions = {}): AdminG
     await wait(latency, requestOptions?.signal);
     const { scenario, scope } = control();
     if (scope === kind) {
-      if (scenario === "network") throw new ApiRequestError(0, "NETWORK_ERROR", "Tidak dapat terhubung (simulasi).");
+      if (scenario === "network") throw new ApiRequestError(0, "NETWORK_ERROR", "Tidak dapat terhubung.");
       const forced = FORCED_ERRORS[scenario];
       // 429 carries a short Retry-After, as apiFetch reads it from the header.
       if (forced) throw new ApiRequestError(...forced, undefined, forced[0] === 429 ? RETRY_AFTER_SECONDS : undefined);
