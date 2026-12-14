@@ -286,7 +286,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
 
           {isRegister && (
             <p className="text-xs leading-relaxed text-ink-muted">
-              Dengan mendaftar, data Anda hanya digunakan untuk keperluan simulasi akademik.{" "}
+              Dengan mendaftar, data Anda digunakan untuk keperluan pelaporan pada aplikasi ini.{" "}
               <Link to={ROUTES.privacy} className={linkClass}>Baca kebijakan privasi.</Link>
             </p>
           )}

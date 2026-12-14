@@ -74,7 +74,7 @@ function PopupBody({ report }: { report: MapReportItem }) {
       <p className="font-semibold wrap-anywhere">{report.publicCode} · {report.title}</p>
       <p className="!m-0">{PUBLIC_STATUS_LABELS[report.status]}</p>
       {report.occurredAt && <p className="!m-0">Kejadian {report.occurredAt}</p>}
-      <p className="!m-0 text-slate-600">Dugaan pelanggaran, belum tentu terbukti.</p>
+      <p className="!m-0 text-slate-600">Dugaan pelanggaran, masih dalam penanganan.</p>
       <p className="!mb-0">
         <Link ref={link} className="underline !text-teal-800" to={report.href}>Buka detail laporan</Link>
       </p>

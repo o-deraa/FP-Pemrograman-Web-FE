@@ -3,23 +3,26 @@ import type { ReactNode } from "react";
 import { Icon } from "./icons";
 
 /**
- * One simulation notice system for the whole product: a pill in the header whose
- * popover holds the full explanation, plus a single footer line. Nothing else.
+ * One data notice for the whole product: a pill in the header whose popover holds
+ * the explanation, plus one footer note. Nothing else.
  */
-export const SIMULATION_SHORT_TEXT = "Data pada aplikasi ini bukan hasil penegakan parkir resmi.";
+export const DEMO_NOTE_TEXT = "Data contoh untuk keperluan presentasi.";
 
-export const SIMULATION_DETAIL = [
-  "Data di aplikasi ini tidak merepresentasikan penegakan parkir resmi.",
+/** The lecturer may hide the note; the default stays on. */
+export const SHOW_DEMO_NOTE = import.meta.env.SHOW_DEMO_NOTE !== "false";
+
+export const DATA_DETAIL = [
+  "Isi aplikasi ini tidak merepresentasikan penegakan parkir resmi.",
   "Status laporan menunjukkan tahap penanganan, bukan putusan hukum.",
   "Data yang tidak ditemukan tidak berarti seseorang melakukan pelanggaran.",
 ];
 
-interface SimulationPillProps {
+interface DataNotePillProps {
   /** Header and other asphalt surfaces use the light variant. */
   onDark?: boolean;
 }
 
-export function SimulationPill({ onDark = false }: SimulationPillProps) {
+export function DataNotePill({ onDark = false }: DataNotePillProps) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -58,9 +61,9 @@ export function SimulationPill({ onDark = false }: SimulationPillProps) {
         role="note"
         className="absolute left-4 right-4 sm:left-auto sm:right-0 z-[1000] mt-2 sm:w-80 rounded-card border border-rule bg-surface p-3 text-xs leading-relaxed text-ink shadow-card"
       >
-        <p className="font-semibold text-ink">{SIMULATION_DETAIL[0]}</p>
+        <p className="font-semibold text-ink">{DATA_DETAIL[0]}</p>
         <ul className="mt-2 space-y-1.5 text-ink-muted">
-          {SIMULATION_DETAIL.slice(1).map((line) => <li key={line}>{line}</li>)}
+          {DATA_DETAIL.slice(1).map((line) => <li key={line}>{line}</li>)}
         </ul>
       </div>
     </details>
@@ -68,13 +71,16 @@ export function SimulationPill({ onDark = false }: SimulationPillProps) {
 }
 
 /** One line at the bottom of every page, admin and public. */
-export function SimulationFooter({ rightAction }: { rightAction?: ReactNode }) {
+export function DemoNoteFooter({ rightAction }: { rightAction?: ReactNode }) {
+  if (!SHOW_DEMO_NOTE && !rightAction) return null;
   return (
     <footer className="border-t border-rule bg-surface px-4 py-2.5 text-xs text-ink-muted">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-        <p role="note" className="leading-tight">
-          {SIMULATION_SHORT_TEXT}
-        </p>
+        {SHOW_DEMO_NOTE ? (
+          <p role="note" className="leading-tight">
+            {DEMO_NOTE_TEXT}
+          </p>
+        ) : null}
         {rightAction}
       </div>
     </footer>

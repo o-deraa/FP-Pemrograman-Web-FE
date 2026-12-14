@@ -5,7 +5,7 @@ import type { User } from "../../../types/api";
 import { AdminErrorBoundary } from "../components/AdminErrorBoundary";
 import { NeutralChip } from "../components/badges";
 import { Icon, type IconName } from "../components/icons";
-import { MockBadge, SimulationFooter, SimulationPill } from "../components/notices";
+import { MockBadge, DemoNoteFooter, DataNotePill } from "../components/notices";
 import { focusRing, focusRingOnDark } from "../components/ui";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { ADMIN_NAV, getAdminBreadcrumbs, getAdminPageLabel } from "../navigation";
@@ -154,7 +154,7 @@ export function AdminLayout({ user, dataMode, headerActions }: AdminLayoutProps)
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="hidden sm:block">
-            <SimulationPill onDark />
+            <DataNotePill onDark />
           </div>
           <ThemeMenu />
           <div className="hidden items-center gap-2.5 md:flex">
@@ -191,7 +191,7 @@ export function AdminLayout({ user, dataMode, headerActions }: AdminLayoutProps)
         </div>
       </div>
 
-      <SimulationFooter />
+      <DemoNoteFooter />
 
       {/* Touch navigation below 768 px (spec 3.1). */}
       <nav aria-label="Navigasi cepat admin" className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface md:hidden">

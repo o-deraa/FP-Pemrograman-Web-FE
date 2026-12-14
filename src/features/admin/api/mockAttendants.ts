@@ -13,7 +13,7 @@ import type {
  * backend (`src/modules/attendants` in the BE repo, read only): unique code, unique
  * card number, placement eligibility (active attendant, RESMI_AKTIF location, ACTIVE
  * card covering `startAt`), half-open intervals without overlap, and an end request
- * that never deletes history. All data is fictional (SIMULASI).
+ * that never deletes history. All data is synthetic.
  */
 
 export type MockRespond = <T>(

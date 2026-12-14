@@ -10,7 +10,7 @@ import type {
 } from "./types";
 
 /**
- * In-memory reports for the dev preview. All data is fictional (SIMULASI), and the
+ * In-memory reports for the dev preview. All data is synthetic, and the
  * coordinates are generated from the report number, not taken from real places. The rules
  * follow the backend (`src/modules/reports` in the BE repo, read only): list filters
  * and order, the DIAJUKAN → DITINJAU → TERVERIFIKASI/DITOLAK transitions, canonical
@@ -122,7 +122,7 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       note: step === 0 ? null
         : to === "DITOLAK" ? `Ditolak: ${rejection}`
           : to === "TERVERIFIKASI" ? "Laporan terverifikasi oleh admin."
-            : `Catatan internal simulasi (${to.toLowerCase()}).`,
+            : `Catatan internal (${to.toLowerCase()}).`,
       createdAt: iso(createdMs + step * 5_400_000),
     }));
     const evidenceCount = (n % 3) + 1;
@@ -132,7 +132,7 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       createdAt: iso(createdMs),
       // Report 2 has no signed URL, as when the viewer may not see the file. The first
       // photo of report 3 is unreadable, as when a signed URL has expired.
-      ...(n === 2 ? {} : { url: n === 3 && k === 0 ? BROKEN_PHOTO : placeholderPhoto(`FOTO SIMULASI ${n}.${k + 1}`) }),
+      ...(n === 2 ? {} : { url: n === 3 && k === 0 ? BROKEN_PHOTO : placeholderPhoto(`FOTO ${n}.${k + 1}`) }),
     }));
     // Report 10 starts published (point and text), so withdrawing can be tried.
     const published = n === 10;
@@ -148,7 +148,7 @@ function seedReports(refs: MockReportSeedRefs): StoredReport[] {
       publicationLabel: "DUGAAN_PELANGGARAN",
       rejectionReason: rejection ?? null,
       duplicateOfReportId: rejection === "DUPLIKAT" ? "00000000-0000-4000-8000-400000000004" : null,
-      description: `Uraian simulasi laporan nomor ${n}: ${title.toLowerCase()}. Data ini fiktif untuk pengujian antarmuka admin.`,
+      description: `Uraian laporan nomor ${n}: ${title.toLowerCase()}. Ringkasan ini dipakai untuk pengujian antarmuka admin.`,
       reporterId,
       parkingLocationId,
       // A few reports name a (fictional) attendant; one points back to an earlier report.

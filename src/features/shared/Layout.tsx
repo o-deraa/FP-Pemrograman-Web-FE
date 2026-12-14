@@ -4,7 +4,7 @@ import { SessionExpiryWarning } from "../auth/SessionExpiryWarning";
 import { ROUTES } from "../../constants/routes";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../admin/components/icons";
-import { SimulationFooter, SimulationPill } from "../admin/components/notices";
+import { DemoNoteFooter, DataNotePill } from "../admin/components/notices";
 import { Logo } from "./Logo";
 import { ThemeMenu } from "./ThemeMenu";
 
@@ -172,7 +172,7 @@ export function Layout() {
         <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
           <div className="flex items-center gap-3">
             <Logo to={ROUTES.home} label="Jaga Parkir, beranda" />
-            <SimulationPill onDark />
+            <DataNotePill onDark />
             <ThemeMenu />
           </div>
 
@@ -224,7 +224,7 @@ export function Layout() {
         The footer login link is signed-out only. It used to render unconditionally, so a
         signed-in user kept seeing "Masuk" after authenticating.
       */}
-      <SimulationFooter
+      <DemoNoteFooter
         rightAction={
           user ? undefined : (
             <Link

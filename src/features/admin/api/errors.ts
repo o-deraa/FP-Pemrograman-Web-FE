@@ -60,7 +60,7 @@ export function describeAdminError(error: unknown): AdminErrorInfo {
     }
     if (status === 403) {
       return { ...base, kind: "forbidden", retryable: false, title: "Akses ditolak",
-        message: "Akun Anda tidak memiliki izin untuk tindakan atau data ini." };
+        message: "Akun Anda tidak memiliki izin untuk tindakan atau data tersebut." };
     }
     if (status === 404) {
       return { ...base, kind: "not-found", retryable: false, title: "Data tidak ditemukan",
