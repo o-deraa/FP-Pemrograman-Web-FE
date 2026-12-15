@@ -1,6 +1,6 @@
 # Jaga Parkir Frontend
 
-Aplikasi web untuk melaporkan dan memantau dugaan pelanggaran parkir di Surabaya. Frontend memakai React, React Router, dan Tailwind CSS, lalu berbicara dengan Express API dan PostgreSQL. Proyek akademik mata kuliah Pemrograman Web. Seluruh nama, lokasi, dan laporan adalah data simulasi, bukan data resmi.
+Aplikasi web untuk melaporkan dan memantau dugaan pelanggaran parkir di Surabaya. Frontend menggunakan React, React Router, dan Tailwind CSS dengan Backend Express API dan PostgreSQL.
 
 | Bagian | Tautan |
 | --- | --- |
