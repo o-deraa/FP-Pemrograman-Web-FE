@@ -324,19 +324,3 @@ Tiga permintaan negatif terakhir dijalankan langsung ke API dengan sesi admin. K
 
 <img src="assets/01-halaman-masuk.png" alt="Halaman masuk" width="760">
 <img src="assets/30-login-gagal.png" alt="Pesan galat login" width="760">
-
-## Kontribusi anggota
-
-| Anggota | Kontribusi |
-| --- | --- |
-| Nama Anggota 1 | Skema Prisma, migrasi, transaksi status dan penugasan, API laporan |
-| Nama Anggota 2 | Halaman admin, dashboard, komponen tabel dan dialog |
-| Nama Anggota 3 | Halaman publik, peta, formulir laporan, pengujian frontend |
-| Nama Anggota 4 | Seed data presentasi, dokumentasi, tangkapan layar, QA |
-
-## Keterbatasan
-
-- Data 56 laporan adalah data simulasi dengan seed tetap. Satu laporan uji buatan pengguna tidak termasuk dalam dataset presentasi.
-- Bukti foto yang ditampilkan adalah placeholder abstrak tanpa wajah, pelat, atau teks.
-- Status laporan adalah tahap penanganan, bukan putusan hukum.
-- Catatan footer `Data contoh untuk keperluan presentasi` dapat dimatikan saat build melalui `SHOW_DEMO_NOTE`, default aktif.
